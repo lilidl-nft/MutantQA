@@ -8,6 +8,14 @@ The adapter is trusted local Python that defines:
   generate(rng)                  a random input: a list of positional arguments
   mutate(case, rng)              a neighboring input, needed by anneal and genetic search
   crossover(a, b, rng)           optional, mixes two inputs for genetic search
+  EQUIVALENT = {"m032": {"mutated": "return max(result, -1)", "evidence": "why"}}
+                                 optional: survivors you have shown to be equivalent. The
+                                 mutated snippet or line guards against IDs that moved.
+                                 They are still hunted: a kill refutes the claim.
+
+Survivors that a full search could execute and change but never expose are reported under
+dead_code_hints ("no_effect"), and lines no input reached as "unreachable". They are hints
+to review, not proofs.
 
 The search uses the mutant schema from the sibling create-mutants skill. Its energy, lower
 is better, follows the reach, infect and propagate model of weak mutation testing:
@@ -157,6 +165,7 @@ def worker(a):
         result["note"] = "adapter has no mutate(case, rng); used random search"
     rng = random.Random(f"{a.seed}:{a.worker}")
     evaluations = 0
+    seen = dict(reached=0, infected=0)
     best = dict(fitness=math.inf)
     started = time.perf_counter()
 
@@ -169,6 +178,8 @@ def worker(a):
         probe = runtime.snapshot()
         reached = probe["reached"] or runtime.import_probe["reached"]
         infected = probe["infected"] or runtime.import_probe["infected"]
+        seen["reached"] += bool(reached)
+        seen["infected"] += bool(infected)
         if not same(expected, got):
             f = 0.0
         elif not reached:
@@ -228,7 +239,7 @@ def worker(a):
             fail(f"inputs must be JSON-compatible: {exc}")
         raise
     result.update(search=search, evaluations=evaluations, seconds=round(time.perf_counter() - started, 4),
-                  best_energy=round(best["fitness"], 6))
+                  best_energy=round(best["fitness"], 6), reached_in=seen["reached"], infected_in=seen["infected"])
     if best["fitness"] == 0:
         expected = best["expected"]
         args = ", ".join(literal(v) for v in best["case"]) if isinstance(best["case"], list) else literal(best["case"])
@@ -269,9 +280,75 @@ def spawn(a, mutant_id, generated=None):
 
 
 def matrix(test_ids, rows):
-    return dict(baseline_ok=True, tests=test_ids,
-                rows={r["id"]: dict(status=r["status"], kills=r.get("kills", [])) if r["status"] in
-                      ("killed", "survived") else dict(status=r["status"]) for r in rows})
+    def row(r):
+        if r["status"] in ("killed", "survived"):
+            return dict(status=r["status"], kills=r.get("kills", []))
+        if r["status"] == "equivalent":
+            return dict(status="equivalent", evidence=r["evidence"])
+        return dict(status=r["status"])
+    return dict(baseline_ok=True, tests=test_ids, rows={r["id"]: row(r) for r in rows})
+
+
+def dead_code_hints(before, after_rows, mutants):
+    """Flag code that a whole search could not make matter: a hint to review, not a proof.
+
+    no_effect: the search executed the mutated code and changed the value of the mutated
+    expression, yet the output never changed. The expression is probably redundant, like a
+    clamp that never clamps, and its mutant is probably equivalent.
+    unreachable: no input reached the mutated line. The code may be unreachable, or the
+    generator may be too narrow to reach it.
+    """
+    final = {r["id"]: r["status"] for r in after_rows}
+    source = {m["id"]: m for m in mutants}
+    hints = []
+    for r in before:
+        if final.get(r["id"]) not in ("survived", "equivalent") or not r.get("evaluations"):
+            continue
+        if r.get("diagnosis") == "not_propagated" and r.get("infected_in"):
+            kind = "no_effect"
+            why = (f"the mutated expression changed value in {r['infected_in']} of {r['evaluations']} "
+                   f"evaluations, but the output never changed")
+        elif r.get("diagnosis") == "not_reached":
+            kind = "unreachable"
+            why = f"no input reached this line in {r['evaluations']} evaluations"
+        else:
+            continue
+        hints.append(dict(id=r["id"], kind=kind, line=r["line"], source_line=source[r["id"]]["source_line"],
+                          mutated_line=r["mutated_line"], detail=why))
+    # One hint per line is enough; keep the first mutant that revealed it.
+    return list({(h["line"], h["kind"]): h for h in reversed(hints)}.values())[::-1]
+
+
+def equivalences(adapter, describe):
+    """Validate the adapter's EQUIVALENT claims against the mutants built now."""
+    claims = adapter.get("EQUIVALENT", {})
+    if not isinstance(claims, dict):
+        fail("EQUIVALENT must map mutant IDs to a reason")
+    result = {}
+    for mid, claim in claims.items():
+        if isinstance(claim, str):
+            claim = dict(evidence=claim)
+        if not isinstance(claim, dict) or not isinstance(claim.get("evidence"), str) or not claim["evidence"].strip():
+            fail(f"EQUIVALENT {mid} needs a written evidence string")
+        if mid not in describe:
+            fail(f"EQUIVALENT names {mid}, which is not a mutant of this subject")
+        if "mutated" in claim and claim["mutated"] not in (describe[mid]["mutated"], describe[mid]["mutated_line"]):
+            fail(f"EQUIVALENT {mid} expected {claim['mutated']!r} but the mutant is now "
+                 f"{describe[mid]['mutated_line']!r}; the code changed, so review the claim again")
+        result[mid] = claim["evidence"].strip()
+    return result
+
+
+def settle(rows, claims):
+    """A surviving mutant with a claim becomes equivalent; a killed one refutes its claim."""
+    settled = []
+    for r in rows:
+        if r["id"] in claims and r["status"] == "survived":
+            r = dict(r, status="equivalent", evidence=claims[r["id"]])
+        elif r["id"] in claims and r["status"] == "killed":
+            r = dict(r, equivalence_refuted=True)
+        settled.append(r)
+    return settled
 
 
 def main():
@@ -316,7 +393,9 @@ def main():
         return 2
     progress(f"breeding {len(mutants)} mutants of {subject.name}; hunting survivors with {a.search} search")
     describe = {m["id"]: dict(operator=m["operator"], line=m["line"], original=m["original"],
-                              mutated=m["mutated"]) for m in mutants}
+                              mutated=m["mutated"], mutated_line=m["mutated_line"]) for m in mutants}
+    claims = equivalences(adapter, describe)
+
     def run_all(args, generated=None):
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             rows = pool.map(lambda m: spawn(args, m["id"], generated), mutants)
@@ -335,12 +414,23 @@ def main():
     progress(f"{sum(r['status'] == 'killed' for r in before)} killed by your tests, "
              f"{len(generated)} more by the search")
     after_tests = test_ids + [g["id"] for g in generated]
-    incomplete = [r["id"] for r in after_rows if r["status"] not in ("killed", "survived")]
+    before, after_rows = settle(before, claims), settle(after_rows, claims)
+    refuted = [r["id"] for r in after_rows if r.get("equivalence_refuted")]
+    if claims:
+        progress(f"{sum(r['status'] == 'equivalent' for r in after_rows)} marked equivalent"
+                 + (f"; refuted by a kill: {', '.join(refuted)}" if refuted else ""))
+    incomplete = [r["id"] for r in after_rows if r["status"] not in ("killed", "survived", "equivalent")]
     survivors = [r["id"] for r in after_rows if r["status"] == "survived"]
+    hints = dead_code_hints(before, after_rows, mutants)
+    for h in hints:
+        progress(f"possible dead code, line {h['line']}: {h['source_line']} ({h['kind'].replace('_', ' ')})")
     report.update(status="BLOCKED" if incomplete else "FAIL" if survivors else "PASS",
                   killed_before=sum(r["status"] == "killed" for r in before),
                   killed_after=sum(r["status"] == "killed" for r in after_rows),
                   found_by_search=len(generated), survivors_after=survivors, incomplete=incomplete,
+                  equivalent=[dict(id=r["id"], mutated_line=r["mutated_line"], evidence=r["evidence"])
+                              for r in after_rows if r["status"] == "equivalent"],
+                  equivalence_refuted=refuted, dead_code_hints=hints,
                   generated_tests=[{k: g[k] for k in ("id", "kills_target", "case", "suggested_test")}
                                    for g in generated],
                   results=before, before=matrix(test_ids, before), after=matrix(after_tests, after_rows))

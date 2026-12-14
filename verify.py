@@ -170,4 +170,23 @@ with tempfile.TemporaryDirectory() as tmp:
     check(first["killed_before"]==20 and first["survivors_after"]==["m005","m009","m032"],"agentic first run")
     second=json.loads(run(hunt,agentic/"kill_checkout_v2.py",code=1))
     check(second["survivors_after"]==["m032"],"agentic second run")
+    final=json.loads(run(hunt,agentic/"kill_checkout_final.py"))
+    check(final["status"]=="PASS" and [e["id"] for e in final["equivalent"]]==["m032"],"equivalent claim")
+    check(final["after"]["rows"]["m032"]["status"]=="equivalent","equivalent row")
+    clean=json.loads(run(hunt,agentic/"kill_checkout_clean.py"))
+    check(clean["status"]=="PASS" and clean["killed_after"]==clean["mutants"]==30 and not clean["equivalent"],"dead code removed")
+    check([h["id"] for h in final["dead_code_hints"]]==["m032"] and final["dead_code_hints"][0]["kind"]=="no_effect","dead code hint")
+    (work/"impossible.py").write_text("def f(x):\n    if x > 10 and x < 5:\n        return 7\n    return x\n")
+    (work/"impossible_adapter.py").write_text("SUBJECT='impossible.py'\nFUNCTION='f'\nTESTS={'one': lambda f: f(1)==1}\n"
+        "def generate(r): return [r.randrange(-100,100)]\ndef mutate(c,r): return [c[0]+r.choice((-1,1))*r.choice((1,10))]\n")
+    impossible=json.loads(run(hunt,work/"impossible_adapter.py","--budget",200,code=1))
+    check({(h["line"],h["kind"]) for h in impossible["dead_code_hints"]}=={(2,"no_effect"),(3,"unreachable")},"impossible branch")
+    wrong=work/"wrong_claim.py"
+    wrong.write_text(f"import sys\nsys.path.insert(0, {str(agentic)!r})\nfrom kill_checkout_v2 import *\n"
+                     f"SUBJECT = {str(agentic/'checkout.py')!r}\n"
+                     "EQUIVALENT = {'m010': {'mutated': 'items > 10', 'evidence': 'a wrong claim'}}\n")
+    refuted=json.loads(run(hunt,wrong,code=1))
+    check(refuted["equivalence_refuted"]==["m010"],"refuted claim")
+    wrong.write_text(wrong.read_text().replace("'items > 10'","'items > 11'"))
+    error(hunt,wrong)
     print("PASS: six runnable examples, the agentic walkthrough and both resource budget outcomes")

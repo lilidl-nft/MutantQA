@@ -105,8 +105,14 @@ class Builder(ast.NodeTransformer):
         s0, _ = self.text.span(node)
         after = before[:start - s0] + replacement + before[end - s0:]
         mid = f"m{len(self.mutants) + 1:03d}"
+        src = self.text.source
+        line_start = src.rfind("\n", 0, start) + 1
+        line_end = src.find("\n", end)
+        line_end = len(src) if line_end < 0 else line_end
         self.mutants.append(dict(id=mid, operator=operator_name, line=node.lineno, column=node.col_offset,
                                  scope=".".join(self.scope) or "<module>", original=before, mutated=after,
+                                 source_line=src[line_start:line_end].strip(),
+                                 mutated_line=(src[line_start:start] + replacement + src[end:line_end]).strip(),
                                  span=[start, end], replacement=replacement, site=site))
         self.sites[site]["variants"][mid] = variant
 
