@@ -1,6 +1,6 @@
 # MutantQA 🧬
 
-[Documentation](docs/README.md) · [Quickstart](#quick-start) · [Runtime estimates](docs/README.md#runtime-estimates)
+[Documentation](https://mutantqa.mintlify.app/) · [Quickstart](https://mutantqa.mintlify.app/quickstart) · [Runtime calculator](https://mutantqa.mintlify.app/profiles)
 
 **Code coverage tells you which lines ran. 
 Mutation testing tells you whether your assertions would notice if those lines were wrong.**
