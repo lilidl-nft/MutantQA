@@ -4,6 +4,53 @@
 
 MutantQA gives coding agents seven skills that breed small defects into your code, then use search algorithms inspired by nature, simulated annealing and genetic algorithms, to hunt for the inputs that expose them. Every killing input becomes a regression test you can keep.
 
+## Quick start
+
+You need Git and Python 3.11 or newer. Check with `python --version` (Windows) or `python3 --version` (macOS, Linux and WSL).
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/lilidl-nft/MutantQA.git
+cd MutantQA
+python examples\kill_mutants.py
+python install.py --omp
+```
+
+**macOS, Linux and WSL**
+
+```bash
+git clone https://github.com/lilidl-nft/MutantQA.git
+cd MutantQA
+python3 examples/kill_mutants.py
+python3 install.py --omp
+```
+
+Replace `--omp` with the client you use: nothing for Codex, `--claude`, `--antigravity`, or `--all` for all four. Each destination prints `OK 7/7`. WSL has its own Linux home folder, so an installation inside WSL is visible only to agents that run inside WSL. Install on both sides if you use both.
+
+Then open your agent in a project and ask:
+
+> Use kill-mutants on the pricing module. Hunt the survivors with simulated annealing and turn each killing input into a test.
+
+**Update** later from the same folder:
+
+```sh
+git pull
+python install.py --omp    # python3 on macOS, Linux and WSL
+```
+
+The installer upgrades the copies it installed and never overwrites a skill you edited.
+
+**Troubleshooting**
+
+| Message | Fix |
+| --- | --- |
+| `can't open file ... install.py` or `not a git repository` | Run the command inside the `MutantQA` folder. Use `cd MutantQA` first. |
+| `python` is not found on Windows | Try `py install.py --omp`, or install Python from python.org with "Add to PATH" checked. |
+| Python 3.10 or older (for example Ubuntu 22.04 in WSL) | Install a newer one, for example `sudo apt install python3.12` from the deadsnakes PPA or `uv python install 3.12`, then run the commands with that version. |
+| `Different local skill preserved` | You edited that skill, or it was installed another way. Review it, rename or remove the folder that the message names, and run the installer again. |
+| `Renamed skill: ... is now ...` | A folder from an older version uses an earlier name. Remove it after reviewing it. |
+
 ## See evolution find a missing test
 
 An online store offers free shipping on orders of $50 or more. The tests cover $49.99 and $50.01. Both pass, even if a developer accidentally changes `>=` to `>`.
