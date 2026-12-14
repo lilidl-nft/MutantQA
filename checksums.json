@@ -20,10 +20,10 @@
     "scripts/check_faults.py": "2c3affb23589283f2b8a335fe5ce83b5f6bcbff8c0dd2d035f9deaf26c99ec58"
   },
   "kill-mutants": {
-    "SKILL.md": "29e3a296c09dee6623f3bf06ee4f5d36c5bd506f2fd72e3c42bac319177c970a",
+    "SKILL.md": "49a41059557fe31a7cc4ce65a9ff833e3eed7983cc0eebc863fad8f3538a5ed3",
     "agents/openai.yaml": "223f905ea22aec929fd7e58fc399dff414b39062319381e38a71461c0f4bdfe8",
     "scripts/compiler_check.py": "9b3a9ed70c06a0a2d45b79d694904d214c0ef59c223d538b9a0cba7b4d0a4a22",
-    "scripts/hunt.py": "9f6c08a64cc387cf3680d5114f3a5f5c900da329bbb56585ce55e3b218d1ca05",
+    "scripts/hunt.py": "7a0f6bc50f58a0edcae935a5451dc04a6e7b3d49f8bdb70073de4c79c7a91a39",
     "scripts/matrix.py": "1fb030c56afc802bba6f3d05c3977c5075a2ce406803b3fdfe9e61f89ccdfec3"
   },
   "measure-cost": {

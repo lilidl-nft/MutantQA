@@ -26,6 +26,8 @@ description: "Use for mutation testing: run tests against mutants, find survivor
 
     EQUIVALENT = {"m032": {"mutated": "return max(result, -1)", "evidence": "result is never negative because ..."}}
 
+   Check `dead_code_hints` first. `no_effect` means the search changed the mutated expression without ever changing the output, often a redundant clamp or a condition whose outcome is fixed; `unreachable` means no input reached the line. Verify a hint by reasoning about the code, then offer the user the choice to remove the dead code, which removes the equivalent mutant too, or to keep it as a deliberate guard and record the claim.
+
    The run stops if the mutated line no longer matches, and a claimed mutant is still hunted: a kill lists it under `equivalence_refuted`. In a hand-made matrix, mark a row `equivalent` or `duplicate` only with a written reason in `evidence`. Point out dead code that an equivalent mutant reveals, and leave the decision to the user.
 4. For other languages, run a native mutation tool or the emitted mutants from create-mutants. Run the full suite per mutant without early exit, record the failing test IDs, and classify syntax errors, timeouts and infrastructure failures separately. Then analyze the matrix:
 

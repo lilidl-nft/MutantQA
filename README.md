@@ -159,7 +159,7 @@ Automatic skill discovery depends on the client. The agent reads the project and
 
 **Simulated annealing** starts from a random input, tries a nearby one from the adapter's `mutate(case, rng)`, always accepts a better one and sometimes a worse one, with a probability that falls as the temperature cools. **The genetic algorithm** keeps a population, selects parents by tournament, optionally crosses them over and mutates the children, keeping the two best each generation. `random` is included as a control, so you can see what the guidance adds.
 
-Survivors get a diagnosis: `not_reached`, `not_infected` or `not_propagated`. A survivor that resists a larger budget may be an equivalent mutant; `compiler_check.py` flags candidates whose bytecode matches the original, ignoring comments and line numbers.
+Survivors get a diagnosis: `not_reached`, `not_infected` or `not_propagated`. When a full search changes a mutated expression many times and the output never moves, or never reaches a line at all, kill-mutants also prints a **possible dead code** hint with the line, for example a `max(result, 0)` clamp that can never clamp or a condition that can never be true. A survivor that resists a larger budget may be an equivalent mutant; `compiler_check.py` flags candidates whose bytecode matches the original, ignoring comments and line numbers.
 
 ## How to read a review
 

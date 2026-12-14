@@ -44,6 +44,14 @@ Now the search kills both validation mutants, for example with `total(-1, 4, 'sa
 
 **Step 5: the last survivor is equivalent, and the agent proves it.** A survivor is not automatically a bug: first the agent checks whether any input could ever expose it. Validation rejects a negative subtotal, the bulk discount takes at most 10% and the coupon applies only from $30, so `result` is always at least 0. `max(result, 0)` and `max(result, -1)` therefore always return the same value. No test can kill this mutant, because there is no behavior to protect.
 
+kill-mutants already pointed at it. Whenever a full search executes a mutant, changes the value of the mutated expression and still never changes the output, it reports a dead-code hint:
+
+```text
+🧬 possible dead code, line 15: return max(result, 0) (no effect)
+```
+
+The JSON report adds the evidence: the expression changed value in 454 of 500 evaluations, but the output never changed. Lines that no input reaches are reported the same way, as `unreachable`. A hint is not a proof, so the agent still checks the reasoning above before acting on it.
+
 The agent records the proof in [kill_checkout_final.py](../examples/agentic/kill_checkout_final.py):
 
 ```python
@@ -65,11 +73,20 @@ The run now ends with PASS and exit code 0: 31 mutants killed, one equivalent wi
 
 The equivalent mutant also tells you something about the code: the `max()` call is dead. The agent points it out and leaves the choice to you: remove it, or keep it as a guard against future rules that could push the total below zero.
 
-**Step 6: clean, named tests.** Search output contains noisy values such as `total(20997, 10, 'SAVE5') == 18398`. The agent keeps the boundary each one proves and rewrites it with round numbers and a name that states the rule. The result is [test_checkout.py](../examples/agentic/test_checkout.py): the three original tests plus seven new ones, such as `test_bulk_discount_starts_at_exactly_ten_items` and `test_coupon_needs_thirty_dollars`. The agent reruns kill-mutants with these tests and confirms they still kill the same 31 mutants.
+**Step 6: remove the dead code, so no mutant is left alive.** An equivalent mutant is a symptom: the code says something the behavior never needs. When you approve, the agent deletes the clamp. [checkout_clean.py](../examples/agentic/checkout_clean.py) ends with `return result` instead of `return max(result, 0)`; before proposing it, the agent checked that both versions return the same total on 100,000 random valid orders. With the same tests and search ([kill_checkout_clean.py](../examples/agentic/kill_checkout_clean.py)), there is nothing left to explain:
 
-**Step 7, optional: shrink-suite.** With the original and generated tests together, shrink-suite reports that 8 of 12 tests already kill all 31 mutants and that `plain_order` and `bulk_discount` add no extra kills. The agent presents that as information, not as a reason to delete them: they still document the main path.
+```text
+🧬 breeding 30 mutants of checkout_clean.py; hunting survivors with anneal search
+🧬 20 killed by your tests, 9 more by the search
+```
 
-**What you get back:** a short report with the score before and after (20 of 32, then 31 killed and 1 proven equivalent), the new test file, the adapter with the equivalence proof and the note about the dead `max`.
+30 of 30 mutants killed, no equivalence claims, exit code 0. The general rule: if a survivor is equivalent, first ask whether the code that produced it needs to exist. Keep the claim from step 5 only when the code is a deliberate guard.
+
+**Step 7: clean, named tests.** Search output contains noisy values such as `total(20997, 10, 'SAVE5') == 18398`. The agent keeps the boundary each one proves and rewrites it with round numbers and a name that states the rule. The result is [test_checkout.py](../examples/agentic/test_checkout.py): the three original tests plus seven new ones, such as `test_bulk_discount_starts_at_exactly_ten_items` and `test_coupon_needs_thirty_dollars`. The agent reruns kill-mutants with these tests and confirms they still kill the same 31 mutants.
+
+**Step 8, optional: shrink-suite.** With the original and generated tests together, shrink-suite reports that 8 of 12 tests already kill all 31 mutants and that `plain_order` and `bulk_discount` add no extra kills. The agent presents that as information, not as a reason to delete them: they still document the main path.
+
+**What you get back:** a short report with the score before and after (20 of 32, then 31 killed and 1 proven equivalent, then 30 of 30 once the dead `max` is removed), the new test file, and the equivalence proof for the case where you prefer to keep the guard.
 
 ## 2. Gate a pull request
 
