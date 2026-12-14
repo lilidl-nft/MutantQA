@@ -1,12 +1,12 @@
 # MutantQA documentation
 
-Start with the [shipping example](../README.md#quick-start). Its two tests pass even when a change breaks free shipping for an order worth exactly $50. MutantQA finds that order and suggests a regression test.
+In the [checkout example](mintlify/index.mdx), all three tests pass, yet 12 of 32 deliberate changes escape detection. Seven new regression tests catch 11 of them. The remaining change produces the same result for every valid order.
 
 ## Guides
 
 | Goal | Guide |
 | --- | --- |
-| Understand what a surviving mutant means | [The free shipping boundary](mintlify/index.mdx) |
+| See how seven tests catch eleven more mutations | [The checkout example](mintlify/index.mdx) |
 | Run the demo and install the skills | [Quickstart](mintlify/quickstart.mdx) |
 | Estimate the cost of a run | [Profiles and timing](mintlify/profiles.mdx) |
 | Generate inputs for a Python function | [Write an adapter](mintlify/mutations.mdx) |

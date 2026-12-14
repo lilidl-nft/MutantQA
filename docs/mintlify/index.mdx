@@ -1,72 +1,83 @@
 ---
-title: "Which bugs would your tests catch?"
+title: "Your tests pass. What would break without anyone noticing?"
 sidebarTitle: "MutantQA"
-icon: "dna"
-description: "Find gaps in a Python test suite with MutantQA. See how a one-token change reveals a missing boundary test and turn that example into a regression test."
+icon:
+  name: "🧬"
+  style: "regular"
+  library: "fontawesome"
+description: "A checkout module handles bulk discounts, promotional coupons and order validation. Every existing test passes."
 keywords:
   - "MutantQA"
   - "mutation testing"
   - "Python"
 ---
 
-An online store offers free shipping on orders of \$50 or more. Your tests pass at \$49.99 and \$50.01. If someone changes \`>=\` to \`>\`, both still pass. MutantQA searches for the order that exposes the bug. It costs \*\*exactly \$50\*\*.
+MutantQA introduces 32 deliberate mutations. Twelve escape detection.
 
-<Columns cols={2}>
-  <Card title="Run the example" icon="terminal" href="/quickstart">
-    Try the shipping rule with Python and compare three search strategies.
-  </Card>
+Through guided search and iterative analysis, the agent discovers missing test cases, expands the input domain and produces seven regression tests that expose eleven previously undetected mutations.
 
-  <Card title="Estimate runtime" icon="stopwatch" href="/profiles">
-    Compare Fast, Standard and Deep before choosing how much code to review.
-  </Card>
-</Columns>
+One mutant remains. The agent investigates and demonstrates why no valid input can distinguish it from the original implementation.
 
-## From a changed condition to a test
+The result is a stronger test suite, measurable evidence of improvement and an explanation for every surviving mutation.
 
-A **mutant** is a copy of your code with one deliberate change. If a previously passing test fails, it catches the mutant. If every test still passes, the mutant survives.
+## From 20 to 31 detections
 
-```mermaid
+A **mutant** is a copy of the code with one deliberate change. A test catches it when the test passes on the original and fails on the changed version. In the [checkout example](/checkout), the agent runs both suites against the same 32 mutants.
+
+```mermaid actions={true}
 flowchart TD
-    A["Order total · 5,000 cents"] --> B["Original · threshold included"]
-    A --> C["Mutant · threshold excluded"]
-    B --> D["Free shipping"]
-    C --> E["500-cent shipping fee"]
-    D --> F["Test the exact threshold"]
-    E --> F
-    classDef ok fill:#D1FAE5,stroke:#059669,color:#064E3B
-    classDef bad fill:#FFE4E6,stroke:#E11D48,color:#881337
-    classDef goal fill:#E0E7FF,stroke:#6366F1,color:#312E81
-    class B,D ok
-    class C,E bad
-    class F goal
+    A["3 original tests · 32 mutants"] --> B["20 detected"]
+    A --> C["12 survived"]
+    C --> D["9 exposed by guided search"]
+    C --> E["2 exposed by invalid orders"]
+    C --> F["1 equivalent mutant"]
+    D --> G["7 new regression tests"]
+    E --> G
+    B --> H["10 tests · 31 of 32 detected"]
+    G --> H
+    classDef hit fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    classDef review fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef action fill:#E0E7FF,stroke:#6366F1,color:#312E81
+    class B,H hit
+    class C,F review
+    class G action
 ```
 
-The shipping rule specifies that the threshold qualifies. The function takes and returns integer amounts in cents, so the regression test needs just one assertion.
+The first search generates only valid orders. That leaves two validation rules untested. The agent expands the generator to include negative subtotals and zero items, then turns the distinguishing inputs into [regression tests](https://github.com/lilidl-nft/MutantQA/blob/main/examples/agentic/test_checkout.py).
+
+One test can catch several changes. This one catches two mutations that would deny the discount at exactly ten items.
 
 ```python
-assert shipping(5000) == 0
+def test_bulk_discount_starts_at_exactly_ten_items(self):
+    self.assertEqual(total(10000, 10), 9000)
 ```
 
-<Check>
-  Check the expected result against the requirement. An input that distinguishes two versions can also reveal a bug in the original.
-</Check>
+**Why stop at 31?** The last mutant changes `max(result, 0)` to `max(result, -1)`. The checkout rules keep the total nonnegative, so both expressions always return the same amount. [See the proof](/checkout#3-prove-equivalence).
 
 ## Choose your next task
 
 <Columns cols={2}>
-  <Card title="Hunt surviving mutants" icon="magnifying-glass" href="/mutations">
+  <Card title="Try the shipping example" color="#14B8A6" icon="terminal" href="/quickstart">
+    Try the shipping rule with Python and compare three search strategies.
+  </Card>
+
+  <Card title="Estimate runtime" color="#14B8A6" icon="stopwatch" href="/profiles">
+    Compare Fast, Standard and Deep before choosing how much code to review.
+  </Card>
+
+  <Card title="Hunt surviving mutants" color="#14B8A6" icon="magnifying-glass" href="/mutations">
     Write an adapter and use the diagnosis to choose your next test input.
   </Card>
 
-  <Card title="Review a checkout" icon="cart-shopping" href="/checkout">
+  <Card title="Review a checkout" color="#14B8A6" icon="cart-shopping" href="/checkout">
     Follow 32 mutants through a review and prove why one is equivalent.
   </Card>
 
-  <Card title="Choose a skill" icon="layer-group" href="/skills">
+  <Card title="Choose a skill" color="#14B8A6" icon="layer-group" href="/skills">
     Check properties, retries, resource use and overlapping tests.
   </Card>
 
-  <Card title="Review a release" icon="clipboard-check" href="/release">
+  <Card title="Review a release" color="#14B8A6" icon="clipboard-check" href="/release">
     Read the evidence from eight stages and interpret the verdict.
   </Card>
 </Columns>
