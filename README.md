@@ -23,7 +23,7 @@ You need Git and Python 3.11 or newer. Check with `python --version` (Windows) o
 git clone https://github.com/lilidl-nft/MutantQA.git
 cd MutantQA
 python examples\kill_mutants.py
-python install.py --omp
+python install.py --all
 ```
 
 **macOS, Linux and WSL**
@@ -32,10 +32,10 @@ python install.py --omp
 git clone https://github.com/lilidl-nft/MutantQA.git
 cd MutantQA
 python3 examples/kill_mutants.py
-python3 install.py --omp
+python3 install.py --all
 ```
 
-Replace `--omp` with the client you use: nothing for Codex, `--claude`, `--antigravity`, or `--all` for all four. Each destination prints `OK 7/7`. WSL has its own Linux home folder, so an installation inside WSL is visible only to agents that run inside WSL. Install on both sides if you use both.
+`--all` installs the skills for every supported client: Codex, omp, Claude Code and Antigravity. Each destination prints `🧬 OK 7/7`. To install fewer, choose the flags yourself: `python install.py` alone installs for Codex, and `--omp`, `--claude` or `--antigravity` add that client on top of Codex. WSL has its own Linux home folder, so an installation inside WSL is visible only to agents that run inside WSL. Install on both sides if you use both.
 
 Then open your agent in a project and ask:
 
@@ -45,7 +45,7 @@ Then open your agent in a project and ask:
 
 ```sh
 git pull
-python install.py --omp    # python3 on macOS, Linux and WSL
+python install.py --all    # python3 on macOS, Linux and WSL; use the same flags as before
 ```
 
 The installer upgrades the copies it installed and never overwrites a skill you edited.
@@ -55,7 +55,7 @@ The installer upgrades the copies it installed and never overwrites a skill you 
 | Message | Fix |
 | --- | --- |
 | `can't open file ... install.py` or `not a git repository` | Run the command inside the `MutantQA` folder. Use `cd MutantQA` first. |
-| `python` is not found on Windows | Try `py install.py --omp`, or install Python from python.org with "Add to PATH" checked. |
+| `python` is not found on Windows | Try `py install.py --all`, or install Python from python.org with "Add to PATH" checked. |
 | Python 3.10 or older (for example Ubuntu 22.04 in WSL) | Install a newer one, for example `sudo apt install python3.12` from the deadsnakes PPA or `uv python install 3.12`, then run the commands with that version. |
 | `Different local skill preserved` | You edited that skill, or it was installed another way. Review it, rename or remove the folder that the message names, and run the installer again. |
 | `Renamed skill: ... is now ...` | A folder from an older version uses an earlier name. Remove it after reviewing it. |
