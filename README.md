@@ -7,11 +7,11 @@ Mutation testing tells you whether your assertions would notice if those lines w
 
 In the bundled demo, two hand-written tests kill 8 of 13 mutants. With 500 evaluations per survivor, random sampling kills none of the 5 survivors and annealing kills all 5, rediscovering the exact boundaries `5000`, `0` and `-1` without being told where they are. Try it in under a minute with nothing but Python 3.11 or newer:
 
-> **[Docs](https://mutantqa.mintlify.app/)**
+> 📄 **[Docs](https://mutantqa.mintlify.app/)**
   
-> **[Quickstart](https://mutantqa.mintlify.app/quickstart)**
+> 📌 **[Quickstart](https://mutantqa.mintlify.app/quickstart)**
  
-> **[Runtime Calculator](https://mutantqa.mintlify.app/profiles)**
+> 🧮 **[Runtime Calculator](https://mutantqa.mintlify.app/profiles)**
 
 ```sh
 git clone https://github.com/lilidl-nft/MutantQA.git
