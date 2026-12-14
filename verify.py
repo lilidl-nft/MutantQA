@@ -163,4 +163,11 @@ with tempfile.TemporaryDirectory() as tmp:
     for budget, verdict, exit_code in [(1048576,"GO",0),(0,"NO-GO",1)]:
         res=json.loads(run(root/"examples/gate_release.py","--peak-budget",str(budget),"--out",work/"runs",code=exit_code))
         check(res["verdict"]==verdict and Path(res["report"]).is_file())
-    print("PASS: six runnable examples and both resource budget outcomes")
+    agentic=root/"examples"/"agentic"
+    subprocess.run(
+        [sys.executable,"-B","-m","unittest","-q","test_checkout"],cwd=agentic,check=True,capture_output=True)
+    first=json.loads(run(hunt,agentic/"kill_checkout.py",code=1))
+    check(first["killed_before"]==20 and first["survivors_after"]==["m005","m009","m032"],"agentic first run")
+    second=json.loads(run(hunt,agentic/"kill_checkout_v2.py",code=1))
+    check(second["survivors_after"]==["m032"],"agentic second run")
+    print("PASS: six runnable examples, the agentic walkthrough and both resource budget outcomes")

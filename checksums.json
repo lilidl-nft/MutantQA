@@ -23,7 +23,7 @@
     "SKILL.md": "c2d76500e54118ba121c9bf659eb7ca999abbd7cdb2f5e07e759f3b98989860d",
     "agents/openai.yaml": "223f905ea22aec929fd7e58fc399dff414b39062319381e38a71461c0f4bdfe8",
     "scripts/compiler_check.py": "9b3a9ed70c06a0a2d45b79d694904d214c0ef59c223d538b9a0cba7b4d0a4a22",
-    "scripts/hunt.py": "10b3aff599eb0e8b7a1c59520ef65b1aac37d75b570f5c664c4ba1205cda7a74",
+    "scripts/hunt.py": "8e58b96cd0da463bc1b1ea15e7eb5ef3581a62ee968d43fae8a49a342dc59bb7",
     "scripts/matrix.py": "1fb030c56afc802bba6f3d05c3977c5075a2ce406803b3fdfe9e61f89ccdfec3"
   },
   "measure-cost": {
