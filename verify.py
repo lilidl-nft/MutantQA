@@ -1,10 +1,11 @@
 """Exercise the installed bundle in a disposable user profile, offline."""
-import json, subprocess, sys, tempfile
+import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 root=Path(__file__).resolve().parent
+SKILLS=7
 
-def run(*args,code=0):
-    r=subprocess.run([sys.executable,"-B",*map(str,args)],capture_output=True,text=True,cwd=work)
+def run(*args,code=0,env=None):
+    r=subprocess.run([sys.executable,"-B",*map(str,args)],capture_output=True,text=True,cwd=work,timeout=120)
     if r.returncode!=code:
         raise RuntimeError((args,r.returncode,r.stdout,r.stderr))
     return r.stdout
@@ -12,28 +13,51 @@ def run(*args,code=0):
 def save(p,v):
     p.write_text(json.dumps(v),encoding="utf8")
 
+def check(x,what="Unexpected outcome"):
+    if not x:
+        raise RuntimeError(what)
+
+def error(*args):
+    """A tool or input error must exit 3 with JSON, never look like a verdict."""
+    out=json.loads(run(*args,code=3))
+    check(out.get("error"),args)
+
 with tempfile.TemporaryDirectory() as tmp:
     work=Path(tmp)
     install=[root/"install.py","--home",work,"--all"]
     run(*install)
     run(*install)
     result=run(*install,"--check")
-    if result.count("OK 5/5") != 4:
-        raise RuntimeError(result)
+    check(result.count(f"OK {SKILLS}/{SKILLS}")==4,result)
     for subpath in (".claude/skills",".gemini/config/skills",".omp/agent/skills",".agents/skills"):
-        if len(list((work/subpath).glob("*/SKILL.md"))) != 5:
-            raise RuntimeError(subpath)
+        check(len(list((work/subpath).glob("*/SKILL.md")))==SKILLS,subpath)
     run(root/"install.py","--home",work,"--claude","--antigravity","--check")
     base=work/".agents"/"skills"
-    props=base/"property-based-testing/scripts/properties.py"
-    profile=base/"resource-profiling/scripts/profile_operation.py"
-    inj=base/"fault-injection/scripts/check_faults.py"
-    matrix=base/"mutation-analysis/scripts/matrix.py"
-    compiler=base/"mutation-analysis/scripts/compiler_check.py"
-    gate=base/"quality-gate/scripts/gate.py"
-    def check(x):
-        if not x:
-            raise RuntimeError("Unexpected outcome")
+
+    # An untouched older copy is upgraded; a leftover staging folder is cleaned up.
+    old=base/"shrink-suite/SKILL.md"
+    manifest=json.loads((base/"shrink-suite/.mutantqa.json").read_text())
+    old.write_text("older release")
+    manifest["files"]["SKILL.md"]=__import__("hashlib").sha256(b"older release").hexdigest()
+    save(base/"shrink-suite/.mutantqa.json",manifest)
+    (base/".mutantqa-tmp-interrupted").mkdir()
+    run(*install)
+    check(old.read_text()!="older release","upgrade")
+    check(not (base/".mutantqa-tmp-interrupted").exists(),"staging cleanup")
+    (work/".omp/agent/skills/quality-gate").mkdir()
+    check("Renamed skill" in subprocess.run([sys.executable,"-B",*map(str,install)],capture_output=True,text=True).stderr)
+    shutil.rmtree(work/".omp/agent/skills/quality-gate")
+
+    props=base/"break-invariants/scripts/properties.py"
+    profile=base/"measure-cost/scripts/profile_operation.py"
+    inj=base/"inject-faults/scripts/check_faults.py"
+    matrix=base/"kill-mutants/scripts/matrix.py"
+    compiler=base/"kill-mutants/scripts/compiler_check.py"
+    hunt=base/"kill-mutants/scripts/hunt.py"
+    mutate=base/"create-mutants/scripts/mutate.py"
+    minimize=base/"shrink-suite/scripts/minimize.py"
+    gate=base/"gate-release/scripts/gate.py"
+
     adapter=work/"adapter.py"
     adapter.write_text("def generate(r): return r.randint(2,100)\ndef check(x): return x==x\ndef operation(): return sum(range(20))\n")
     check(json.loads(run(props,adapter))["executed"]==200)
@@ -41,6 +65,19 @@ with tempfile.TemporaryDirectory() as tmp:
     broken=work/"broken.py"
     broken.write_text("def generate(r): return 12\ndef check(x): return x<2\ndef shrink(x): return range(x)\n")
     check(json.loads(run(props,broken,code=1))["reduced_case"]==2)
+    raising=work/"raising.py"
+    raising.write_text("def generate(r): return 3\ndef check(x): return 1/(x-3)>0\n")
+    check(json.loads(run(props,raising,code=1))["raised"]=="ZeroDivisionError")
+    discard=work/"discard.py"
+    discard.write_text("def generate(r): return r.random()\ndef check(x): return None\n")
+    run(props,discard,code=2)
+    error(props,work/"missing.py")
+    annealing=work/"anneal.py"
+    annealing.write_text("def generate(r): return r.randrange(10**6)\ndef check(x): return x!=777\n"
+                         "def score(x): return abs(x-777)\ndef mutate(x,r): return x+r.choice((-1,1))*r.choice((1,10,100,1000))\n")
+    check(json.loads(run(props,annealing,"--cases",2000,code=1))["reduced_case"]==777,"annealing")
+    run(props,annealing,"--cases",2000,"--search","random")
+
     j=work/"data.json"
     row=dict(id="timeout",injected=True,expected="TimeoutError",actual="TimeoutError",
              state_ok=True,recovered=True,attempts=1,limit=1)
@@ -49,19 +86,53 @@ with tempfile.TemporaryDirectory() as tmp:
         run(inj,j,code=code)
     save(j,dict(baseline_ok=True,plan=["timeout"],observations=[]))
     run(inj,j,code=2)
+    save(j,dict(baseline_ok=True,plan=["timeout"]))
+    error(inj,j)
+
     sample=dict(baseline_ok=True,tests=["a","b"],rows=dict(x=dict(status="killed",kills=["a"]),
         y=dict(status="killed",kills=["a","b"]),z=dict(status="survived",kills=[])))
     save(j,sample)
     check(json.loads(run(matrix,j))["strictly_subsumes"]["x"]==["y"])
+    shrunk=json.loads(run(minimize,j))
+    check(shrunk["keep"]==["a"] and shrunk["removable"]==["b"],"minimize")
     sample["rows"]["bad"]={"status":"invalid"}
     save(j,sample)
     run(matrix,j,code=2)
+    sample["rows"]["bad"]={"kills":[]}
+    save(j,sample)
+    error(matrix,j)
+
     check(json.loads(run(compiler,adapter,broken))["status"]=="needs_tests")
     check(json.loads(run(compiler,adapter,adapter))["status"]=="noop")
+    moved=work/"moved.py"
+    moved.write_text("\n\n# moved\n"+adapter.read_text())
+    check(json.loads(run(compiler,adapter,moved))["status"]=="compiler_identical","line-insensitive")
+
+    subject=work/"fee.py"
+    subject.write_text("LIMIT = 10  # mutantqa: skip\n\ndef fee(n):\n    if n >= 100:\n        return 0\n    return n * 2 + 1\n\n"
+                       "if __name__ == '__main__':\n    raise SystemExit('never run')\n")
+    created=json.loads(run(mutate,subject))
+    check(created["count"]==12 and created["by_operator"]=={"ROR":2,"CRP":8,"AOR":2},created["by_operator"])
+    hunter=work/"hunter.py"
+    hunter.write_text("SUBJECT='fee.py'\nFUNCTION='fee'\nTESTS={'small': lambda f: f(1)==3}\n"
+                      "def generate(r): return [r.randrange(-10**5, 10**5)]\n"
+                      "def mutate(c,r): return [c[0]+r.choice((-1,1))*r.choice((1,10,100,1000))]\n")
+    report=json.loads(run(hunt,hunter,"--budget",800))
+    check(report["status"]=="PASS" and report["killed_after"]==12,"hunt")
+    looping=work/"loop.py"
+    looping.write_text("def spin(n):\n    i = 0\n    while i < n:\n        i += 1\n    return i\n")
+    spinner=work/"spinner.py"
+    spinner.write_text("SUBJECT='loop.py'\nFUNCTION='spin'\nTESTS={'three': lambda f: f(3)==3}\n"
+                       "def generate(r): return [r.randrange(5)]\n")
+    stuck=json.loads(run(hunt,spinner,"--timeout",5,"--search","none",code=2))
+    check(any(r["status"]=="timeout" for r in stuck["results"]),"timeout")
+    error(hunt,work/"nothing.py")
+
     for status,code in (("PASS",0),("FAIL",1),("BLOCKED",2)):
         g=work/(status+".json")
         args=[g,"--revision","synthetic-1"]
         run(gate,"init",*args,"--scope","synthetic")
+        error(gate,"init",*args,"--scope","synthetic")
         data=json.loads(g.read_text())
         check(len(data["steps"])==8)
         for i in range(8):
@@ -70,22 +141,26 @@ with tempfile.TemporaryDirectory() as tmp:
             e.write_text("synthetic fixture")
             step.update(status=status if i==7 else "PASS",metrics=dict(n=1),criterion="fixture",evidence=e.name,command="synthetic")
             save(g,data)
+            if i==3:
+                (work/(g.name+".new")).write_text("left by an interrupted seal")
             result=json.loads(run(gate,"seal",*args,code=2 if i<7 else code))
             data=json.loads(g.read_text())
             if i<7:
                 check(result["next"]==data["steps"][i+1]["name"])
         run(gate,"check",*args,code=code)
         check(g.with_suffix(".report.md").is_file())
+        error(gate,"check",g,"--revision","other")
         e.write_text("changed")
-        run(gate,"check",*args,code=2)
-    (base/"quality-gate/SKILL.md").write_text("local edit")
+        error(gate,"check",*args)
+    (base/"gate-release/SKILL.md").write_text("local edit")
     run(*install,code=1)
-    check((base/"quality-gate/SKILL.md").read_text()=="local edit")
-    print("PASS: installers, 4 techniques, 8 stages, resume, GO/NO-GO/BLOCKED, tamper and local edits")
+    check((base/"gate-release/SKILL.md").read_text()=="local edit")
+    print(f"PASS: installer and upgrades, {SKILLS} skills, annealing, mutants, timeouts, 8 stages, "
+          "GO/NO-GO/BLOCKED, exit code 3 for errors, tamper and local edits")
 
-    for name in ("mutation_analysis","property_based_testing","fault_injection","resource_profiling"):
+    for name in ("kill_mutants","break_invariants","inject_faults","measure_cost","shrink_suite"):
         json.loads(run(root/"examples"/(name+".py")))
     for budget, verdict, exit_code in [(1048576,"GO",0),(0,"NO-GO",1)]:
-        res=json.loads(run(root/"examples/quality_gate.py","--peak-budget",str(budget),code=exit_code))
+        res=json.loads(run(root/"examples/gate_release.py","--peak-budget",str(budget),"--out",work/"runs",code=exit_code))
         check(res["verdict"]==verdict and Path(res["report"]).is_file())
-    print("PASS: five runnable examples and both resource budget outcomes")
+    print("PASS: six runnable examples and both resource budget outcomes")

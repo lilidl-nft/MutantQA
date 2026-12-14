@@ -1,67 +1,122 @@
-"""Install the five local skills for this user. Never replace existing local edits."""
-import argparse, hashlib, json, os, shutil, sys
+"""Install the MutantQA skills for this user. Never replace local edits.
+
+Each installed folder gets a .mutantqa.json manifest with the checksums it was installed
+with. A later run upgrades a folder only while its files still match that manifest, so an
+older official copy is replaced and a copy you edited is preserved. Folders are copied to
+a temporary sibling first and renamed into place, so an interrupted run leaves no half copy.
+"""
+import argparse, hashlib, json, os, shutil, sys, tempfile
 from pathlib import Path
 
-p=argparse.ArgumentParser()
-p.add_argument("--home",type=Path,help="Alternate profile for an isolated installation")
-p.add_argument("--omp",action="store_true",help="Also install in the local OMP profile")
-p.add_argument("--claude",action="store_true",help="Also install in Claude Code")
-p.add_argument("--antigravity",action="store_true",help="Also install for Antigravity App and CLI")
-p.add_argument("--all",action="store_true",help="Install for Codex, OMP, Claude Code and Antigravity")
-p.add_argument("--check",action="store_true",help="Verify installed files without copying")
-args=p.parse_args()
-src=Path(__file__).resolve().parent/"skills"
-home=(args.home or Path.home()).resolve()
-targets=[home/".agents"/"skills"]
+NAMES = ("create-mutants", "kill-mutants", "shrink-suite", "break-invariants", "inject-faults",
+         "measure-cost", "gate-release")
+LEGACY = {"mutation-analysis": "kill-mutants", "property-based-testing": "break-invariants",
+          "fault-injection": "inject-faults", "resource-profiling": "measure-cost", "quality-gate": "gate-release"}
+MANIFEST = ".mutantqa.json"
+TEMP = ".mutantqa-tmp-"
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("--home", type=Path, help="Alternate profile for an isolated installation")
+p.add_argument("--omp", action="store_true", help="Also install in the local OMP profile")
+p.add_argument("--claude", action="store_true", help="Also install in Claude Code")
+p.add_argument("--antigravity", action="store_true", help="Also install for Antigravity App and CLI")
+p.add_argument("--all", action="store_true", help="Install for Codex, OMP, Claude Code and Antigravity")
+p.add_argument("--check", action="store_true", help="Verify installed files without copying")
+args = p.parse_args()
+src = Path(__file__).resolve().parent / "skills"
+home = (args.home or Path.home()).resolve()
+targets = [home / ".agents" / "skills"]
 if args.omp or args.all:
-    targets.append(home/".omp"/"agent"/"skills")
+    targets.append(home / ".omp" / "agent" / "skills")
 if args.claude or args.all:
-    config=os.getenv("CLAUDE_CONFIG_DIR") if args.home is None else None
-    targets.append((Path(config).expanduser() if config else home/".claude")/"skills")
+    config = os.getenv("CLAUDE_CONFIG_DIR") if args.home is None else None
+    targets.append((Path(config).expanduser() if config else home / ".claude") / "skills")
 if args.antigravity or args.all:
-    targets.append(home/".gemini"/"config"/"skills")
-targets=list(dict.fromkeys(targets))
-names=("property-based-testing","fault-injection","mutation-analysis","resource-profiling","quality-gate")
+    targets.append(home / ".gemini" / "config" / "skills")
+targets = list(dict.fromkeys(targets))
+
 
 def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
-def files(folder):
-    return {p.relative_to(folder).as_posix():digest(p) for p in folder.rglob("*")
-            if p.is_file() and "__pycache__" not in p.parts and p.suffix!=".pyc"}
 
-expected=json.loads((src.parent/"checksums.json").read_text(encoding="utf8"))
-jobs=[]
-for name in names:
-    package=src/name
-    if files(package)!=expected[name] or "SKILL.md" not in expected[name]:
-        sys.exit("Source integrity check failed: "+name)
-    for target in targets:
-        dest=target/name
-        if dest.exists() or dest.is_symlink():
-            if dest.is_symlink() or not dest.is_dir() or files(dest)!=expected[name]:
-                sys.exit("Different local skill preserved: "+str(dest))
-        elif args.check:
-            sys.exit("Missing: "+str(dest))
-        else:
-            jobs.append((package,dest))
-blocked=set()
-for package,dest in jobs:
-    if dest.parent in blocked:
-        continue
+def files(folder):
+    return {p.relative_to(folder).as_posix(): digest(p) for p in folder.rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc" and p.name != MANIFEST}
+
+
+def manifest(folder):
     try:
-        dest.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copytree(package,dest,ignore=shutil.ignore_patterns("__pycache__","*.pyc"))
-    except OSError as exc:
-        blocked.add(dest.parent)
-        print("Installation failed:",dest.parent,exc,file=sys.stderr)
+        data = json.loads((folder / MANIFEST).read_text(encoding="utf8"))
+        return data["files"] if isinstance(data, dict) and isinstance(data.get("files"), dict) else None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def place(package, dest, expected):
+    """Copy into a temporary sibling, then swap it into place."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=TEMP, dir=dest.parent))
+    try:
+        copy = staging / dest.name
+        shutil.copytree(package, copy, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        (copy / MANIFEST).write_text(json.dumps(dict(files=expected), indent=2) + "\n", encoding="utf8")
+        if files(copy) != expected:
+            raise OSError("copied files do not match checksums.json")
+        old = None
+        if dest.exists():
+            old = staging / (dest.name + ".old")
+            dest.rename(old)
+        copy.rename(dest)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+
+expected = json.loads((src.parent / "checksums.json").read_text(encoding="utf8"))
+for name in NAMES:
+    if name not in expected or "SKILL.md" not in expected[name] or files(src / name) != expected[name]:
+        sys.exit("Source integrity check failed: " + name)
+
+conflicts, failed, notes = [], set(), []
 for target in targets:
-    if target in blocked:
+    if target.is_dir():
+        for leftover in target.glob(TEMP + "*"):
+            shutil.rmtree(leftover, ignore_errors=True)  # only our own interrupted staging folders
+        for old, new in LEGACY.items():
+            if (target / old).is_dir():
+                notes.append(f"Renamed skill: {target / old} is now {new}. Remove the old folder after reviewing it.")
+    for name in NAMES:
+        dest = target / name
+        want = expected[name]
+        if dest.is_symlink() or (dest.exists() and not dest.is_dir()):
+            conflicts.append(dest)
+            continue
+        if dest.is_dir():
+            have = files(dest)
+            if have == want:
+                continue
+            if args.check or manifest(dest) != have:
+                conflicts.append(dest)  # edited locally, or not installed by this tool
+                continue
+        elif args.check:
+            sys.exit("Missing: " + str(dest))
+        if target in failed:
+            continue
+        try:
+            place(src / name, dest, want)
+        except OSError as exc:
+            failed.add(target)
+            print("Installation failed:", target, exc, file=sys.stderr)
+
+for dest in conflicts:
+    print("Different local skill preserved:", dest, file=sys.stderr)
+for note in dict.fromkeys(notes):
+    print(note, file=sys.stderr)
+for target in targets:
+    if target in failed:
         continue
-    for name in names:
-        if files(target/name)!=expected[name]:
-            sys.exit("Installation mismatch: "+name)
-    print("OK 5/5",target)
-if blocked:
+    ok = sum((target / n).is_dir() and files(target / n) == expected[n] for n in NAMES)
+    print(f"OK {ok}/{len(NAMES)}", target)
+if conflicts or failed:
     sys.exit(1)
-print("quality-gate | property-based-testing | fault-injection | mutation-analysis | resource-profiling")
+print(" | ".join(NAMES))
