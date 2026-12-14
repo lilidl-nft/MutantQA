@@ -35,7 +35,7 @@ python3 examples/kill_mutants.py
 python3 install.py --all
 ```
 
-`--all` installs the skills for every supported client: Codex, omp, Claude Code and Antigravity. Each destination prints `🧬 OK 7/7`. To install fewer, choose the flags yourself: `python install.py` alone installs for Codex, and `--omp`, `--claude` or `--antigravity` add that client on top of Codex. WSL has its own Linux home folder, so an installation inside WSL is visible only to agents that run inside WSL. Install on both sides if you use both.
+`--all` installs the skills for every supported client: Codex, omp, Claude Code and Antigravity. Each destination prints `🧬 OK 7/7`. To install only the clients you use, replace `--all` with their flags: `--codex`, `--omp`, `--claude` or `--antigravity`, alone or combined, for example `python install.py --omp --claude`. With no flag at all, it installs for Codex. WSL has its own Linux home folder, so an installation inside WSL is visible only to agents that run inside WSL. Install on both sides if you use both.
 
 Then open your agent in a project and ask:
 
@@ -130,7 +130,7 @@ python install.py --all
 python install.py --all --check
 ```
 
-The default command `python install.py` targets Codex. Add `--omp`, `--claude` or `--antigravity` for individual additional clients. Use `--all` for all four. To uninstall, remove only the seven skill folders this installer created in the destinations it printed.
+Choose clients with `--codex`, `--omp`, `--claude` and `--antigravity`, alone or combined, or use `--all` for all four. With no flag, `python install.py` installs for Codex. To uninstall, remove only the seven skill folders this installer created in the destinations it printed.
 
 Earlier versions used other names: `mutation-analysis`, `property-based-testing`, `fault-injection`, `resource-profiling` and `quality-gate`. The installer reports old folders it finds; remove them after reviewing them.
 
