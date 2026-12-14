@@ -1,5 +1,7 @@
 # MutantQA 🧬
 
+[Documentation](https://kuri-os.mintlify.app/) · [Quickstart](https://kuri-os.mintlify.app/quickstart) · [Runtime calculator](https://kuri-os.mintlify.app/profiles)
+
 **Code coverage tells you which lines ran. 
 Mutation testing tells you whether your assertions would notice if those lines were wrong.**
 
