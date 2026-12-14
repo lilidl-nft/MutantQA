@@ -22,7 +22,11 @@ description: "Use for mutation testing: run tests against mutants, find survivor
 
     python <skill>/scripts/compiler_check.py original.py mutant.py
 
-   A `compiler_identical` match ignores line numbers and comments and is only a candidate for equivalence. Mark a row `equivalent` or `duplicate` only with a written reason in `evidence`.
+   A `compiler_identical` match ignores line numbers and comments and is only a candidate for equivalence. When you can prove that no input distinguishes a survivor, record it in the adapter so the proof travels with the code:
+
+    EQUIVALENT = {"m032": {"mutated": "return max(result, -1)", "evidence": "result is never negative because ..."}}
+
+   The run stops if the mutated line no longer matches, and a claimed mutant is still hunted: a kill lists it under `equivalence_refuted`. In a hand-made matrix, mark a row `equivalent` or `duplicate` only with a written reason in `evidence`. Point out dead code that an equivalent mutant reveals, and leave the decision to the user.
 4. For other languages, run a native mutation tool or the emitted mutants from create-mutants. Run the full suite per mutant without early exit, record the failing test IDs, and classify syntax errors, timeouts and infrastructure failures separately. Then analyze the matrix:
 
     {"baseline_ok":true,"tests":["a","b"],"rows":{"m1":{"status":"killed","kills":["a"]},"m2":{"status":"survived","kills":[]}}}

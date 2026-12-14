@@ -7,7 +7,7 @@
   "create-mutants": {
     "SKILL.md": "f33a40bf36c5aa76c8d3728972a7a18e7472f517d5968cc09b3e52f62990c660",
     "agents/openai.yaml": "b526df007a18a2e1f2b77d4ce7641f2adfc273e43d375429a116732ab3cf6e67",
-    "scripts/mutate.py": "096be1ce4070cb139940ffb0e3c644bdd8cae52fdee7dc1cd504e141f2d2c497"
+    "scripts/mutate.py": "c7ca9d4b3117c77915d72150bc0a888c79d8eef516fa58c29c59b554885a5a0d"
   },
   "gate-release": {
     "SKILL.md": "0344b469f28360f90cf8176ed01eee610d8f43223f2ab9b52d34f283381816ff",
@@ -20,10 +20,10 @@
     "scripts/check_faults.py": "2c3affb23589283f2b8a335fe5ce83b5f6bcbff8c0dd2d035f9deaf26c99ec58"
   },
   "kill-mutants": {
-    "SKILL.md": "c2d76500e54118ba121c9bf659eb7ca999abbd7cdb2f5e07e759f3b98989860d",
+    "SKILL.md": "29e3a296c09dee6623f3bf06ee4f5d36c5bd506f2fd72e3c42bac319177c970a",
     "agents/openai.yaml": "223f905ea22aec929fd7e58fc399dff414b39062319381e38a71461c0f4bdfe8",
     "scripts/compiler_check.py": "9b3a9ed70c06a0a2d45b79d694904d214c0ef59c223d538b9a0cba7b4d0a4a22",
-    "scripts/hunt.py": "8e58b96cd0da463bc1b1ea15e7eb5ef3581a62ee968d43fae8a49a342dc59bb7",
+    "scripts/hunt.py": "9f6c08a64cc387cf3680d5114f3a5f5c900da329bbb56585ce55e3b218d1ca05",
     "scripts/matrix.py": "1fb030c56afc802bba6f3d05c3977c5075a2ce406803b3fdfe9e61f89ccdfec3"
   },
   "measure-cost": {

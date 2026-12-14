@@ -42,13 +42,34 @@ Full coverage, yet 12 of 32 mutants survive the original tests. Annealing finds 
 
 Now the search kills both validation mutants, for example with `total(-1, 4, 'save5')` raising `ValueError`. After adding the generated tests, 31 of 32 mutants are dead.
 
-**Step 5: the last survivor is equivalent.** A valid subtotal is never negative, the bulk discount takes at most 10%, and the coupon applies only from $30, so `result` is always at least 0. `max(result, 0)` and `max(result, -1)` always agree. The agent marks the row `equivalent` with that reasoning as evidence, and points out that the `max` call is dead code you could remove or keep as a guard.
+**Step 5: the last survivor is equivalent, and the agent proves it.** A survivor is not automatically a bug: first the agent checks whether any input could ever expose it. Validation rejects a negative subtotal, the bulk discount takes at most 10% and the coupon applies only from $30, so `result` is always at least 0. `max(result, 0)` and `max(result, -1)` therefore always return the same value. No test can kill this mutant, because there is no behavior to protect.
+
+The agent records the proof in [kill_checkout_final.py](../examples/agentic/kill_checkout_final.py):
+
+```python
+EQUIVALENT = {
+    "m032": {
+        "mutated": "return max(result, -1)",
+        "evidence": "result is never negative. Validation rejects a negative subtotal; ...",
+    },
+}
+```
+
+```text
+🧬 breeding 32 mutants of checkout.py; hunting survivors with anneal search
+🧬 20 killed by your tests, 9 more by the search
+🧬 1 marked equivalent
+```
+
+The run now ends with PASS and exit code 0: 31 mutants killed, one equivalent with written evidence, and a 100% score once equivalents are excluded. Two safeguards keep the claim honest. The `mutated` line must still match, so if someone edits `checkout.py` and the ID points to a different mutant, the run stops and asks for a fresh review. And kill-mutants keeps hunting a claimed mutant: if a future change makes it killable, the report lists it under `equivalence_refuted` instead of hiding a real gap.
+
+The equivalent mutant also tells you something about the code: the `max()` call is dead. The agent points it out and leaves the choice to you: remove it, or keep it as a guard against future rules that could push the total below zero.
 
 **Step 6: clean, named tests.** Search output contains noisy values such as `total(20997, 10, 'SAVE5') == 18398`. The agent keeps the boundary each one proves and rewrites it with round numbers and a name that states the rule. The result is [test_checkout.py](../examples/agentic/test_checkout.py): the three original tests plus seven new ones, such as `test_bulk_discount_starts_at_exactly_ten_items` and `test_coupon_needs_thirty_dollars`. The agent reruns kill-mutants with these tests and confirms they still kill the same 31 mutants.
 
 **Step 7, optional: shrink-suite.** With the original and generated tests together, shrink-suite reports that 8 of 12 tests already kill all 31 mutants and that `plain_order` and `bulk_discount` add no extra kills. The agent presents that as information, not as a reason to delete them: they still document the main path.
 
-**What you get back:** a short report with the score before and after (20 of 32, then 31 of 32 with one equivalent), the new test file, the evidence for the equivalent mutant and the note about the dead `max`.
+**What you get back:** a short report with the score before and after (20 of 32, then 31 killed and 1 proven equivalent), the new test file, the adapter with the equivalence proof and the note about the dead `max`.
 
 ## 2. Gate a pull request
 

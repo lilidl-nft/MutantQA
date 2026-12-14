@@ -170,4 +170,15 @@ with tempfile.TemporaryDirectory() as tmp:
     check(first["killed_before"]==20 and first["survivors_after"]==["m005","m009","m032"],"agentic first run")
     second=json.loads(run(hunt,agentic/"kill_checkout_v2.py",code=1))
     check(second["survivors_after"]==["m032"],"agentic second run")
+    final=json.loads(run(hunt,agentic/"kill_checkout_final.py"))
+    check(final["status"]=="PASS" and [e["id"] for e in final["equivalent"]]==["m032"],"equivalent claim")
+    check(final["after"]["rows"]["m032"]["status"]=="equivalent","equivalent row")
+    wrong=work/"wrong_claim.py"
+    wrong.write_text(f"import sys\nsys.path.insert(0, {str(agentic)!r})\nfrom kill_checkout_v2 import *\n"
+                     f"SUBJECT = {str(agentic/'checkout.py')!r}\n"
+                     "EQUIVALENT = {'m010': {'mutated': 'items > 10', 'evidence': 'a wrong claim'}}\n")
+    refuted=json.loads(run(hunt,wrong,code=1))
+    check(refuted["equivalence_refuted"]==["m010"],"refuted claim")
+    wrong.write_text(wrong.read_text().replace("'items > 10'","'items > 11'"))
+    error(hunt,wrong)
     print("PASS: six runnable examples, the agentic walkthrough and both resource budget outcomes")
