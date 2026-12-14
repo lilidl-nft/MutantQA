@@ -1,8 +1,16 @@
 # MutantQA 🧬
 
-**Would your tests catch a bug if someone changed one operator? And if not, can evolution find the test you are missing?**
+**Code coverage tells you which lines ran. Mutation testing tells you whether your assertions would notice if those lines were wrong.**
 
-MutantQA gives coding agents seven skills that breed small defects into your code, then use search algorithms inspired by nature, simulated annealing and genetic algorithms, to hunt for the inputs that expose them. Every killing input becomes a regression test you can keep.
+MutantQA is a set of seven agent skills for search-based mutation testing in pure Python, with no dependencies. It parses your code into an AST and injects one-token defects: relational, arithmetic, constant and negated-condition mutants. It runs your suite against each one in an isolated process. For every mutant that survives, it does not stop at a score. It hunts for the input that kills it, with **simulated annealing** or a **genetic algorithm** guided by a reach, infect and propagate fitness function. The input that wins becomes a regression test you can paste into your suite.
+
+In the bundled demo, two hand-written tests kill 8 of 13 mutants. With 500 evaluations per survivor, random sampling kills none of the 5 survivors and annealing kills all 5, rediscovering the exact boundaries `5000`, `0` and `-1` without being told where they are. Try it in under a minute with nothing but Python 3.11 or newer:
+
+```sh
+git clone https://github.com/lilidl-nft/MutantQA.git
+cd MutantQA
+python examples/kill_mutants.py
+```
 
 ## Quick start
 
