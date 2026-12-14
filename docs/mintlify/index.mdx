@@ -5,24 +5,26 @@ icon:
   name: "🧬"
   style: "regular"
   library: "fontawesome"
-description: "A checkout module handles bulk discounts, promotional coupons and order validation. Every existing test passes."
+description: "A checkout module handles bulk discounts, promotional coupons and order validation."
 keywords:
   - "MutantQA"
   - "mutation testing"
   - "Python"
 ---
 
-MutantQA introduces 32 deliberate mutations. Twelve escape detection.
+**Every existing test passes.**
 
-Through guided search and iterative analysis, the agent discovers missing test cases, expands the input domain and produces seven regression tests that expose eleven previously undetected mutations.
+MutantQA introduces 32 deliberate mutations. 12 escape detection.
 
-One mutant remains. The agent investigates and demonstrates why no valid input can distinguish it from the original implementation.
+Through guided search and iterative analysis, the agent discovers missing test cases, expands the input domain and produces 7 regression tests that expose 11 previously undetected mutations.
+
+1 mutant remains. The agent investigates and demonstrates why no valid input can distinguish it from the original implementation.
 
 The result is a stronger test suite, measurable evidence of improvement and an explanation for every surviving mutation.
 
 ## From 20 to 31 detections
 
-A **mutant** is a copy of the code with one deliberate change. A test catches it when the test passes on the original and fails on the changed version. In the [checkout example](/checkout), the agent runs both suites against the same 32 mutants.
+A **mutant** is a copy of the code with 1 deliberate change. A test catches it when the test passes on the original and fails on the changed version. In the [checkout example](/checkout), the agent runs both suites against the same 32 mutants.
 
 ```mermaid actions={true}
 flowchart TD
@@ -43,9 +45,9 @@ flowchart TD
     class G action
 ```
 
-The first search generates only valid orders. That leaves two validation rules untested. The agent expands the generator to include negative subtotals and zero items, then turns the distinguishing inputs into [regression tests](https://github.com/lilidl-nft/MutantQA/blob/main/examples/agentic/test_checkout.py).
+The initial search generates only valid orders. That leaves 2 validation rules untested. The agent expands the generator to include negative subtotals and orders with 0 items, then turns the distinguishing inputs into [regression tests](https://github.com/lilidl-nft/MutantQA/blob/main/examples/agentic/test_checkout.py).
 
-One test can catch several changes. This one catches two mutations that would deny the discount at exactly ten items.
+Here, 1 test catches 2 mutations that would deny the discount at exactly 10 items.
 
 ```python
 def test_bulk_discount_starts_at_exactly_ten_items(self):
@@ -58,7 +60,7 @@ def test_bulk_discount_starts_at_exactly_ten_items(self):
 
 <Columns cols={2}>
   <Card title="Try the shipping example" color="#14B8A6" icon="terminal" href="/quickstart">
-    Try the shipping rule with Python and compare three search strategies.
+    Try the shipping rule with Python and compare 3 search strategies.
   </Card>
 
   <Card title="Estimate runtime" color="#14B8A6" icon="stopwatch" href="/profiles">
@@ -70,7 +72,7 @@ def test_bulk_discount_starts_at_exactly_ten_items(self):
   </Card>
 
   <Card title="Review a checkout" color="#14B8A6" icon="cart-shopping" href="/checkout">
-    Follow 32 mutants through a review and prove why one is equivalent.
+    Follow 32 mutants through a review and prove why 1 is equivalent.
   </Card>
 
   <Card title="Choose a skill" color="#14B8A6" icon="layer-group" href="/skills">
@@ -78,6 +80,6 @@ def test_bulk_discount_starts_at_exactly_ten_items(self):
   </Card>
 
   <Card title="Review a release" color="#14B8A6" icon="clipboard-check" href="/release">
-    Read the evidence from eight stages and interpret the verdict.
+    Read the evidence from 8 stages and interpret the verdict.
   </Card>
 </Columns>
