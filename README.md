@@ -142,6 +142,8 @@ For a focused review:
 
 > Use kill-mutants on the pricing module. Hunt the survivors with simulated annealing and turn each killing input into a test.
 
+For complete, reproducible walkthroughs of what an agent does with each skill, including a checkout module where full line coverage still lets 12 of 32 mutants survive, see [Agent workflows](docs/agent-workflows.md).
+
 Automatic skill discovery depends on the client. The agent reads the project and chooses the appropriate commands. The helpers process local data and trusted adapters. They cannot independently discover how to build every project.
 
 ## How the search works

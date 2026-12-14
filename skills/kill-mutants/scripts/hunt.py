@@ -41,6 +41,20 @@ HERE = Path(__file__).resolve().parent
 ENGINE = HERE.parent.parent / "create-mutants" / "scripts" / "mutate.py"
 
 
+def dna():
+    """The DNA symbol for progress lines, or a plain fallback on consoles that cannot print it."""
+    try:
+        "\U0001F9EC".encode(sys.stderr.encoding or "ascii")
+        return "\U0001F9EC"
+    except (LookupError, UnicodeEncodeError):
+        return "[DNA]"
+
+
+def progress(message):
+    """Progress goes to stderr, so stdout stays pure JSON for agents."""
+    print(f"{dna()} {message}", file=sys.stderr, flush=True)
+
+
 def fail(message):
     print(json.dumps(dict(status="ERROR", error=message)))
     sys.exit(3)
@@ -300,6 +314,7 @@ def main():
         report["status"] = "BLOCKED"
         print(json.dumps(report, indent=2))
         return 2
+    progress(f"breeding {len(mutants)} mutants of {subject.name}; hunting survivors with {a.search} search")
     describe = {m["id"]: dict(operator=m["operator"], line=m["line"], original=m["original"],
                               mutated=m["mutated"]) for m in mutants}
     def run_all(args, generated=None):
@@ -317,6 +332,8 @@ def main():
             gen_file.write_text(json.dumps(generated), encoding="utf8")
             quiet = argparse.Namespace(**dict(vars(a), search="none"))
             after_rows = run_all(quiet, gen_file)
+    progress(f"{sum(r['status'] == 'killed' for r in before)} killed by your tests, "
+             f"{len(generated)} more by the search")
     after_tests = test_ids + [g["id"] for g in generated]
     incomplete = [r["id"] for r in after_rows if r["status"] not in ("killed", "survived")]
     survivors = [r["id"] for r in after_rows if r["status"] == "survived"]

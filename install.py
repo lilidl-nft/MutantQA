@@ -36,6 +36,19 @@ if args.antigravity or args.all:
 targets = list(dict.fromkeys(targets))
 
 
+def mark(stream=sys.stdout):
+    """The DNA symbol, or a plain fallback on consoles that cannot print it (for example cp1252)."""
+    try:
+        "\U0001F9EC".encode(stream.encoding or "ascii")
+        return "\U0001F9EC"
+    except (LookupError, UnicodeEncodeError):
+        return "[DNA]"
+
+
+DNA = mark()
+print(f"{DNA} MutantQA {'checking' if args.check else 'installing'} {len(NAMES)} skills in {len(targets)} destination(s)")
+
+
 def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
@@ -116,7 +129,7 @@ for target in targets:
     if target in failed:
         continue
     ok = sum((target / n).is_dir() and files(target / n) == expected[n] for n in NAMES)
-    print(f"OK {ok}/{len(NAMES)}", target)
+    print(f"{DNA} OK {ok}/{len(NAMES)}", target)
 if conflicts or failed:
     sys.exit(1)
-print(" | ".join(NAMES))
+print(f"{DNA} " + " | ".join(NAMES))
