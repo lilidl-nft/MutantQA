@@ -32,6 +32,10 @@ with tempfile.TemporaryDirectory() as tmp:
     for subpath in (".claude/skills",".gemini/config/skills",".omp/agent/skills",".agents/skills"):
         check(len(list((work/subpath).glob("*/SKILL.md")))==SKILLS,subpath)
     run(root/"install.py","--home",work,"--claude","--antigravity","--check")
+    only=work/"only-omp"
+    out=run(root/"install.py","--home",only,"--omp")
+    check(out.count(f"OK {SKILLS}/{SKILLS}")==1 and not (only/".agents").exists(),"--omp installs only omp")
+    check(run(root/"install.py","--home",only/"default").count(f"OK {SKILLS}/{SKILLS}")==1 and (only/"default"/".agents"/"skills").is_dir(),"default is Codex")
     base=work/".agents"/"skills"
 
     # An untouched older copy is upgraded; a leftover staging folder is cleaned up.

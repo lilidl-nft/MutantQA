@@ -17,15 +17,19 @@ TEMP = ".mutantqa-tmp-"
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("--home", type=Path, help="Alternate profile for an isolated installation")
-p.add_argument("--omp", action="store_true", help="Also install in the local OMP profile")
-p.add_argument("--claude", action="store_true", help="Also install in Claude Code")
-p.add_argument("--antigravity", action="store_true", help="Also install for Antigravity App and CLI")
-p.add_argument("--all", action="store_true", help="Install for Codex, OMP, Claude Code and Antigravity")
+p.add_argument("--codex", action="store_true", help="Install for Codex (the default when no client is named)")
+p.add_argument("--omp", action="store_true", help="Install for omp")
+p.add_argument("--claude", action="store_true", help="Install for Claude Code")
+p.add_argument("--antigravity", action="store_true", help="Install for Antigravity App and CLI")
+p.add_argument("--all", action="store_true", help="Install for Codex, omp, Claude Code and Antigravity")
 p.add_argument("--check", action="store_true", help="Verify installed files without copying")
 args = p.parse_args()
 src = Path(__file__).resolve().parent / "skills"
 home = (args.home or Path.home()).resolve()
-targets = [home / ".agents" / "skills"]
+named = args.codex or args.omp or args.claude or args.antigravity
+targets = []
+if args.codex or args.all or not named:
+    targets.append(home / ".agents" / "skills")
 if args.omp or args.all:
     targets.append(home / ".omp" / "agent" / "skills")
 if args.claude or args.all:
