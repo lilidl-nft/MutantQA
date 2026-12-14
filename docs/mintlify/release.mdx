@@ -1,0 +1,74 @@
+---
+title: "Interpret a release gate verdict"
+sidebarTitle: "Release gate"
+icon: "clipboard-check"
+description: "Walk through the eight stages of gate-release, reproduce a memory budget failure and verify the recorded evidence before you resume a review."
+keywords: ["gate-release","GO","NO-GO","BLOCKED"]
+---
+
+Use `gate-release` to decide whether a specific scope meets agreed criteria. The MutantQA demo evaluates a shipping rule and produces a Markdown report and a JSON receipt so you can inspect the decision.
+
+## Try two outcomes
+
+<CodeGroup>
+```bash Demo budget
+python examples/gate_release.py
+```
+
+```bash Force a memory budget failure
+python examples/gate_release.py --peak-budget 0
+```
+</CodeGroup>
+
+With the demo's 1 MiB budget, expect `GO`. With zero bytes, `measure-cost` fails and the command returns `NO-GO` with exit code `1`. Open the paths in `report` and `receipt`.
+
+## Follow the eight stages
+
+```mermaid
+flowchart TD
+    A["1 · Configuration and build"] --> B["2 · Baseline tests"]
+    B --> C["3 · Properties"]
+    C --> D["4 · Faults and recovery"]
+    D --> E["5 · Mutations"]
+    E --> F["6 · Integration"]
+    F --> G["7 · Resource costs"]
+    G --> H["8 · Regression"]
+    H --> I{"Any failed stages?"}
+    I -->|Yes| J["NO-GO"]
+    I -->|No| K{"All eight passed with evidence?"}
+    K -->|Yes| L["GO"]
+    K -->|No| M["BLOCKED"]
+    classDef fail fill:#FFE4E6,stroke:#E11D48,color:#881337
+    classDef ok fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F
+    class J fail
+    class L ok
+    class M wait
+```
+
+If the baseline fails, suspend mutation scoring for that scope. Record the cause and continue independent checks you can run safely. The [selected profile](/profiles) adjusts the mutation stage. All eight stages still count toward the verdict.
+
+## Review the evidence
+
+Compare the criterion, command and metrics for each stage with the supporting file. If the criterion requires zero failures and the test suite reports one, correct the status before sealing the record.
+
+<Warning>
+  A seal helps detect subsequent changes to files and records. The person or agent recording each stage must verify that the evidence supports the stated outcome. A GO applies only to the recorded scope and does not authorize deployment.
+</Warning>
+
+## Resume a review
+
+Find `revision` in the saved `gate.json` and confirm it matches the code under review. From the repository root, replace `PATH_TO_GATE_JSON` and `REVISION` with the receipt path and verified revision.
+
+```bash
+python skills/gate-release/scripts/gate.py check PATH_TO_GATE_JSON --revision REVISION
+```
+
+| Exit code | Result | Action |
+| --- | --- | --- |
+| `0` | `GO` | Check the scope and retain the report. |
+| `1` | `NO-GO` | Review the unmet criteria in `failed`. |
+| `2` | `BLOCKED` | Use `incomplete` and `next` to resume. |
+| `3` | `ERROR` | Correct the input or investigate receipt integrity before interpreting a verdict. |
+
+If the product changes, start a new receipt for that revision. Keep the previous one to compare the evidence. You can review the JSON with other tools independently of MutantQA.

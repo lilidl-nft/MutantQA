@@ -1,0 +1,75 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "version": 2,
+  "name": "MutantQA",
+  "colors": {
+    "primary": "#0D8075",
+    "light": "#2DD4BF",
+    "dark": "#0F766E"
+  },
+  "navigation": {
+    "pages": [
+      {
+        "group": "Get started",
+        "pages": [
+          "index",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "Mutation testing",
+        "pages": [
+          "profiles",
+          "mutations",
+          "checkout"
+        ]
+      },
+      {
+        "group": "Quality and release",
+        "pages": [
+          "skills",
+          "release"
+        ]
+      }
+    ],
+    "global": {
+      "anchors": [
+        {
+          "anchor": "Source code",
+          "icon": "code",
+          "href": "https://github.com/lilidl-nft/MutantQA"
+        },
+        {
+          "anchor": "Examples",
+          "icon": "flask",
+          "href": "https://github.com/lilidl-nft/MutantQA/tree/HEAD/examples"
+        }
+      ]
+    }
+  },
+  "navbar": {
+    "primary": {
+      "type": "button",
+      "label": "View on GitHub",
+      "href": "https://github.com/lilidl-nft/MutantQA"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/lilidl-nft/MutantQA"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+# MutantQA documentation
+
+Start with the [shipping example](../README.md#quick-start). Its two tests pass even when a change breaks free shipping for an order worth exactly $50. MutantQA finds that order and suggests a regression test.
+
+## Guides
+
+| Goal | Guide |
+| --- | --- |
+| Understand what a surviving mutant means | [The free shipping boundary](mintlify/index.mdx) |
+| Run the demo and install the skills | [Quickstart](mintlify/quickstart.mdx) |
+| Estimate the cost of a run | [Profiles and timing](mintlify/profiles.mdx) |
+| Generate inputs for a Python function | [Write an adapter](mintlify/mutations.mdx) |
+| Explain why one mutant survives | [Checkout walkthrough](mintlify/checkout.mdx) |
+| Decide which skill to use | [Seven skills](mintlify/skills.mdx) |
+| Interpret a release verdict | [Release gate](mintlify/release.mdx) |
+
+For runnable examples and agent prompts, see [Agent workflows](agent-workflows.md).
+
+## Runtime estimates
+
+The checkout example has 32 mutants. With two workers and no separate test suite, all three profiles cover the entire function. The search budget changes how long the agent can spend on each survivor.
+
+| Profile | Mutant limit | Evaluations per survivor | Estimated time |
+| --- | ---: | ---: | ---: |
+| Fast | 32 | 150 | 1.8–3.5 s |
+| Standard | 200 | 500 | 1.8–3.7 s |
+| Deep | All eligible mutants | 1,500 | 1.8–4.2 s |
+
+These estimates assume 100 ms per worker and 30 µs per evaluation. For a release review, add twice the duration of your test suite to cover the baseline and regression runs. The estimates exclude agent time and external services.
+
+## Preview the interactive site
+
+GitHub shows the source for interactive components. To use the calculator, run the following commands from the repository root with Node.js 22 or later.
+
+```sh
+cd docs/mintlify
+npx mint dev
+```
+
+Open the local address printed by the CLI and choose **Profiles and timing**. The Mintlify project root is [`docs/mintlify`](mintlify/), where `docs.json` defines the navigation.

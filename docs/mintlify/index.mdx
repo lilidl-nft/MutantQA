@@ -1,0 +1,72 @@
+---
+title: "Which bugs would your tests catch?"
+sidebarTitle: "MutantQA"
+icon: "dna"
+description: "Find gaps in a Python test suite with MutantQA. See how a one-token change reveals a missing boundary test and turn that example into a regression test."
+keywords:
+  - "MutantQA"
+  - "mutation testing"
+  - "Python"
+---
+
+An online store offers free shipping on orders of \$50 or more. Your tests pass at \$49.99 and \$50.01. If someone changes \`>=\` to \`>\`, both still pass. MutantQA searches for the order that exposes the bug. It costs \*\*exactly \$50\*\*.
+
+<Columns cols={2}>
+  <Card title="Run the example" icon="terminal" href="/quickstart">
+    Try the shipping rule with Python and compare three search strategies.
+  </Card>
+
+  <Card title="Estimate runtime" icon="stopwatch" href="/profiles">
+    Compare Fast, Standard and Deep before choosing how much code to review.
+  </Card>
+</Columns>
+
+## From a changed condition to a test
+
+A **mutant** is a copy of your code with one deliberate change. If a previously passing test fails, it catches the mutant. If every test still passes, the mutant survives.
+
+```mermaid
+flowchart TD
+    A["Order total · 5,000 cents"] --> B["Original · threshold included"]
+    A --> C["Mutant · threshold excluded"]
+    B --> D["Free shipping"]
+    C --> E["500-cent shipping fee"]
+    D --> F["Test the exact threshold"]
+    E --> F
+    classDef ok fill:#D1FAE5,stroke:#059669,color:#064E3B
+    classDef bad fill:#FFE4E6,stroke:#E11D48,color:#881337
+    classDef goal fill:#E0E7FF,stroke:#6366F1,color:#312E81
+    class B,D ok
+    class C,E bad
+    class F goal
+```
+
+The shipping rule specifies that the threshold qualifies. The function takes and returns integer amounts in cents, so the regression test needs just one assertion.
+
+```python
+assert shipping(5000) == 0
+```
+
+<Check>
+  Check the expected result against the requirement. An input that distinguishes two versions can also reveal a bug in the original.
+</Check>
+
+## Choose your next task
+
+<Columns cols={2}>
+  <Card title="Hunt surviving mutants" icon="magnifying-glass" href="/mutations">
+    Write an adapter and use the diagnosis to choose your next test input.
+  </Card>
+
+  <Card title="Review a checkout" icon="cart-shopping" href="/checkout">
+    Follow 32 mutants through a review and prove why one is equivalent.
+  </Card>
+
+  <Card title="Choose a skill" icon="layer-group" href="/skills">
+    Check properties, retries, resource use and overlapping tests.
+  </Card>
+
+  <Card title="Review a release" icon="clipboard-check" href="/release">
+    Read the evidence from eight stages and interpret the verdict.
+  </Card>
+</Columns>

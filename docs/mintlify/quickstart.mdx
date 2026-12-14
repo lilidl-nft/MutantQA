@@ -1,0 +1,93 @@
+---
+title: "Run your first mutation test"
+sidebarTitle: "Quickstart"
+icon: "terminal"
+description: "Run the shipping example with Python 3.11 or later, interpret all 13 mutants and install the seven MutantQA skills for your coding agent."
+keywords:
+  - "Python"
+  - "installation"
+  - "shipping example"
+---
+
+You can run the MutantQA shipping example with Git and Python 3.11 or later. The scripts use the Python standard library. You can try them before you set up a coding agent.
+
+## Run the shipping example
+
+<CodeGroup>
+
+```bash macOS, Linux and WSL
+git clone https://github.com/lilidl-nft/MutantQA.git
+cd MutantQA
+python3 examples/kill_mutants.py
+```
+
+```powershell Windows
+git clone https://github.com/lilidl-nft/MutantQA.git
+cd MutantQA
+python examples/kill_mutants.py
+```
+
+</CodeGroup>
+
+Run the remaining commands from the repository root. Substitute `python3` for `python` if needed.
+
+## Read the results
+
+The two original tests catch **8 of 13** mutants. Each strategy gets up to 500 evaluations per survivor. These results apply to the example and depend on the input generator and random seed.
+
+```mermaid
+flowchart TD
+    A["13 mutants"] --> B["8 caught by existing tests"]
+    A --> C["5 survivors"]
+    C --> D["Random sampling"]
+    C --> E["Genetic algorithm"]
+    C --> F["Simulated annealing"]
+    D --> G["0 of 5"]
+    E --> H["4 or 5 of 5"]
+    F --> I["5 of 5"]
+    classDef hit fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F
+    class B,I hit
+    class C,G wait
+```
+
+Run `python examples/kill_mutants.py --full` to see the mutants and suggested tests. Look for three boundary cases.
+
+| Input in cents | Expected behavior |
+| --- | --- |
+| `5000` | Shipping is free at the threshold. |
+| `0` | A zero-value order costs 500 cents to ship. |
+| `-1` | A negative amount raises `ValueError`. |
+
+## Install the skills for your agent
+
+Review the files in `skills/` and choose the clients you use. The installer defaults to Codex.
+
+<CodeGroup>
+
+```bash Codex only
+python install.py --codex
+python install.py --codex --check
+```
+
+```bash Claude Code and omp
+python install.py --claude --omp
+python install.py --claude --omp --check
+```
+
+```bash All clients including Antigravity
+python install.py --all
+python install.py --all --check
+```
+
+</CodeGroup>
+
+Look for `OK 7/7` for each destination. The installer preserves locally edited skills. WSL uses its own home directory.
+
+## Ask your agent to review checkout
+
+Open the repository in your coding agent and try this prompt.
+
+> Use kill-mutants on total in examples/agentic/checkout.py. Estimate the work before running tests. Then explain which mutants survive and which rule each suggested test protects.
+
+Continue with the [profile comparison](/profiles) or the [checkout walkthrough](/checkout).
