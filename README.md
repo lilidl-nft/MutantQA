@@ -1,4 +1,4 @@
-# MutantQA
+# MutantQA 🧬
 
 **Would your tests catch a bug if someone changed one operator?**
 
