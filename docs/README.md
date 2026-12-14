@@ -16,6 +16,12 @@ Start with the [shipping example](../README.md#quick-start). Its two tests pass 
 
 For runnable examples and agent prompts, see [Agent workflows](agent-workflows.md).
 
+## Architecture
+
+- [Architecture overview](mintlify/architecture-overview.mdx) follows a shipping rule from the adapter to a regression test.
+- [Design principles](mintlify/design-principles.mdx) explains what the evidence can establish and where judgment matters.
+- [Architecture decision records](mintlify/architecture-decisions.mdx) tracks design trade-offs, implementation and human review.
+
 ## Runtime estimates
 
 The checkout example has 32 mutants. With two workers and no separate test suite, all three profiles cover the entire function. The search budget changes how long the agent can spend on each survivor.

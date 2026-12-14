@@ -1,0 +1,41 @@
+---
+title: "How MutantQA turns a surviving mutant into a test"
+sidebarTitle: "Overview"
+description: "Trace a missing boundary test through the Python adapter, mutation engine, worker processes and release evidence."
+icon: "diagram-project"
+---
+
+Imagine a store that offers free shipping starting at 5,000 cents. Two tests cover 4,999 and 5,001 cents. Both still pass when a change moves the free shipping threshold by one cent. How does MutantQA find the missing case?
+
+## Follow one mutant
+
+```mermaid
+flowchart TD
+    A["Adapter · shipping function and two tests"] --> B{"Do both tests pass on the original?"}
+    B -->|No| C["Block scoring and investigate"]
+    B -->|Yes| D["Build variants from the Python syntax tree"]
+    D --> E["Run the tests in a worker for each mutant"]
+    E -->|Caught| F["Record the detecting tests"]
+    E -->|Survived| G["Search for a distinguishing input"]
+    E -->|Timeout| H["Record incomplete evidence"]
+    G -->|Found| I["Add a candidate case and rerun the matrix"]
+    G -->|Budget spent| J["Report the survivor and diagnosis"]
+    I --> K["Review the expected result against the rule"]
+    classDef pass fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    classDef inspect fill:#FEF3C7,stroke:#D97706,color:#78350F
+    class F,K pass
+    class C,H,J inspect
+```
+
+1. **Describe the target.** The [shipping adapter](https://github.com/lilidl-nft/MutantQA/blob/main/examples/kill_mutants.py) identifies the function, supplies tests and generates candidate arguments. The Python helper checks the tests against the original before scoring mutants.
+2. **Make a small change.** The [mutation engine](https://github.com/lilidl-nft/MutantQA/blob/main/skills/create-mutants/scripts/mutate.py) finds the comparison in the syntax tree. One variant changes `>=` to `>`. Both existing tests still pass.
+3. **Find a witness.** The [search runner](https://github.com/lilidl-nft/MutantQA/blob/main/skills/kill-mutants/scripts/hunt.py) compares outcomes. At 5,000 cents, the original returns zero and the variant returns 500. The runner uses the original outcome to suggest a test.
+4. **Check the rule.** Confirm the threshold is inclusive before committing `assert shipping(5000) == 0`. The same input can expose several variants, so the runner measures the expanded suite against the same mutants.
+
+## Where the result goes
+
+A standalone hunt ends with a JSON report and suggested tests. A release review uses that report as evidence for one of eight stages. The agent records the scope, revision, criterion, command and observations. The [gate validator](https://github.com/lilidl-nft/MutantQA/blob/main/skills/gate-release/scripts/gate.py) checks the receipt and its evidence files.
+
+A passing hunt covers the selected mutants. A release verdict covers the recorded review scope. The person responsible for the release decides whether to deploy.
+
+[Run the shipping example](/quickstart) or [inspect a checkout review](/checkout).

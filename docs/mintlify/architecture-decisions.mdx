@@ -1,0 +1,129 @@
+---
+title: "Architecture decision records"
+sidebarTitle: "Decision records"
+description: "Review ten MutantQA architecture proposals, the behavior already in the framework, the alternatives and the evidence needed to revisit each choice."
+icon: "book-open"
+---
+
+An architecture decision record (ADR) explains a design choice, its cost and when to reconsider it. This register is the [source for human review](https://github.com/lilidl-nft/MutantQA/blob/main/docs/mintlify/architecture-decisions.mdx). The implementation column describes a [snapshot of the framework](https://github.com/lilidl-nft/MutantQA/tree/f9731d8b258690f9ff2f680c993f4e82f3a6d858).
+
+**All ten records await human review.** Current behavior can predate an ADR. Publishing a description does not approve it or enable a proposed feature.
+
+| ADR | Decision | Review status | Implementation |
+| --- | --- | --- | --- |
+| 001 | Standard library core | Proposed | Current |
+| 002 | Syntax-aware mutations | Proposed | Current |
+| 003 | Per-mutant processes | Proposed | Current |
+| 004 | Guided search | Proposed | Current |
+| 005 | Keep model judgments external | Proposed | Current |
+| 006 | Evidence-backed release gate | Proposed | Current |
+| 007 | Workload profiles | Proposed | Preview |
+| 008 | Pre-run estimates | Proposed | Preview |
+| 009 | Optional pytest and Ruff integration | Proposed | Planned |
+| 010 | Evidence for equivalence | Proposed | Current |
+
+## Human review
+
+An agent can draft a proposal and present evidence. A human must explicitly approve an architectural change before implementation. If a proposal conflicts with an accepted record, link the replacement to that record and explain the conflict. Only a human can accept, reject, supersede or deprecate an ADR. Preserve the original rationale and record the reviewer, date and review link when a decision is made.
+
+```mermaid
+flowchart TD
+    A["Agent or contributor drafts an ADR"] --> B["Proposed"]
+    B --> C{"Human review"}
+    C -->|Request changes| A
+    C -->|Reject| D["Rejected"]
+    C -->|Approve| E["Accepted"]
+    E --> F["Implement or verify existing behavior"]
+    E -->|Human approves a replacement| G["Superseded · link both records"]
+    E -->|Human retires the decision| H["Deprecated"]
+    classDef accepted fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    classDef review fill:#FEF3C7,stroke:#D97706,color:#78350F
+    class E,F accepted
+    class B,C review
+```
+
+This process governs framework design. Running a skill, fixing a typo or adding a regression test that preserves the architecture needs no ADR.
+
+## ADR-001 · Standard library core
+
+**Context and proposal.** The seven skills run in projects with different dependency constraints. Keep the Python 3.11+ helpers and installer usable with the standard library alone. Target projects can still require their own libraries.
+
+**Alternatives and cost.** A shared third-party runtime could simplify validation or numerical search. It would add installation and version resolution to each environment. Keeping the core portable puts maintenance of those helpers on the project.
+
+**Revisit when** a representative benchmark or correctness issue demonstrates a benefit large enough to justify the additional installation and support burden.
+
+## ADR-002 · Syntax-aware mutations
+
+**Context and proposal.** A text substitution can change a comment or a string that merely resembles code. Locate eligible operations in the Python abstract syntax tree and retain source locations so a reviewer can inspect each variant.
+
+**Alternatives and cost.** A text scan is simpler. A syntax tree adds parsing work and requires handling new language constructs. It lets the engine distinguish a comparison from the same characters in a message.
+
+**Revisit when** a supported Python release changes the syntax tree or a useful mutation requires source details the tree discards.
+
+## ADR-003 · Per-mutant processes
+
+**Context and proposal.** One variant can hang or leave module state behind. Have the runner launch each mutant in its own process, enforce a timeout and report incomplete observations separately. Run only trusted adapters and code. Workers retain access to the host environment.
+
+**Alternatives and cost.** Reusing workers reduces interpreter startup overhead, especially for short tests. It also requires reliable cleanup between variants. More concurrent workers consume more memory.
+
+**Revisit when** profiling shows startup dominates and a replacement passes tests for state leakage, hung workers and repeatability across execution orders.
+
+## ADR-004 · Guided search for surviving mutants
+
+**Context and proposal.** Uniform random sampling can miss a single boundary value. Give surviving mutants a bounded search using simulated annealing or a genetic algorithm. Score progress toward reaching the change, altering internal state and observing a different outcome. Keep random search as a comparison.
+
+**Alternatives and cost.** Exhaustive enumeration gives stronger coverage of small finite domains. Guided search uses a limited number of evaluations and depends on the generator and seed. New witnesses trigger a second matrix pass.
+
+**Revisit when** repeated runs with equal budgets show another strategy consistently finds more useful witnesses per second on representative adapters.
+
+## ADR-005 · Keep model judgments external
+
+**Context and proposal.** A generated assertion can reproduce a bug in the original function. Keep the core verdict tied to executable checks and recorded observations. Review expected outcomes against the specification. Teams can seek a second opinion outside the runner.
+
+**Alternatives and cost.** A built-in model judge could flag ambiguous examples, but it would add model latency, variability and a service dependency. External review keeps that work optional and leaves semantic validation with the reviewer.
+
+**Revisit when** a labeled set of ambiguous tests shows a measurable improvement over independent assertions and human review, with acceptable cost and reproducibility.
+
+## ADR-006 · Evidence-backed release gate
+
+**Context and proposal.** Reviews can span multiple sessions. Bind the eight stages to a scope and revision, store the command, criterion, metrics and evidence for each stage, and seal completed rows. Check the receipt before resuming. A changed revision needs a new receipt.
+
+**Alternatives and cost.** A chat summary is easy to produce but hard to audit. Evidence files require storage and hashing. Hashes reveal subsequent changes. They cannot verify authorship or whether the recorded result satisfies its criterion.
+
+**Revisit when** independent teams must verify provenance across trust boundaries. Evaluate signed attestations and their key management costs. See the [release gate guide](/release).
+
+## ADR-007 · Workload profiles
+
+**Context and proposal.** A small change and a full review have different time budgets. Offer Fast, Standard and Deep. The preview caps Fast at 32 mutants and Standard at 200. Deep covers all eligible mutants in the scan. The respective search budgets are 150, 500 and 1,500 evaluations per survivor.
+
+**Alternatives and cost.** A single fixed budget is easier to explain. Profiles trade breadth and search depth for time. A fast run can miss regressions outside the changed files. Show the selected scope with the result.
+
+**Revisit when** comparisons on the same revisions show that a profile routinely misses important defects or exceeds the expected duration. The [profile calculator](/profiles) illustrates the proposal.
+
+## ADR-008 · Pre-run estimates
+
+**Context and proposal.** Before executing a target, inspect Python syntax and changed files to estimate candidate counts. Show time ranges for each profile and let the user choose or cancel. Account for worker startup, parallelism, evaluation cost and any supplied suite duration.
+
+**Alternatives and cost.** A timed trial captures machine-specific costs but runs project code before the user selects a workload. A static scan adds file reads and parsing. It cannot predict how many mutants survive. Publish assumptions and warnings alongside the range.
+
+**Revisit when** measured runs consistently fall outside the ranges. Compare estimates with actual durations before adding persistent timing history.
+
+## ADR-009 · Optional pytest and Ruff integration
+
+**Context and proposal.** The gate already calls for the target project's native checks. Add explicit guidance for using Ruff during preflight and pytest for baseline and regression when the project uses them. Capture commands, exit codes and test discovery. Report missing required checks as blocked.
+
+**Alternatives and cost.** Bundling both tools would add dependencies. Running the full suite for every mutant could multiply the dominant cost. Reuse existing project commands and keep full-suite runs separate from per-mutant adapter checks.
+
+**Revisit when** a representative project demonstrates that its adapter misses failures only visible to the native runner. Measure the value and latency of targeted native tests first.
+
+## ADR-010 · Evidence for equivalent mutants
+
+**Context and proposal.** A search that runs out of budget cannot prove equivalence. Require written reasoning tied to a valid mutant ID. Include the mutated expression when possible so the runner can detect a stale claim. Continue testing the variant. A killing case refutes the claim.
+
+**Alternatives and cost.** Automatically excluding survivors after a fixed budget inflates the score. Keeping every proven equivalent in the denominator penalizes correct tests. Reviewing evidence takes time and retaining the search costs evaluations, but both keep claims open to challenge.
+
+**Revisit when** a sound automated proof covers a supported class of expressions. For a concrete example, see the [checkout lower-bound proof](/checkout).
+
+## Draft a new record
+
+Use the next unused ID and set the review status to **Proposed**. Describe the problem, proposed change, alternatives, consequences, runtime impact and evidence that would justify revisiting it. Link related records and the implementation or experiment. Leave the human decision pending until a reviewer explicitly records it.

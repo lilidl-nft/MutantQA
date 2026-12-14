@@ -189,6 +189,8 @@ Every helper prints JSON and uses the same exit codes, so an agent never mistake
 
 ## Development
 
+Read the [architecture decision records](docs/mintlify/architecture-decisions.mdx) for design trade-offs and the human review process.
+
 Run `python verify.py` to exercise installation and upgrades in a disposable profile, every helper, error handling, the six examples, the three verdicts and evidence integrity. After reviewing changes under `skills/`, regenerate hashes with `python refresh_checksums.py` and rerun verification. Keep private logs, personal paths and credentials out of examples and reports.
 
 ## License
