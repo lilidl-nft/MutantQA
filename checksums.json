@@ -1,0 +1,28 @@
+{
+  "fault-injection": {
+    "agents/openai.yaml": "75749949289852fd903c71a1c3cf0ea4d3aefc9004d97155d4a3b04eb7c57c5a",
+    "scripts/check_faults.py": "56a64f4f3626f3c4e96aaa0ac6c4eea76a2e65265d964495654f9a13baf6b946",
+    "SKILL.md": "54da9b60d589f58a20875d24667d90efb2f58fc96fd911e1331326fbaf35e212"
+  },
+  "mutation-analysis": {
+    "agents/openai.yaml": "1bbd3dc74febd9e0e1d15a2fefb7e44916482d2f3d371b97bc397a95111502a1",
+    "scripts/compiler_check.py": "dbf4eda3f3270457fe50a8b07f9add6dad99c192bb8b305962633cc4e7c344ca",
+    "scripts/matrix.py": "fd3e0fe8544876b5923db7fbc4dec65f0bade53d994799bf4640be47ded2d986",
+    "SKILL.md": "448e28d75e127757a079ff504cff85afe568bed299966a7c7cbd09591784deeb"
+  },
+  "property-based-testing": {
+    "agents/openai.yaml": "ca94cc87c51e04022880bfe11fe4327bf1bbecfd570ccd90fe219f87b8a29fd0",
+    "scripts/properties.py": "db0757d373f75b2a8b022d7bdaae653d53dc2995dfaf7ce956470a502a4ad441",
+    "SKILL.md": "9f232dbc6a11d958044970045400b90c664de158f816db0b40299e526a58bbdc"
+  },
+  "quality-gate": {
+    "agents/openai.yaml": "e255a0b24021e87d54dc1b11bda5e1597ea8c792e137d1397da4358c55192b13",
+    "scripts/gate.py": "a064e60a6bc138820c5f160fc012255ea886dc09a963d27474bf99cbf0878575",
+    "SKILL.md": "3f5fba8de227375c485679152b60bf1b5722adef8324adc3f6a2561d98ded7d4"
+  },
+  "resource-profiling": {
+    "agents/openai.yaml": "0ac58b5bc88eb1f7e4a5e0a82a8236726bec47dee6dd343310d557912d4a3dee",
+    "scripts/profile_operation.py": "6cd3c4e496dcd0c94b0a238a83080b125eccf0200583c1edafe50f0f1cbfb047",
+    "SKILL.md": "32fc15e2bd42ef5257634981f35515a9abd546dcbbcc0b8a6fb20d7671ec64d3"
+  }
+}

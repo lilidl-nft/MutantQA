@@ -1,0 +1,4 @@
+interface:
+  display_name: "Property-Based Testing"
+  short_description: "Find edge cases and shrink failing inputs"
+  default_prompt: "Use $property-based-testing to find a minimal counterexample to a documented invariant."

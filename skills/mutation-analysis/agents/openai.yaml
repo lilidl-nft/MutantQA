@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mutation Analysis"
+  short_description: "Discover which defects your tests miss"
+  default_prompt: "Use $mutation-analysis to find a surviving mutant and write a test that detects it."

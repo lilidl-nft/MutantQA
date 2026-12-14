@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fault Injection"
+  short_description: "Check state and recovery after controlled failures"
+  default_prompt: "Use $fault-injection to check whether a retry duplicates a write."

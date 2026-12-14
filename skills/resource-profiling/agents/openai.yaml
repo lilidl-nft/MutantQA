@@ -1,0 +1,4 @@
+interface:
+  display_name: "Resource Profiling"
+  short_description: "Measure latency, CPU time and retained memory"
+  default_prompt: "Use $resource-profiling to measure the latency and memory cost of repeated operations."
