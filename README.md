@@ -3,7 +3,7 @@
 **Code coverage tells you which lines ran. 
 Mutation testing tells you whether your assertions would notice if those lines were wrong.**
 
-**MutantQA** is a set of seven agent skills for search-based mutation testing in pure Python, with no dependencies. It parses your code into an AST and injects one-token defects: relational, arithmetic, constant and negated-condition mutants. It runs your suite against each one in an isolated process. For every mutant that survives, it does not stop at a score. It hunts for the input that kills it, with **simulated annealing** or a **genetic algorithm** guided by a reach, infect and propagate fitness function. The input that wins becomes a regression test you can paste into your suite.
+**MutantQA** is a set of seven agent skills for search-based mutation testing in pure Python, with no dependencies. It parses your code into an AST(Abstract Syntax Tree) and injects one-token defects: relational, arithmetic, constant and negated-condition mutants. It runs your suite against each one in an isolated process. For every mutant that survives, it does not stop at a score. It hunts for the input that kills it, with **simulated annealing** or a **genetic algorithm** guided by a reach, infect and propagate fitness function. The input that wins becomes a regression test you can paste into your suite.
 
 📄 **[Docs](https://mutantqa.mintlify.app/)**  |  📌 **[Quickstart](https://mutantqa.mintlify.app/quickstart)**  |  🧮 **[Runtime Calculator](https://mutantqa.mintlify.app/profiles)**
 
