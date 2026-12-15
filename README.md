@@ -1,3 +1,12 @@
+> [!WARNING]
+> **EXPERIMENTAL BRANCH — Research only. Do not install from this branch.**
+> For normal use, [open the stable README](https://github.com/lilidl-nft/MutantQA/tree/main) or [download main as a ZIP](https://github.com/lilidl-nft/MutantQA/archive/refs/heads/main.zip).
+> To fetch only the stable branch, run `git clone --single-branch --branch main https://github.com/lilidl-nft/MutantQA.git`.
+
+Research contributors can start with the [architecture plan](research/architecture-plan.md), [benchmark protocol](research/benchmark.md) and [design alternatives](research/evidence-reuse.md).
+
+---
+
 # MutantQA 🧬
 
 **Code coverage tells you which lines ran. 
