@@ -94,7 +94,7 @@ The search is guided by how close each input comes to making the mutant behave d
 
 | Skill | What it does | What you learn |
 | --- | --- | --- |
-| [create-mutants](skills/create-mutants/SKILL.md) | Breeds one-token defects in Python with the standard `ast` module: relational, arithmetic, constant and negated-condition mutants. | Which realistic mistakes are possible in a function. |
+| [create-mutants](skills/create-mutants/SKILL.md) | Breeds one-token defects in Python with the standard `ast`(Abstract Syntax Tree) module: relational, arithmetic, constant and negated-condition mutants. | Which realistic mistakes are possible in a function. |
 | [kill-mutants](skills/kill-mutants/SKILL.md) | Runs your tests against each mutant in its own process, then hunts survivors with simulated annealing or a genetic algorithm. Analyzes kill matrices, subsumption and equivalence candidates. | Which defects slip through, the input that catches each one and a suggested test. |
 | [shrink-suite](skills/shrink-suite/SKILL.md) | Evolves the smallest subset of tests that still kills every killed mutant. | Which tests are essential and which overlap. |
 | [break-invariants](skills/break-invariants/SKILL.md) | Generates inputs for a rule that should always hold. With a score, anneals toward the documented boundaries. Shrinks failing inputs. | Which edge cases violate the contract and how to reproduce them. |
