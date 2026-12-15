@@ -8,6 +8,15 @@ from pathlib import Path
 import sys
 
 
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key: " + key)
+        result[key] = value
+    return result
+
+
 def fail(message):
     print(json.dumps(dict(status="ERROR", error=message)))
     sys.exit(3)
@@ -27,7 +36,7 @@ def main():
     p.add_argument("observations", type=Path)
     a = p.parse_args()
     try:
-        data = json.loads(a.observations.read_text(encoding="utf-8-sig"))
+        data = json.loads(a.observations.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
     except (OSError, ValueError) as exc:
         fail(f"cannot read {a.observations}: {exc}")
     if not isinstance(data, dict):

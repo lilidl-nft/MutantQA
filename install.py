@@ -84,9 +84,19 @@ def place(package, dest, expected):
         if dest.exists():
             old = staging / (dest.name + ".old")
             dest.rename(old)
-        copy.rename(dest)
+        try:
+            copy.rename(dest)
+        except OSError:
+            if old is not None:
+                try:
+                    old.rename(dest)
+                except OSError as exc:
+                    raise OSError(f"upgrade interrupted, recover the previous copy at {old}") from exc
+            raise
     finally:
-        shutil.rmtree(staging, ignore_errors=True)
+        # Preserve the backup even if rollback or the process was interrupted.
+        if not (staging / (dest.name + ".old")).exists():
+            shutil.rmtree(staging, ignore_errors=True)
 
 
 expected = json.loads((src.parent / "checksums.json").read_text(encoding="utf8"))
@@ -97,8 +107,12 @@ for name in NAMES:
 conflicts, failed, notes = [], set(), []
 for target in targets:
     if target.is_dir():
-        for leftover in target.glob(TEMP + "*"):
-            shutil.rmtree(leftover, ignore_errors=True)  # only our own interrupted staging folders
+        if not args.check:
+            for leftover in target.glob(TEMP + "*"):
+                try:
+                    leftover.rmdir()  # Never recursively delete another install's files.
+                except OSError:
+                    pass
         for old, new in LEGACY.items():
             if (target / old).is_dir():
                 notes.append(f"Renamed skill: {target / old} is now {new}. Remove the old folder after reviewing it.")

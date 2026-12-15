@@ -43,7 +43,14 @@ def symbol(op_type):
 
 
 def numeric(node):
-    return isinstance(node, ast.Constant) and type(node.value) in (int, float) and math.isfinite(node.value)
+    return isinstance(node, ast.Constant) and (type(node.value) is int or
+            (type(node.value) is float and math.isfinite(node.value)))
+
+
+def operator_match(op, gap):
+    # The span between operands can include parentheses and line comments.
+    visible = re.sub(r"#[^\n]*", lambda m: " " * len(m.group()), gap)
+    return re.search(re.escape(symbol(op)) + r"(?![=/*])", visible)
 
 
 class Text:
@@ -132,7 +139,7 @@ class Builder(ast.NodeTransformer):
         self.sites.append(dict(kind="cmp", op=symbol(op), variants={}))
         gap_start, gap_end = self.text.between(left, right)
         gap = self.text.source[gap_start:gap_end]
-        match = re.search(re.escape(symbol(op)) + r"(?![=])", gap)
+        match = operator_match(op, gap)
         for new in ROR[op]:
             if match:
                 text = gap[:match.start()] + symbol(new) + gap[match.end():]
@@ -161,7 +168,7 @@ class Builder(ast.NodeTransformer):
         site = len(self.sites) - 1
         gap_start, gap_end = self.text.between(node.left, node.right)
         gap = self.text.source[gap_start:gap_end]
-        match = re.search(re.escape(symbol(op)) + r"(?![=/*])", gap)
+        match = operator_match(op, gap)
         if match:
             for new in AOR[op]:
                 text = gap[:match.start()] + symbol(new) + gap[match.end():]
@@ -195,6 +202,13 @@ class Builder(ast.NodeTransformer):
         return self.generic_visit(node)
 
     visit_If = visit_While = visit_IfExp = negate
+
+    def visit_match_case(self, node):
+        # Runtime calls are illegal in literal and mapping key patterns.
+        if node.guard is not None:
+            node.guard = self.visit(node.guard)
+        node.body = [self.visit(stmt) for stmt in node.body]
+        return node
 
     def visit_JoinedStr(self, node):
         return node  # never mutate f-string internals

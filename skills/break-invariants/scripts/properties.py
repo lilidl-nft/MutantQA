@@ -18,6 +18,7 @@ discards), 3 tool or adapter error.
 """
 import argparse
 import hashlib
+import itertools
 import json
 import math
 import random
@@ -74,6 +75,12 @@ def main():
         except Exception as exc:
             fail(f"{name} raised {type(exc).__name__}: {exc}")
 
+    def shrink_candidates(raw, remaining):
+        try:
+            yield from itertools.islice(hook("shrink", json.loads(raw)), remaining)
+        except Exception as exc:
+            fail(f"shrink raised {type(exc).__name__}: {exc}")
+
     def verdict(raw):
         """True holds, False violated, None discarded; plus the error name when check raised."""
         try:
@@ -110,25 +117,23 @@ def main():
                 improved = True
                 while improved and out["shrink_attempts"] < a.max_shrinks:
                     improved = False
-                    for x in hook("shrink", json.loads(best)):
-                        if out["shrink_attempts"] >= a.max_shrinks:
-                            break
+                    for x in shrink_candidates(best, a.max_shrinks - out["shrink_attempts"]):
                         out["shrink_attempts"] += 1
                         raw = encode(x)
                         if raw in tried or (len(raw), raw) >= (len(best), best):
                             continue
                         tried.add(raw)
                         held, err = verdict(raw)
-                        if held is False:
+                        if held is False and err == error:
                             best, best_error, improved = raw, err, True
                             break
-            unstable = verdict(best)[0] is not False
+            unstable = verdict(best) != (False, best_error)
             out.update(status="BLOCKED" if unstable else "FAIL", index=i, reduced_case=json.loads(best),
                        original_sha256=hashlib.sha256(case.encode()).hexdigest())
             if best_error:
                 out["raised"] = best_error
             if unstable:
-                out["reason"] = "the reduced case did not fail again"
+                out["reason"] = "the reduced case did not reproduce the same failure"
             print(json.dumps(out))
             return 2 if unstable else 1
         if search == "anneal":
