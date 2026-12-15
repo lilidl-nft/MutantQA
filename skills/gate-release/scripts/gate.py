@@ -88,7 +88,8 @@ for r in rows:
         fail("incomplete evidence: "+name)
     rel=Path(r["evidence"])
     path=(root/rel).resolve()
-    if rel.is_absolute() or not path.is_relative_to(root) or path==a.file.resolve() or not path.is_file() or not path.stat().st_size:
+    if (rel.is_absolute() or not path.is_relative_to(root) or not path.is_file()
+            or path.samefile(a.file) or not path.stat().st_size):
         fail("invalid evidence file: "+name)
     if a.action=="seal" and report.exists() and report.samefile(path):
         fail("report would overwrite evidence: "+name)

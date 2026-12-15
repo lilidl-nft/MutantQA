@@ -136,6 +136,10 @@ def shrink(x):
 
     j.write_text('{"baseline_ok":false,"baseline_ok":true,"plan":["timeout"],"observations":[]}')
     error(inj,j)
+    # Every document below would pass if the last nested key silently won.
+    observation=json.dumps(dict(baseline_ok=True,plan=["timeout"],observations=[row]))
+    j.write_text(observation.replace('"state_ok": true','"state_ok": false, "state_ok": true'))
+    error(inj,j)
 
     sample=dict(baseline_ok=True,tests=["a","b"],rows=dict(x=dict(status="killed",kills=["a"]),
         y=dict(status="killed",kills=["a","b"]),z=dict(status="survived",kills=[])))
@@ -143,6 +147,9 @@ def shrink(x):
     check(json.loads(run(matrix,j))["strictly_subsumes"]["x"]==["y"])
     shrunk=json.loads(run(minimize,j))
     check(shrunk["keep"]==["a"] and shrunk["removable"]==["b"],"minimize")
+    j.write_text(json.dumps(sample).replace('"kills": ["a"]','"kills": [], "kills": ["a"]'))
+    for tool in (matrix,minimize):
+        error(tool,j)
     for invalid in (["a","a"],[[]]):
         save(j,dict(sample,rows={"bad":{"status":"killed","kills":invalid}}))
         error(minimize,j)
@@ -226,12 +233,28 @@ def shrink(x):
             receipt=g.read_bytes()
             md=g.with_suffix(".report.md")
             original=md.read_bytes()
+            error(gate,"seal",*args,"--scope","another scope")
+            check(g.read_bytes()==receipt and md.read_bytes()==original,"scope mismatch wrote files")
+            g.write_text(json.dumps(data).replace('"n": 1','"n": 0, "n": 1',1))
+            error(gate,"check",*args)
+            error(gate,"seal",*args)
+            g.write_bytes(receipt)
             data["steps"][0].update(evidence=md.name)
             for key in ("sha256","record_sha256"):
                 data["steps"][0].pop(key)
             save(g,data)
             error(gate,"seal",*args)
             check(md.read_bytes()==original,"evidence overwritten")
+            alias=work/"receipt-alias.json"
+            data["steps"][0].update(evidence=alias.name)
+            save(g,data)
+            alias.hardlink_to(g)
+            before=g.read_bytes()
+            for action in ("check","seal"):
+                error(gate,action,*args)
+                check(alias.samefile(g) and g.read_bytes()==before and md.read_bytes()==original,
+                      "receipt alias changed files")
+            alias.unlink()
             g.write_bytes(receipt)
         e.write_text("changed")
         error(gate,"check",*args)
