@@ -8,6 +8,15 @@ from pathlib import Path
 steps=["preflight","baseline","break-invariants","inject-faults","kill-mutants",
        "integration","measure-cost","regression"]
 
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key: " + key)
+        result[key] = value
+    return result
+
+
 def fail(message):
     print(json.dumps(dict(verdict="ERROR",error=message)))
     sys.exit(3)
@@ -47,7 +56,7 @@ if a.action=="init":
     sys.exit(0)
 
 try:
-    data=json.loads(a.file.read_text(encoding="utf-8-sig"))
+    data=json.loads(a.file.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
 except (OSError,ValueError) as exc:
     fail(f"cannot read receipt: {exc}")
 rows=data.get("steps") if isinstance(data,dict) else None
@@ -55,6 +64,12 @@ if not isinstance(rows,list) or not all(isinstance(r,dict) and isinstance(r.get(
     fail("receipt has no valid steps")
 if not text(data.get("scope")) or data.get("revision")!=a.revision or [r.get("name") for r in rows]!=steps:
     fail("wrong scope, revision or step order")
+if a.scope is not None and a.scope != data["scope"]:
+    fail("scope does not match the receipt")
+report=a.file.with_suffix(".report.md")
+if a.action=="seal" and (report.is_symlink() or report.resolve()==a.file.resolve()
+                         or (report.exists() and (not report.is_file() or report.samefile(a.file)))):
+    fail("unsafe report path")
 gaps, failed, digests, pending = [],[],{},[]
 for r in rows:
     name=r["name"]
@@ -73,8 +88,11 @@ for r in rows:
         fail("incomplete evidence: "+name)
     rel=Path(r["evidence"])
     path=(root/rel).resolve()
-    if rel.is_absolute() or not path.is_relative_to(root) or path==a.file.resolve() or not path.is_file() or not path.stat().st_size:
+    if (rel.is_absolute() or not path.is_relative_to(root) or not path.is_file()
+            or path.samefile(a.file) or not path.stat().st_size):
         fail("invalid evidence file: "+name)
+    if a.action=="seal" and report.exists() and report.samefile(path):
+        fail("report would overwrite evidence: "+name)
     with path.open("rb") as f:
         digest=hashlib.file_digest(f,"sha256").hexdigest()
     snapshot=json.dumps({k:v for k,v in r.items() if k not in ("sha256","record_sha256")},sort_keys=True)
@@ -112,9 +130,6 @@ if a.action=="seal":
     for r in rows:
         if r.get("command"):
             lines.append("- "+r["name"]+" — "+cell(r["command"]))
-    report=a.file.with_suffix(".report.md")
-    if report.is_symlink() or report.resolve()==a.file.resolve():
-        fail("unsafe report path")
     report.write_text("\n".join(lines)+"\n",encoding="utf8")
 print(json.dumps(dict(verdict=verdict,failed=failed,incomplete=list(dict.fromkeys(gaps)),
                       next=next(iter(pending+failed+gaps),None),sha256=digests)))

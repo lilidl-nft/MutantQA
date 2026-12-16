@@ -398,7 +398,7 @@ def main():
     p.add_argument("--worker", help=argparse.SUPPRESS)
     p.add_argument("--generated", type=Path, help=argparse.SUPPRESS)
     a = p.parse_args()
-    if a.budget < 1 or a.timeout <= 0 or a.jobs < 1:
+    if a.budget < 1 or not 0 < a.timeout < math.inf or a.jobs < 1:
         fail("budget, timeout and jobs must be positive")
     if a.worker:
         print(json.dumps(worker(a)))
@@ -411,8 +411,15 @@ def main():
         mutants, _, _ = eng.build(source, a.function or adapter["FUNCTION"])
     except (OSError, SyntaxError, UnicodeDecodeError) as exc:
         fail(f"cannot build mutants for {subject}: {exc}")
-    if a.only:
-        wanted = set(a.only.split(","))
+    describe = {m["id"]: dict(operator=m["operator"], line=m["line"], original=m["original"],
+                              mutated=m["mutated"], mutated_line=m["mutated_line"]) for m in mutants}
+    claims = equivalences(adapter, describe)
+
+    if a.only is not None:
+        wanted = {mid.strip() for mid in a.only.split(",")}
+        missing = wanted.difference(m["id"] for m in mutants)
+        if missing:
+            fail("unknown mutant IDs in --only: " + ", ".join(repr(mid) for mid in sorted(missing)))
         mutants = [m for m in mutants if m["id"] in wanted]
     if not mutants:
         fail("no mutants to run")
@@ -424,10 +431,6 @@ def main():
         report["status"] = "BLOCKED"
         return emit(report, a.out)
     progress(f"breeding {len(mutants)} mutants of {subject.name}; hunting survivors with {a.search} search")
-    describe = {m["id"]: dict(operator=m["operator"], line=m["line"], original=m["original"],
-                              mutated=m["mutated"], mutated_line=m["mutated_line"]) for m in mutants}
-    claims = equivalences(adapter, describe)
-
     def run_all(args, generated=None):
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             rows = pool.map(lambda m: spawn(args, m["id"], generated), mutants)

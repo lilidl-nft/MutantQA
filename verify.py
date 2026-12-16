@@ -38,12 +38,35 @@ with tempfile.TemporaryDirectory() as tmp:
     check(run(root/"install.py","--home",only/"default").count(f"OK {SKILLS}/{SKILLS}")==1 and (only/"default"/".agents"/"skills").is_dir(),"default is Codex")
     base=work/".agents"/"skills"
 
+    # A check must leave every installation untouched, including recovery copies.
+    backup = base/".mutantqa-tmp-backup"/"prior.old"
+    backup.mkdir(parents=True)
+    (backup/"note").write_text("preserve")
+    run(*install,"--check")
+    check((backup/"note").read_text()=="preserve","check modified staging")
     # An untouched older copy is upgraded; a leftover staging folder is cleaned up.
     old=base/"shrink-suite/SKILL.md"
     manifest=json.loads((base/"shrink-suite/.mutantqa.json").read_text())
     old.write_text("older release")
     manifest["files"]["SKILL.md"]=__import__("hashlib").sha256(b"older release").hexdigest()
     save(base/"shrink-suite/.mutantqa.json",manifest)
+    # Simulate the second rename failing after the previous copy has moved.
+    rollback = work/"rollback.py"
+    rollback.write_text("""import runpy, sys
+from pathlib import Path
+from unittest.mock import patch
+rename = Path.rename
+def intermittent(self, dest):
+    if self.parent.name.startswith('.mutantqa-tmp-') and self.name == 'shrink-suite':
+        raise OSError('simulated rename failure')
+    return rename(self, dest)
+sys.argv = sys.argv[1:]
+with patch.object(Path, 'rename', intermittent):
+    runpy.run_path(sys.argv[0], run_name='__main__')
+""")
+    run(rollback,*install,code=1)
+    check(old.read_text()=="older release","previous installation lost")
+    check((backup/"note").is_file(),"upgrade removed another staging area")
     (base/".mutantqa-tmp-interrupted").mkdir()
     run(*install)
     check(old.read_text()!="older release","upgrade")
@@ -76,6 +99,24 @@ with tempfile.TemporaryDirectory() as tmp:
     discard.write_text("def generate(r): return r.random()\ndef check(x): return None\n")
     run(props,discard,code=2)
     error(props,work/"missing.py")
+    unstable=work/"unstable.py"
+    unstable.write_text("""calls = 0
+def generate(rng): return 5
+def check(x):
+    global calls
+    calls += 1
+    if calls == 1: raise ValueError()
+    return False
+""")
+    run(props,unstable,code=2)
+    unstable.write_text("""def generate(rng): return 5
+def check(x): return False
+def shrink(x):
+    yield 6
+    raise ValueError("lazy failure")
+""")
+    error(props,unstable)
+    run(props,unstable,"--max-shrinks",1,code=1)
     annealing=work/"anneal.py"
     annealing.write_text("def generate(r): return r.randrange(10**6)\ndef check(x): return x!=777\n"
                          "def score(x): return abs(x-777)\ndef mutate(x,r): return x+r.choice((-1,1))*r.choice((1,10,100,1000))\n")
@@ -93,12 +134,29 @@ with tempfile.TemporaryDirectory() as tmp:
     save(j,dict(baseline_ok=True,plan=["timeout"]))
     error(inj,j)
 
+    j.write_text('{"baseline_ok":false,"baseline_ok":true,"plan":["timeout"],"observations":[]}')
+    error(inj,j)
+    # Every document below would pass if the last nested key silently won.
+    observation=json.dumps(dict(baseline_ok=True,plan=["timeout"],observations=[row]))
+    j.write_text(observation.replace('"state_ok": true','"state_ok": false, "state_ok": true'))
+    error(inj,j)
+
     sample=dict(baseline_ok=True,tests=["a","b"],rows=dict(x=dict(status="killed",kills=["a"]),
         y=dict(status="killed",kills=["a","b"]),z=dict(status="survived",kills=[])))
     save(j,sample)
     check(json.loads(run(matrix,j))["strictly_subsumes"]["x"]==["y"])
     shrunk=json.loads(run(minimize,j))
     check(shrunk["keep"]==["a"] and shrunk["removable"]==["b"],"minimize")
+    j.write_text(json.dumps(sample).replace('"kills": ["a"]','"kills": [], "kills": ["a"]'))
+    for tool in (matrix,minimize):
+        error(tool,j)
+    for invalid in (["a","a"],[[]]):
+        save(j,dict(sample,rows={"bad":{"status":"killed","kills":invalid}}))
+        error(minimize,j)
+    for status in ("equivalent","duplicate"):
+        sample["rows"]["bad"]={"status":status}
+        save(j,sample)
+        check(json.loads(run(minimize,j,code=2))["removable"]==[],"unsafe removal")
     sample["rows"]["bad"]={"status":"invalid"}
     save(j,sample)
     run(matrix,j,code=2)
@@ -112,6 +170,20 @@ with tempfile.TemporaryDirectory() as tmp:
     moved.write_text("\n\n# moved\n"+adapter.read_text())
     check(json.loads(run(compiler,adapter,moved))["status"]=="compiler_identical","line-insensitive")
 
+    pattern=work/"pattern.py"
+    pattern.write_text("""def f(x):
+    match x:
+        case 1: return (x # + comment
+                        + 1)
+        case _ if (x # >= comment
+                   >= 2): return 0
+""")
+    emitted=work/"standalone"
+    mutants=json.loads(run(mutate,pattern,"--emit",emitted))["mutants"]
+    check({"AOR","ROR"} <= {m["operator"] for m in mutants},"missing operator")
+    for m in mutants:
+        source=(emitted/(m["id"]+".py")).read_text()
+        check(m["valid"] and "# + comment" in source and "# >= comment" in source,"comment changed")
     subject=work/"fee.py"
     subject.write_text("LIMIT = 10  # mutantqa: skip\n\ndef fee(n):\n    if n >= 100:\n        return 0\n    return n * 2 + 1\n\n"
                        "if __name__ == '__main__':\n    raise SystemExit('never run')\n")
@@ -121,6 +193,8 @@ with tempfile.TemporaryDirectory() as tmp:
     hunter.write_text("SUBJECT='fee.py'\nFUNCTION='fee'\nTESTS={'small': lambda f: f(1)==3}\n"
                       "def generate(r): return [r.randrange(-10**5, 10**5)]\n"
                       "def mutate(c,r): return [c[0]+r.choice((-1,1))*r.choice((1,10,100,1000))]\n")
+    error(hunt,hunter,"--only","m001,m999")
+    error(hunt,hunter,"--timeout","nan")
     report=json.loads(run(hunt,hunter,"--budget",800))
     check(report["status"]=="PASS" and report["killed_after"]==12,"hunt")
     looping=work/"loop.py"
@@ -189,6 +263,34 @@ with tempfile.TemporaryDirectory() as tmp:
         run(gate,"check",*args,code=code)
         check(g.with_suffix(".report.md").is_file())
         error(gate,"check",g,"--revision","other")
+        error(gate,"check",*args,"--scope","another scope")
+        if status=="PASS":
+            receipt=g.read_bytes()
+            md=g.with_suffix(".report.md")
+            original=md.read_bytes()
+            error(gate,"seal",*args,"--scope","another scope")
+            check(g.read_bytes()==receipt and md.read_bytes()==original,"scope mismatch wrote files")
+            g.write_text(json.dumps(data).replace('"n": 1','"n": 0, "n": 1',1))
+            error(gate,"check",*args)
+            error(gate,"seal",*args)
+            g.write_bytes(receipt)
+            data["steps"][0].update(evidence=md.name)
+            for key in ("sha256","record_sha256"):
+                data["steps"][0].pop(key)
+            save(g,data)
+            error(gate,"seal",*args)
+            check(md.read_bytes()==original,"evidence overwritten")
+            alias=work/"receipt-alias.json"
+            data["steps"][0].update(evidence=alias.name)
+            save(g,data)
+            alias.hardlink_to(g)
+            before=g.read_bytes()
+            for action in ("check","seal"):
+                error(gate,action,*args)
+                check(alias.samefile(g) and g.read_bytes()==before and md.read_bytes()==original,
+                      "receipt alias changed files")
+            alias.unlink()
+            g.write_bytes(receipt)
         e.write_text("changed")
         error(gate,"check",*args)
     (base/"gate-release/SKILL.md").write_text("local edit")
