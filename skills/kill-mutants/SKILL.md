@@ -17,7 +17,7 @@ description: "Use for mutation testing: run tests against mutants, find survivor
 
     python <skill>/scripts/hunt.py adapter.py --search anneal --budget 500 --out kill-report.json
 
-   The helper needs the sibling create-mutants skill. Each mutant runs in its own process with a timeout. Survivors are hunted with simulated annealing (`anneal`), a genetic algorithm (`genetic`) or `random` as a control. The energy follows reach, infection and propagation: it falls as inputs approach the point where the mutated expression changes the result. Every killing input becomes a generated test, and the matrix is recomputed as `after`.
+   The helper needs the sibling create-mutants skill. Each mutant runs in its own process with a timeout. Survivors are hunted with simulated annealing (`anneal`), a genetic algorithm (`genetic`) or `random` as a control. The energy follows reach, infection and propagation: it falls as inputs approach the point where the mutated expression changes the result. Every killing input becomes a generated test. The helper replays the serialized cases on the original before computing `after`. A failed replay blocks the result. `found_by_search` counts generated cases. Count new kills by comparing the two matrices, since a single case can kill several mutants.
 3. Read each survivor's `diagnosis`: `not_reached` means no input executed the code, so the generator is too narrow; `not_infected` means the search never made the mutated expression differ; `not_propagated` means it differed but the output hid it. A survivor that resists a larger budget may be equivalent. Compare it with the original:
 
     python <skill>/scripts/compiler_check.py original.py mutant.py

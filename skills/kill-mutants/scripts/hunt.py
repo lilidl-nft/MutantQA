@@ -32,6 +32,8 @@ Exit codes: 0 every mutant killed after adding generated tests, 1 survivors rema
 2 incomplete (red baseline, timeouts or errors), 3 tool or adapter error.
 """
 import argparse
+import ast
+import keyword
 from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import os
@@ -128,7 +130,19 @@ def passes(test, fn):
         return False
 
 
-def literal(value):
+def source_literal(value):
+    """Only emit complete Python literals that can round-trip without executing code."""
+    text = repr(value)
+    try:
+        json.dumps(value, allow_nan=False)
+        if ast.literal_eval(text) == value:
+            return text
+    except (ValueError, SyntaxError, TypeError, RecursionError):
+        pass
+    fail(f"cannot render {type(value).__name__} as a replayable Python literal")
+
+
+def preview(value):
     text = repr(value)
     return text if len(text) <= 200 else text[:197] + "..."
 
@@ -146,8 +160,10 @@ def worker(a):
     original, mutant = original_ns[name], mutant_ns[name]
     tests = dict(adapter.get("TESTS", {}))
     for g in json.loads(a.generated.read_text()) if a.generated else []:
-        tests[g["id"]] = (lambda case, expected: lambda fn: same(outcome(fn, case), tuple(expected)))(
-            g["case"], g["expected"])
+        if g["id"] in tests:
+            fail(f"generated test ID conflicts with existing test: {g['id']}")
+        expected = ast.literal_eval(g["expected_literal"])
+        tests[g["id"]] = lambda fn, case=g["case"], expected=expected: same(outcome(fn, case), expected)
     if a.worker == "-":
         failing = [t for t, test in tests.items() if not passes(test, original)]
         return dict(baseline_ok=not failing, failing=failing)
@@ -242,14 +258,23 @@ def worker(a):
                   best_energy=round(best["fitness"], 6), reached_in=seen["reached"], infected_in=seen["infected"])
     if best["fitness"] == 0:
         expected = best["expected"]
-        args = ", ".join(literal(v) for v in best["case"]) if isinstance(best["case"], list) else literal(best["case"])
+        case = best["case"]
+        if json.loads(json.dumps(case)) != case:
+            fail("generated input changes during JSON replay")
+        values = case if isinstance(case, list) else [case]
+        args = ", ".join(source_literal(v) for v in values)
         call = f"{name}({args})"
-        test = f"assert {call} == {literal(expected[1])}" if expected[0] == "ok" else \
-            f"with pytest.raises({expected[1]}): {call}"
-        result.update(killing_case=best["case"], found_at=best["evaluation"],
-                      original_output=[expected[0], literal(expected[1])],
-                      mutant_output=[best["got"][0], literal(best["got"][1])], suggested_test=test,
-                      expected=[expected[0], expected[1] if expected[0] == "raise" else expected[1]])
+        expected_literal = source_literal(expected)
+        if expected[0] == "ok":
+            test = f"assert {call} == {source_literal(expected[1])}"
+        else:
+            if not expected[1].isidentifier() or keyword.iskeyword(expected[1]):
+                fail("cannot render exception name in suggested test")
+            test = f"with pytest.raises({expected[1]}): {call}"
+        result.update(killing_case=case, found_at=best["evaluation"],
+                      original_output=[expected[0], preview(expected[1])],
+                      mutant_output=[best["got"][0], preview(best["got"][1])], suggested_test=test,
+                      expected_literal=expected_literal)
     else:
         f = best["fitness"]
         result["diagnosis"] = ("not_reached" if f >= 100 else "not_infected" if f >= 1 else "not_propagated"
@@ -351,6 +376,14 @@ def settle(rows, claims):
     return settled
 
 
+def emit(report, path):
+    text = json.dumps(report, indent=2)
+    if path:
+        path.write_text(text + "\n", encoding="utf8")
+    print(text)
+    return {"PASS": 0, "FAIL": 1, "BLOCKED": 2}[report["status"]]
+
+
 def main():
     p = Parser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("adapter", type=Path)
@@ -396,8 +429,7 @@ def main():
                   seed=a.seed, mutants=len(mutants), tests=test_ids, baseline=baseline)
     if not baseline.get("baseline_ok"):
         report["status"] = "BLOCKED"
-        print(json.dumps(report, indent=2))
-        return 2
+        return emit(report, a.out)
     progress(f"breeding {len(mutants)} mutants of {subject.name}; hunting survivors with {a.search} search")
     def run_all(args, generated=None):
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
@@ -405,17 +437,25 @@ def main():
             return [dict(r, **describe[r["id"]]) for r in rows]
 
     before = run_all(a)
-    generated = [dict(id="gen_" + r["id"], case=r["killing_case"], expected=r["expected"], kills_target=r["id"],
+    generated = [dict(id="gen_" + r["id"], case=r["killing_case"], expected_literal=r["expected_literal"],
+                      kills_target=r["id"],
                       suggested_test=r["suggested_test"]) for r in before if "killing_case" in r]
+    for row in before:
+        if "expected_literal" in row:
+            # Preserve the public JSON field. Replay uses the lossless literal above.
+            row["expected"] = ast.literal_eval(row.pop("expected_literal"))
     after_rows = before
     if generated:
         with tempfile.TemporaryDirectory(prefix="mutantqa-") as temp:
             gen_file = Path(temp) / "generated.json"
             gen_file.write_text(json.dumps(generated), encoding="utf8")
             quiet = argparse.Namespace(**dict(vars(a), search="none"))
+            replay = spawn(quiet, "-", gen_file)
+            if not replay.get("baseline_ok"):
+                progress("incomplete matrix: generated baseline failed, no additional kills verified")
+                report.update(status="BLOCKED", generated_baseline=replay, before=matrix(test_ids, before))
+                return emit(report, a.out)
             after_rows = run_all(quiet, gen_file)
-    progress(f"{sum(r['status'] == 'killed' for r in before)} killed by your tests, "
-             f"{len(generated)} more by the search")
     after_tests = test_ids + [g["id"] for g in generated]
     before, after_rows = settle(before, claims), settle(after_rows, claims)
     refuted = [r["id"] for r in after_rows if r.get("equivalence_refuted")]
@@ -423,6 +463,13 @@ def main():
         progress(f"{sum(r['status'] == 'equivalent' for r in after_rows)} marked equivalent"
                  + (f"; refuted by a kill: {', '.join(refuted)}" if refuted else ""))
     incomplete = [r["id"] for r in after_rows if r["status"] not in ("killed", "survived", "equivalent")]
+    initial = {r["id"] for r in before if r["status"] == "killed"}
+    additional = {r["id"] for r in after_rows if r["status"] == "killed"} - initial
+    suffix = " (incomplete matrix)" if incomplete else ""
+    case_label = "case" if len(generated) == 1 else "cases"
+    mutant_label = "mutant" if len(additional) == 1 else "mutants"
+    progress(f"{len(initial)} killed by existing tests, {len(generated)} generated {case_label}, "
+             f"{len(additional)} additional {mutant_label} killed{suffix}")
     survivors = [r["id"] for r in after_rows if r["status"] == "survived"]
     hints = dead_code_hints(before, after_rows, mutants)
     for h in hints:
@@ -437,11 +484,7 @@ def main():
                   generated_tests=[{k: g[k] for k in ("id", "kills_target", "case", "suggested_test")}
                                    for g in generated],
                   results=before, before=matrix(test_ids, before), after=matrix(after_tests, after_rows))
-    text = json.dumps(report, indent=2)
-    if a.out:
-        a.out.write_text(text + "\n", encoding="utf8")
-    print(text)
-    return 2 if incomplete else 1 if survivors else 0
+    return emit(report, a.out)
 
 
 if __name__ == "__main__":

@@ -205,6 +205,41 @@ def shrink(x):
     stuck=json.loads(run(hunt,spinner,"--timeout",5,"--search","none",code=2))
     check(any(r["status"]=="timeout" for r in stuck["results"]),"timeout")
     error(hunt,work/"nothing.py")
+    # Replay the installed helper with inputs that previously produced false kills.
+    replay=work/"replay.py"
+    target=work/"target.py"
+    def hunt_case(source,case,*args,code=1):
+        target.write_text(source)
+        replay.write_text("SUBJECT='target.py'\nFUNCTION='f'\nTESTS={}\n"
+                          f"def generate(rng): return [{case}]\n")
+        proc=subprocess.run([sys.executable,"-B",str(hunt),str(replay),"--search","random",
+                             "--budget","1","--jobs","1",*args],capture_output=True,text=True,timeout=60)
+        check(proc.returncode==code,(proc.returncode,proc.stdout,proc.stderr))
+        return json.loads(proc.stdout),proc.stderr
+
+    tuples,_=hunt_case("def f(x): return (1, 2) if x else (0, 3)","1")
+    check(tuples["killed_after"]==5 and "m009" in tuples["survivors_after"],"tuple replay")
+    for value in ("[(1, 2)]","[1, 2]"):
+        nested,_=hunt_case(f"def f(x): return {value} if x else (0, 3)","1","--only","m001,m009")
+        check(nested["survivors_after"]==["m009"],"nested replay")
+    long_source="def f(x): return x if x else ''"
+    long_case,_=hunt_case(long_source,"'a'*210",code=0)
+    suggested=long_case["generated_tests"][0]["suggested_test"]
+    exec(long_source+"\n"+suggested,{})
+    try:
+        exec("def f(x): return ''\n"+suggested,{})
+    except AssertionError:
+        pass
+    else:
+        raise RuntimeError("long literal test missed the mutant")
+    red,_=hunt_case("import sys\ndef f(x): return x + 1 + int('--generated' in sys.argv)","1",code=2)
+    check(red["status"]=="BLOCKED" and not red["generated_baseline"]["baseline_ok"]
+          and "after" not in red,"red generated baseline")
+    overlap,progress=hunt_case("def f(x): return x >= 1","rng.randrange(3)",
+                               "--only","m001,m003",code=0)
+    check(overlap["found_by_search"]==1 and overlap["killed_after"]==2
+          and "1 generated case, 2 additional mutants killed" in progress,"cross-kills")
+
 
     for status,code in (("PASS",0),("FAIL",1),("BLOCKED",2)):
         g=work/(status+".json")
