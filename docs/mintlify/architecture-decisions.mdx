@@ -1,0 +1,192 @@
+---
+title: "Architecture decision records"
+sidebarTitle: "Decision records"
+description: "Review fourteen MutantQA architecture proposals, the behavior already in the framework, the alternatives and the evidence needed to revisit each choice."
+icon: "book-open"
+---
+
+An architecture decision record (ADR) explains a design choice, its cost and when to reconsider it. This register is the [source for human review](https://github.com/lilidl-nft/MutantQA/blob/main/docs/mintlify/architecture-decisions.mdx). The implementation column describes a [snapshot of the framework](https://github.com/lilidl-nft/MutantQA/tree/f9731d8b258690f9ff2f680c993f4e82f3a6d858) plus subsequent proposals awaiting review.
+
+**Remaining proposed records await human review.** Current behavior can predate an ADR. Publishing a description does not approve it or enable a proposed feature.
+
+| ADR | Decision | Review status | Implementation |
+| --- | --- | --- | --- |
+| 001 | Standard library core | Proposed | Current |
+| 002 | Syntax-aware mutations | Proposed | Current |
+| 003 | Per-mutant processes | Superseded (by ADR-011) | Fallback (`--isolate-process`) |
+| 004 | Guided search | Proposed | Current |
+| 005 | Keep model judgments external | Proposed | Current |
+| 006 | Evidence-backed release gate | Proposed | Current |
+| 007 | Workload profiles | Proposed | Preview |
+| 008 | Pre-run estimates | Proposed | Preview |
+| 009 | Optional pytest and Ruff integration | Proposed | Planned |
+| 010 | Evidence for equivalence | Proposed | Current |
+| 011 | Bounded worker pool with timeout recycling | Accepted | Current |
+| 012 | Intra-run witness sharing and input deduplication | Accepted | Current |
+| 013 | Expanded Python mutation operators | Accepted | Current (opt-in) |
+| 014 | Bounded additive retention from unsuccessful searches | Accepted | Current (opt-in) |
+
+## Human review
+
+An agent can draft a proposal and present evidence. A human must explicitly approve an architectural change before implementation. If a proposal conflicts with an accepted record, link the replacement to that record and explain the conflict. Only a human can accept, reject, supersede or deprecate an ADR. Preserve the original rationale and record the reviewer, date and review link when a decision is made.
+
+```mermaid
+flowchart TD
+    A["Agent or contributor drafts an ADR"] --> B["Proposed"]
+    B --> C{"Human review"}
+    C -->|Request changes| A
+    C -->|Reject| D["Rejected"]
+    C -->|Approve| E["Accepted"]
+    E --> F["Implement or verify existing behavior"]
+    E -->|Human approves a replacement| G["Superseded · link both records"]
+    E -->|Human retires the decision| H["Deprecated"]
+    classDef accepted fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    classDef review fill:#FEF3C7,stroke:#D97706,color:#78350F
+    class E,F accepted
+    class B,C review
+```
+
+This process governs framework design. Running a skill, fixing a typo or adding a regression test that preserves the architecture needs no ADR.
+
+## ADR-001 · Standard library core
+
+**Context and proposal.** The seven skills run in projects with different dependency constraints. Keep the Python 3.11+ helpers and installer usable with the standard library alone. Target projects can still require their own libraries.
+
+**Alternatives and cost.** A shared third-party runtime could simplify validation or numerical search. It would add installation and version resolution to each environment. Keeping the core portable puts maintenance of those helpers on the project.
+
+**Revisit when** a representative benchmark or correctness issue demonstrates a benefit large enough to justify the additional installation and support burden.
+
+## ADR-002 · Syntax-aware mutations
+
+**Context and proposal.** A text substitution can change a comment or a string that merely resembles code. Locate eligible operations in the Python abstract syntax tree and retain source locations so a reviewer can inspect each variant.
+
+**Alternatives and cost.** A text scan is simpler. A syntax tree adds parsing work and requires handling new language constructs. It lets the engine distinguish a comparison from the same characters in a message.
+
+**Revisit when** a supported Python release changes the syntax tree or a useful mutation requires source details the tree discards.
+
+## ADR-003 · Per-mutant processes
+
+**Context and proposal.** One variant can hang or leave module state behind. Have the runner launch each mutant in its own process, enforce a timeout and report incomplete observations separately. Run only trusted adapters and code. Workers retain access to the host environment.
+
+**Alternatives and cost.** Reusing workers reduces interpreter startup overhead, especially for short tests. It also requires reliable cleanup between variants. More concurrent workers consume more memory.
+
+**Revisit when** profiling shows startup dominates and a replacement passes tests for state leakage, hung workers and repeatability across execution orders.
+
+## ADR-004 · Guided search for surviving mutants
+
+**Context and proposal.** Uniform random sampling can miss a single boundary value. Give surviving mutants a bounded search using simulated annealing or a genetic algorithm. Score progress toward reaching the change, altering internal state and observing a different outcome. Keep random search as a comparison.
+
+**Alternatives and cost.** Exhaustive enumeration gives stronger coverage of small finite domains. Guided search uses a limited number of evaluations and depends on the generator and seed. New witnesses trigger a second matrix pass.
+
+**Revisit when** repeated runs with equal budgets show another strategy consistently finds more useful witnesses per second on representative adapters.
+
+## ADR-005 · Keep model judgments external
+
+**Context and proposal.** A generated assertion can reproduce a bug in the original function. Keep the core verdict tied to executable checks and recorded observations. Review expected outcomes against the specification. Teams can seek a second opinion outside the runner.
+
+**Alternatives and cost.** A built-in model judge could flag ambiguous examples, but it would add model latency, variability and a service dependency. External review keeps that work optional and leaves semantic validation with the reviewer.
+
+**Revisit when** a labeled set of ambiguous tests shows a measurable improvement over independent assertions and human review, with acceptable cost and reproducibility.
+
+## ADR-006 · Evidence-backed release gate
+
+**Context and proposal.** Reviews can span multiple sessions. Bind the eight stages to a scope and revision, store the command, criterion, metrics and evidence for each stage, and seal completed rows. Check the receipt before resuming. A changed revision needs a new receipt.
+
+**Alternatives and cost.** A chat summary is easy to produce but hard to audit. Evidence files require storage and hashing. Hashes reveal subsequent changes. They cannot verify authorship or whether the recorded result satisfies its criterion.
+
+**Revisit when** independent teams must verify provenance across trust boundaries. Evaluate signed attestations and their key management costs. See the [release gate guide](/release).
+
+## ADR-007 · Workload profiles
+
+**Context and proposal.** A small change and a full review have different time budgets. Offer Fast, Standard and Deep. The preview caps Fast at 32 mutants and Standard at 200. Deep covers all eligible mutants in the scan. The respective search budgets are 150, 500 and 1,500 evaluations per survivor.
+
+**Alternatives and cost.** A single fixed budget is easier to explain. Profiles trade breadth and search depth for time. A fast run can miss regressions outside the changed files. Show the selected scope with the result.
+
+**Revisit when** comparisons on the same revisions show that a profile routinely misses important defects or exceeds the expected duration. The [profile calculator](/profiles) illustrates the proposal.
+
+## ADR-008 · Pre-run estimates
+
+**Context and proposal.** Before executing a target, inspect Python syntax and changed files to estimate candidate counts. Show time ranges for each profile and let the user choose or cancel. Account for worker startup, parallelism, evaluation cost and any supplied suite duration.
+
+**Alternatives and cost.** A timed trial captures machine-specific costs but runs project code before the user selects a workload. A static scan adds file reads and parsing. It cannot predict how many mutants survive. Publish assumptions and warnings alongside the range.
+
+**Revisit when** measured runs consistently fall outside the ranges. Compare estimates with actual durations before adding persistent timing history.
+
+## ADR-009 · Optional pytest and Ruff integration
+
+**Context and proposal.** The gate already calls for the target project's native checks. Add explicit guidance for using Ruff during preflight and pytest for baseline and regression when the project uses them. Capture commands, exit codes and test discovery. Report missing required checks as blocked.
+
+**Alternatives and cost.** Bundling both tools would add dependencies. Running the full suite for every mutant could multiply the dominant cost. Reuse existing project commands and keep full-suite runs separate from per-mutant adapter checks.
+
+**Revisit when** a representative project demonstrates that its adapter misses failures only visible to the native runner. Measure the value and latency of targeted native tests first.
+
+## ADR-010 · Evidence for equivalent mutants
+
+**Context and proposal.** A search that runs out of budget cannot prove equivalence. Require written reasoning tied to a valid mutant ID. Include the mutated expression when possible so the runner can detect a stale claim. Continue testing the variant. A killing case refutes the claim.
+
+**Alternatives and cost.** Automatically excluding survivors after a fixed budget inflates the score. Keeping every proven equivalent in the denominator penalizes correct tests. Reviewing evidence takes time and retaining the search costs evaluations, but both keep claims open to challenge.
+
+**Revisit when** a sound automated proof covers a supported class of expressions. For a concrete example, see the [checkout lower-bound proof](/checkout).
+
+## ADR-011 · Bounded worker pool with timeout recycling
+
+**Conflict and relation to ADR-003.** This proposal conflicts with [ADR-003 · Per-mutant processes](#adr-003-per-mutant-processes) as the default execution model and is proposed to supersede it once verified, while retaining per-mutant spawning as an explicit strict-isolation fallback (`--isolate-process`). ADR-003 explicitly states to revisit when profiling shows startup dominates and a replacement passes tests for state leakage, hung workers and repeatability across execution orders.
+
+**Context and proposal.** Profiling `skills/kill-mutants/scripts/hunt.py` on `examples/agentic/checkout.py` (`--search anneal --jobs 1 --budget 500 --seed 42 --timeout 20`, 32 mutants) shows 10.52 s total wall time, of which only 0.236 s (2.2%) is search; 10.29 s (97.8%) is spawning 66 fresh Python subprocesses (baseline, 32 first-pass workers, generated baseline and 32 second-pass workers) that each re-import `mutate.py`, re-parse the AST and recompile the mutant schema. Running the 3 baseline tests across all 32 mutants on one precompiled schema in-process takes 1.84 ms (schema build 3.42 ms) versus 4.74 s in `none` mode. Replace per-mutant subprocess spawning with a bounded pool of `--jobs` persistent standard-library worker processes that compile the mutant schema once per run and execute each mutant in a fresh `exec()` namespace. Enforce per-mutant timeouts in the coordinator by killing and respawning any hung, crashed or dirty worker, and provide `--isolate-process` to force one process per mutant for stateful modules or control comparisons.
+
+**Alternatives and cost.** Keeping one process per mutant gives OS-level cleanup of `sys.modules` mutations, C-extension state, open file descriptors and monkey-patches, at the cost of spending over 95% of wall time on interpreter startup for fast Python targets. A persistent worker pool adds coordinator lifecycle code (IPC framing, timeout kill/respawn, clean shutdown) and cannot isolate side effects that mutate process-global interpreter state outside the fresh `exec()` namespace.
+
+**Consequences and runtime impact.** Expected 5×–20× wall-time reduction on small and medium pure-Python targets with no change to search algorithms or external dependencies (preserving ADR-001). Before enabling by default, the implementation must pass automated tests for cross-mutant state leakage (module globals, `sys.modules`, environment variables), hung-worker kill and respawn without process leaks, and kill-matrix parity across normal, reversed and shuffled execution orders against `--isolate-process`.
+
+**Revisit when** representative target suites routinely mutate process-global state that fresh namespaces cannot isolate, or when per-mutant test runtimes exceed several seconds so interpreter startup is no longer dominant.
+
+**Related records and status.** Supersedes: ADR-003 (retained as `--isolate-process`). Related: ADR-001, ADR-007, ADR-008, `skills/kill-mutants/scripts/hunt.py`, `experiment/evidence-reuse` (`E02`). Review status: **Accepted** (Human review approved 2026-12-18; verified 12.6×–14.8× speedup on `checkout.py` with exact kill-matrix parity, state-leakage recycling and timeout respawn in `verify.py`).
+
+## ADR-012 · Intra-run witness sharing and input deduplication
+
+**Context and proposal.** Today `hunt.py` hunts every surviving mutant independently from scratch, and each worker's `anneal` and `genetic` loops re-evaluate identical inputs without memoization while round-tripping through `json.loads(json.dumps(case))` on every step. On `examples/agentic/checkout.py` (`--search anneal --seed 42 --budget 500`), 9 surviving mutants trigger 9 separate searches, yet 5 of those generated witnesses already kill all 9 mutants (`gen_m002` kills `m002`, `m004` and `m031`; `gen_m010` kills `m010` and `m012`; `gen_m025` kills `m025` and `m027`)—44% of successful survivor hunts are redundant. Make better use of compute already paid within a single run before introducing cross-revision SQLite persistence (`experiment/evidence-reuse` `E04`): (1) add a worker-local canonical input cache inside deterministic search loops so repeated neighbors/draws do not re-execute `original` and `mutant` or waste evaluation budget; (2) split pass 1 into baseline test evaluation across all mutants followed by survivor hunting where each confirmed killing witness is replayed against remaining survivors before launching fresh search on them (and optionally seeds initial search), merged in deterministic mutant order so fixed seeds remain reproducible; and (3) keep full `after` kill-matrix verification and `generated_baseline` replay unchanged so `matrix.py`, `shrink-suite` and gate verdicts keep full provenance.
+
+**Alternatives and cost.** Independent per-mutant search is simpler and needs zero coordination between workers. Sharing witnesses across concurrent workers can introduce schedule-dependent witness selection unless batched or resolved in canonical mutant ID order. Input caching assumes deterministic target functions; flaky targets must still be caught by replay verification or run with caching disabled (`--no-cache`). Deferring persistent SQLite history avoids schema migrations, staleness bugs and ranking complexity until intra-run reuse is measured.
+
+**Consequences and runtime impact.** Eliminates redundant survivor hunts (up to 44% fewer searches on `checkout.py`), lowers duplicate `generated_tests` before `shrink-suite`, and increases effective distinct evaluations within the same `--budget`. Adds modest coordinator state for the run-scoped witness pool and canonical-key hashing in the worker.
+
+**Revisit when** paired benchmarks show that witness sharing narrows test diversity on downstream regressions, or when chronological multi-revision benchmarks prove that cross-revision SQLite reuse pays after lookup, validation and miss costs (`E04`).
+
+**Related records and status.** Extends: ADR-004. Related: ADR-001, ADR-006, ADR-011, `skills/kill-mutants/scripts/hunt.py`, `experiment/evidence-reuse` (`E02`, `E04`). Review status: **Accepted** (Human review approved 2026-12-18; verified on `checkout.py`: 9 → 5 generated cases, 4 redundant hunts skipped, 554 input cache hits with identical 29/32 kills; `--no-cache` and `--no-witness-sharing` controls verified in `verify.py`).
+
+## ADR-013 · Expanded Python mutation operators (opt-in)
+
+**Context and proposal.** `skills/create-mutants/scripts/mutate.py` currently implements four operators: `ROR` (single comparisons `<, <=, >, >=, ==, !=`), `AOR` (binary `BinOp` only), `CRP` (numeric `int`/`float` ±1) and `NEG` (negating non-comparison `if`/`while`/`IfExp` tests). Even on MutantQA's bundled examples, common Python defects are never seeded: `examples/agentic/checkout.py` has two unmutated boolean operators (`or` on line 9, `and` on line 13), one unmutated augmented assignment (`result -= 500` on line 14) and one unmutated identity comparison (`is not int` on line 9); `examples/shipping.py` similarly has an unmutated `or` and `is not`. Chained comparisons (`0 <= x < 10`) and boolean literals (`True`/`False`) are also skipped. At the same time, the local BugsInPy selection study showed that blindly expanding mutations globally—such as deleting every element of a 23-format literal list in `youtube-dl` #35—inflates mutant counts (5 to 28) without establishing net value across unseen projects. Extend the AST mutant schema with **strictly opt-in** one-token syntax operator groups selectable via `--operators` while keeping `ROR,AOR,CRP,NEG` as the default:
+- `LOR`: swap `and` ↔ `or` in `ast.BoolOp`, using lazy thunks (`lambda: ...`) in the schema so Python short-circuit semantics and side effects/exceptions are preserved.
+- `AUG`: mutate `ast.AugAssign` (`+=` ↔ `-=`, `*=` ↔ `/=`, `//=` ↔ `*=` and `%=` ↔ `//=`) on name targets.
+- `ICR` / `MCR`: swap `is` ↔ `is not` and `in` ↔ `not in` in single comparisons, plus `BCR` (`True` ↔ `False`).
+Keep collection/list-item deletion out of the global defaults, and preserve default `ROR,AOR,CRP,NEG` behavior so existing `B0`/`B1` benchmark manifests and `EQUIVALENT` mutant IDs remain reproducible without silent drift.
+
+**Alternatives and cost.** Enabling new operators globally by default risks higher equivalent-mutant noise and breaks existing mutant numbering (`m001`–`m032`). Keeping only the four original operators leaves common boolean and augmented-assignment faults invisible. Opt-in operator groups add schema runtime complexity (including thunked `BoolOp` evaluation) while keeping default behavior unchanged.
+
+**Consequences and runtime impact.** Zero runtime or ID impact on default runs. When opted in, mutant count rises by roughly 15–35% on typical Python business logic (for example +4 mutants on `checkout.py`: 32 → 36), which ADR-011 and ADR-012 keep well below current wall-clock runtimes.
+
+**Revisit when** held-out real-fault benchmarks measure which opt-in operator families catch unseen defects with acceptable equivalence noise, justifying promotion to Standard or Deep profiles (ADR-007).
+
+**Related records and status.** Extends: ADR-002. Related: ADR-004, ADR-007, ADR-010, ADR-011, ADR-014, `skills/create-mutants/scripts/mutate.py`, `skills/kill-mutants/scripts/hunt.py`, local selection study (`af74fc7`). Review status: **Accepted** (Human review approved 2026-12-18; implemented strictly opt-in via `--operators` / `all` for `LOR`, `AUG`, `ICR`, `MCR`, `BCR` with short-circuit and emitted/schema parity verified in `verify.py`).
+
+## ADR-014 · Bounded additive retention from unsuccessful searches
+
+**Context and proposal.** In `skills/kill-mutants/scripts/hunt.py`, each worker computes fitness against one active mutant, stops on the first kill and discards every evaluation when the mutant survives. In the 24-trial BugsInPy selection study (eight historical defects × three seeds, 18,868 evaluations, 315 retained cases), MutantQA detected 14/24 historical defects while `Random10` reached 18/24. Three of the ten misses—all three seeds of `youtube-dl` #35 (`unified_strdate`)—actually visited 253 real fault-revealing inputs during search (starting at evaluations 2–4), yet discarded all of them because unsuccessful workers emit no cases and `m001` had already stopped on an ordinary date. Replaying the same traces with an **additive** novelty selector (`add_novel`, adding at most one distinct-separator input from unsuccessful workers without replacing any targeted kill) raised detection from 14/24 to 17/24 (the trace ceiling) with 318/318 original mutant kills preserved, +1.27% retained cases (315 to 319) and +0.16% full-matrix replay calls (16,923 to 16,950). Conversely, a 50-seed stress test with longer ISO timestamps exposed why replacement heuristics are unsafe: `longest` replacement collapsed from 50/50 to 0/50 under the format shift, and `most separators` replacement lost a different real format omission in 23/50 runs, whereas `add_novel` held 48/50 and 47/50 while preserving all original detections and raising synthetic omission detections from 50 to 96–100.
+
+Propose an **opt-in** supplemental-retention mode (preserving the current default until validated on unseen projects):
+1. Each unsuccessful worker may emit at most one bounded candidate (strict byte and time caps, ephemeral/local only, never persisted across runs).
+2. The coordinator selects at most one **additive** supplemental case per function—never replacing a verified targeted kill—and compares diversity selection against an equal-sized random addition (`add_random`) on unseen benchmarks.
+3. Every supplemental case must pass the same `generated_baseline` and full `after` matrix verification before any assertion is published, and must carry separate provenance (for example `kind: "supplemental"` distinct from `"targeted_kill"`) so reviewers know it was not produced by killing a target mutant.
+
+**Alternatives and cost.** Keeping current retention drops useful already-evaluated inputs whenever real faults lie outside the built-in mutation operators (such as missing entries in a format table). Replacing a retained kill keeps suite size fixed but empirically destroys coverage of other defects (23/50 regressions in the stress study) and can break targeted mutant kills on other subjects. Capturing supplemental candidates adds modest serialization, replay validation and review surface (a supplemental assertion still requires human specification review under ADR-005).
+
+**Consequences and runtime impact.** Zero extra search evaluations; at most one extra generated test per function when enabled, plus its replay calls in the final matrix (amortized further when paired with ADR-011's worker pool). Preserves 100% of targeted kills and gate semantics (ADR-006) while turning already-paid unsuccessful worker compute into bounded regression candidates.
+
+**Revisit when** paired evaluation on held-out, unseen projects (with fixed adapters and end-to-end timing) shows whether additive novelty consistently outperforms equal-sized `add_random` enough to become an opt-in profile setting or default—or shows no reliable gain beyond `add_random`, in which case remove the novelty heuristic.
+
+**Related records and status.** Extends: ADR-004. Related: ADR-005, ADR-006, ADR-011, ADR-012, ADR-013, `skills/kill-mutants/scripts/hunt.py`, local selection study (`af74fc7`). Review status: **Accepted** (Human review approved 2026-12-18; implemented opt-in via `--supplemental novel|random` and `--supplemental-max-bytes` with separate provenance and RNG invariance verified in `verify.py`).
+
+## Draft a new record
+
+Use the next unused ID and set the review status to **Proposed**. Describe the problem, proposed change, alternatives, consequences, runtime impact and evidence that would justify revisiting it. Link related records and the implementation or experiment. Leave the human decision pending until a reviewer explicitly records it.

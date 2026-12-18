@@ -18,6 +18,15 @@ import random
 import sys
 
 
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key: " + key)
+        result[key] = value
+    return result
+
+
 def fail(message):
     print(json.dumps(dict(status="ERROR", error=message)))
     sys.exit(3)
@@ -34,7 +43,7 @@ def text(value):
 
 def load(path):
     try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
     except (OSError, ValueError) as exc:
         fail(f"cannot read {path}: {exc}")
     if isinstance(data, dict) and isinstance(data.get("after"), dict):
@@ -50,13 +59,14 @@ def load(path):
     for mutant, row in rows.items():
         if not isinstance(row, dict) or not text(row.get("status")):
             fail("row needs a status: " + mutant)
-        if row["status"] in ("equivalent", "duplicate"):
+        if row["status"] in ("equivalent", "duplicate") and text(row.get("evidence")):
             continue
         if row["status"] not in ("killed", "survived"):
             incomplete.append(mutant)
             continue
         k = row.get("kills")
-        if not isinstance(k, list) or not set(k) <= set(tests) or bool(k) != (row["status"] == "killed"):
+        if (not isinstance(k, list) or not all(text(t) for t in k) or len(k) != len(set(k))
+                or not set(k) <= set(tests) or bool(k) != (row["status"] == "killed")):
             fail("inconsistent row: " + mutant)
         for t in k:
             kills[t].add(mutant)
@@ -132,6 +142,10 @@ def main():
         fail("population must be at least 2 and generations nonnegative")
     tests, kills, incomplete = load(a.matrix)
     target = set().union(*kills.values())
+    if incomplete:
+        print(json.dumps(dict(status="BLOCKED", incomplete=incomplete, tests_before=len(tests),
+                              mutants_killed=len(target), removable=[])))
+        return 2
     if not target:
         fail("no test kills any mutant, so there is nothing to preserve")
     baseline = greedy(tests, kills, target)
@@ -140,12 +154,12 @@ def main():
         keep = baseline
     assert set().union(*(kills[t] for t in keep)) == target
     sole = {t: sorted(m for m in kills[t] if all(m not in kills[o] for o in tests if o != t)) for t in tests}
-    report = dict(status="BLOCKED" if incomplete else "MINIMIZED", tests_before=len(tests), tests_after=len(keep),
+    report = dict(status="MINIMIZED", tests_before=len(tests), tests_after=len(keep),
                   greedy_size=len(baseline), mutants_killed=len(target), keep=keep,
                   removable=[t for t in tests if t not in keep],
                   essential={t: m for t, m in sole.items() if m}, incomplete=incomplete, seed=a.seed)
     print(json.dumps(report, indent=2))
-    return 2 if incomplete else 0
+    return 0
 
 
 if __name__ == "__main__":

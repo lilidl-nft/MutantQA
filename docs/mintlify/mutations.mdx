@@ -1,0 +1,87 @@
+---
+title: "Find an input that exposes a mutant"
+sidebarTitle: "Hunt survivors"
+icon: "magnifying-glass"
+description: "Build a Python adapter, choose a search strategy and interpret each surviving mutant's diagnosis to decide which regression test to add next."
+keywords: ["kill-mutants","adapters","simulated annealing"]
+---
+
+Use `kill-mutants` on a pure function to find an input that changes its observable behavior. For integer order amounts, `>= 5000` and `> 5000` disagree at exactly one value.
+
+## Set up an adapter
+
+The runnable adapter in `examples/kill_mutants.py` tells the search which function to test, what your existing tests expect and how to generate inputs. This excerpt follows the same search logic.
+
+```python
+SUBJECT = "shipping.py"
+FUNCTION = "shipping"
+TESTS = {
+    "below": lambda shipping: shipping(4999) == 500,
+    "above": lambda shipping: shipping(5001) == 0,
+}
+
+def generate(rng):
+    return [rng.randrange(-1000, 100000)]
+
+def mutate(case, rng):
+    step = rng.choice((-1, 1)) * rng.choice((1, 2, 5, 10, 100, 1000, 10000))
+    return [case[0] + step]
+```
+
+The adapter resolves `SUBJECT` relative to its own directory. Each element of the list returned by `generate` is a positional argument. For a function that takes one list, wrap that list in another list.
+
+<Warning>
+  Run only trusted adapters and modules. Each mutant has a separate process and timeout, but the code retains the permissions of the process.
+</Warning>
+
+## Run the search
+
+```bash
+python skills/kill-mutants/scripts/hunt.py examples/kill_mutants.py --search anneal --budget 500 --seed 42 --out shipping-report.json
+```
+
+```mermaid
+flowchart TD
+    A["Test the original"] --> B{"Do all tests pass?"}
+    B -->|No| C["BLOCKED · check baseline"]
+    B -->|Yes| D["Test each mutant"]
+    D --> E{"Does it survive?"}
+    E -->|No| F["Record which tests caught it"]
+    E -->|Yes| G["Try a new input"]
+    G --> H{"Does the output change?"}
+    H -->|Yes| I["Suggest a regression test"]
+    H -->|No · budget left| G
+    H -->|No · budget spent| J["Diagnose the survivor"]
+    classDef amber fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef teal fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    class C,J amber
+    class F,I teal
+```
+
+If the search finds distinguishing inputs, the engine reruns the matrix with the new tests. Compare `before` and `after` to see which tests caught each change. One input can expose several mutants.
+
+<Tabs>
+  <Tab title="Simulated annealing">
+    Use `--search anneal` to explore neighboring inputs. Early in the search the algorithm sometimes accepts a worse score. As the temperature drops, it favors better candidates.
+  </Tab>
+  <Tab title="Genetic algorithm">
+    Use `--search genetic` to evolve a population. Define `crossover(a, b, rng)` to combine parents. Both guided strategies need `mutate`. If the adapter omits it, the engine falls back to random sampling.
+  </Tab>
+  <Tab title="Controls">
+    Use `--search random` to compare independent samples or `--search none` to measure only existing tests.
+  </Tab>
+</Tabs>
+
+## Read the diagnosis before raising the budget
+
+| Diagnosis | Observation | Next action |
+| --- | --- | --- |
+| `not_reached` | The search never ran the mutated line. | Generate inputs that enter that branch. |
+| `not_infected` | The expression ran and returned the same value. | Try the boundary and its neighbors. |
+| `not_propagated` | The expression changed but the output stayed the same. | Check whether a later operation masks the difference. |
+
+Compare each `suggested_test` with an independent requirement. If they disagree, investigate the original implementation. Then run the new test with your project's test runner.
+
+<Card title="Apply the diagnosis to checkout" icon="arrow-right" href="/checkout">
+  See how two validation cases escape a generator and why a third mutant needs a proof.
+</Card>
