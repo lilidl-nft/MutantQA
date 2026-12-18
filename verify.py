@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent
 SKILLS=7
 
 def run(*args,code=0,env=None):
-    r=subprocess.run([sys.executable,"-B",*map(str,args)],capture_output=True,text=True,cwd=work,timeout=120)
+    r=subprocess.run([sys.executable,"-B",*map(str,args)],capture_output=True,text=True,cwd=work,timeout=120,env=env)
     if r.returncode!=code:
         raise RuntimeError((args,r.returncode,r.stdout,r.stderr))
     return r.stdout
@@ -124,11 +124,26 @@ def shrink(x):
     run(props,annealing,"--cases",2000,"--search","random")
 
     j=work/"data.json"
+    # profile_operation error paths
+    error(profile,adapter,"--batches","1")
+    error(profile,work/"missing.py")
+    bad_op=work/"bad_op.py"
+    bad_op.write_text("def operation(): raise RuntimeError('boom')\n")
+    error(profile,bad_op)
     row=dict(id="timeout",injected=True,expected="TimeoutError",actual="TimeoutError",
              state_ok=True,recovered=True,attempts=1,limit=1)
     for recovery,code in [(True,0),(False,1)]:
         save(j,dict(baseline_ok=True,plan=["timeout"],observations=[dict(row,recovered=recovery)]))
         run(inj,j,code=code)
+    save(j,dict(baseline_ok=True,plan=["timeout"],observations=[dict(row,attempts=2,limit=1)]))
+    run(inj,j,code=1)
+    for bad_obs in (dict(row,injected=False),):
+        save(j,dict(baseline_ok=True,plan=["timeout"],observations=[bad_obs]))
+        run(inj,j,code=2)
+    save(j,dict(baseline_ok=True,plan=["timeout"],observations=[row,row]))
+    run(inj,j,code=2)
+    save(j,dict(baseline_ok=False,plan=["timeout"],observations=[row]))
+    run(inj,j,code=2)
     save(j,dict(baseline_ok=True,plan=["timeout"],observations=[]))
     run(inj,j,code=2)
     save(j,dict(baseline_ok=True,plan=["timeout"]))
@@ -145,8 +160,17 @@ def shrink(x):
         y=dict(status="killed",kills=["a","b"]),z=dict(status="survived",kills=[])))
     save(j,sample)
     check(json.loads(run(matrix,j))["strictly_subsumes"]["x"]==["y"])
+    with_excl=dict(sample,rows=dict(sample["rows"],eq=dict(status="equivalent",evidence="proven")))
+    save(j,with_excl)
+    mat_ex=json.loads(run(matrix,j,"--budget","1"))
+    check("eq" in mat_ex["excluded"] and len(mat_ex["diversity_selection"])==1,"matrix exclusions and budget")
+    save(j,sample)
     shrunk=json.loads(run(minimize,j))
     check(shrunk["keep"]==["a"] and shrunk["removable"]==["b"],"minimize")
+    single=dict(baseline_ok=True,tests=["only"],rows=dict(m1=dict(status="killed",kills=["only"])))
+    save(j,single)
+    check(json.loads(run(minimize,j,"--generations","0"))["keep"]==["only"],"single-test minimize")
+    error(minimize,j,"--population","1")
     j.write_text(json.dumps(sample).replace('"kills": ["a"]','"kills": [], "kills": ["a"]'))
     for tool in (matrix,minimize):
         error(tool,j)
@@ -169,6 +193,10 @@ def shrink(x):
     moved=work/"moved.py"
     moved.write_text("\n\n# moved\n"+adapter.read_text())
     check(json.loads(run(compiler,adapter,moved))["status"]=="compiler_identical","line-insensitive")
+    bad_syntax=work/"bad_syntax.py"
+    bad_syntax.write_text("def broken(:\n")
+    check(json.loads(run(compiler,adapter,bad_syntax,code=2))["status"]=="invalid","compiler invalid syntax")
+    error(compiler,work/"missing.py",adapter)
 
     pattern=work/"pattern.py"
     pattern.write_text("""def f(x):
@@ -331,6 +359,39 @@ def shrink(x):
           and sup_nov["supplemental_tests"][0]["id"] in sup_nov["after"]["tests"],"supplemental novel selection")
     check(len(sup_rnd["supplemental_tests"])<=1 and sup_cap["supplemental_tests"]==[],"supplemental cap and random")
     error(hunt,sup_ad,"--supplemental-max-bytes","0")
+    # Hardening regressions: bool vs int, NaN safety, Class.method, worker startup error, genetic edge budgets, Decimal gap, EQUIVALENT shorthand.
+    bool_nan=work/"bool_nan.py"
+    bool_nan.write_text("def g(x):\n    if x < 0:\n        return float('nan')\n    return False if x >= 1 else 0\n")
+    bn_ad=work/"bn_adapter.py"
+    bn_ad.write_text("SUBJECT='bool_nan.py'\nFUNCTION='g'\nTESTS={'neg': lambda f: f(-1)!=f(-1)}\n"
+                     "def generate(r): return [r.choice([-1, 0, 1])]\n")
+    bn_res=json.loads(run(hunt,bn_ad,"--search","random","--budget","20","--jobs","1","--operators","BCR,ROR",code=0))
+    check(bn_res["status"]=="PASS" and bn_res["killed_after"]==bn_res["mutants"],"bool/int and NaN equality")
+    cls_sub=work/"cls_subject.py"
+    cls_sub.write_text("class Pricer:\n    @staticmethod\n    def fee(n):\n        return 0 if n >= 10 else 5\n")
+    cls_ad=work/"cls_adapter.py"
+    cls_ad.write_text("SUBJECT='cls_subject.py'\nFUNCTION='Pricer.fee'\nTESTS={'hi': lambda f: f(20)==0}\n"
+                      "def generate(r): return [r.randrange(0, 20)]\n"
+                      "def mutate(c,r): return [c[0]+r.choice((-1,1))]\n")
+    cls_res=json.loads(run(hunt,cls_ad,"--search","genetic","--budget","120","--jobs","1",code=0))
+    check(cls_res["status"]=="PASS" and cls_res["killed_after"]==cls_res["mutants"]
+          and all("Pricer.fee(" in g["suggested_test"] for g in cls_res["generated_tests"]),"Class.method hunt")
+    for tiny_b in ("1","3"):
+        run(hunt,cls_ad,"--search","genetic","--budget",tiny_b,"--jobs","1",code=1)
+    bad_fn=work/"bad_fn.py"
+    bad_fn.write_text("SUBJECT='cls_subject.py'\nFUNCTION='Pricer.missing'\nTESTS={}\ndef generate(r): return [1]\n")
+    error(hunt,bad_fn,"--jobs","1")
+    dec_sub=work/"dec_subject.py"
+    dec_sub.write_text("from decimal import Decimal\ndef tax(x):\n    d = Decimal(x)\n    return 0 if d >= 10 else 5\n")
+    dec_ad=work/"dec_adapter.py"
+    dec_ad.write_text("SUBJECT='dec_subject.py'\nFUNCTION='tax'\nTESTS={'hi': lambda f: f(20)==0, 'lo': lambda f: f(5)==5}\n"
+                      "EQUIVALENT={'m001': 'short string claim'}\n"
+                      "def generate(r): return [r.randrange(0, 50)]\n"
+                      "def mutate(c,r): return [c[0]+r.choice((-1,1))*r.choice((1,5))]\n")
+    dec_res=json.loads(run(hunt,dec_ad,"--search","anneal","--budget","200","--jobs","1","--only","m001",code=0))
+    check(dec_res["status"]=="PASS" and dec_res["equivalence_refuted"]==["m001"],"Decimal gap and string EQUIVALENT")
+    ror_only=json.loads(run(mutate,subject,"--operators","ROR"))
+    check(ror_only["by_operator"]=={"ROR":2} and [m["id"] for m in ror_only["mutants"]]==["m001","m002"],"--operators subset")
 
 
     for status,code in (("PASS",0),("FAIL",1),("BLOCKED",2)):

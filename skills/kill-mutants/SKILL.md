@@ -8,16 +8,16 @@ description: "Use for mutation testing: run tests against mutants, find survivor
 **Objective:** Find defects the test suite misses and turn each one into the smallest regression test that catches it.
 
 1. Record the revision, runtime, scope and stable test IDs. Require a green baseline. Work on disposable copies or the mutant schema; never edit the live target to execute a mutant.
-2. For a pure Python function, write a trusted adapter next to the code. It names the subject and function, maps test IDs to callables that receive the function, and explains how to create and perturb inputs:
+2. For a pure Python function or static/class method (`FUNCTION = "total"` or `"Cart.total"`), write a trusted adapter next to the code. It names the subject and function, maps test IDs to callables that receive the function, and explains how to create and perturb inputs:
 
     SUBJECT = "pricing.py"; FUNCTION = "total"
     TESTS = {"empty_cart": lambda total: total([]) == 0}
     def generate(rng): return [[rng.randrange(1, 500) for _ in range(rng.randrange(4))]]
-    def mutate(case, rng): ...   # a nearby input: small and large steps
+    def mutate(case, rng): ...   # a nearby input: small and large local steps
 
     python <skill>/scripts/hunt.py adapter.py --search anneal --budget 500 --out kill-report.json
 
-   The helper needs the sibling create-mutants skill. Each mutant runs in its own process with a timeout. Survivors are hunted with simulated annealing (`anneal`), a genetic algorithm (`genetic`) or `random` as a control. The energy follows reach, infection and propagation: it falls as inputs approach the point where the mutated expression changes the result. Every killing input becomes a generated test. The helper replays the serialized cases on the original before computing `after`. A failed replay blocks the result. `found_by_search` counts generated cases. Count new kills by comparing the two matrices, since a single case can kill several mutants.
+   The helper needs the sibling create-mutants skill. Mutants run in a bounded worker pool with timeout kill/respawn and dirty-state recycling (`--isolate-process` forces one process per mutant for stateful code). Survivors are hunted with simulated annealing (`anneal`), a genetic algorithm (`genetic`, often stronger on isolated single-witness boundaries when `mutate` makes local steps) or `random` as a control; intra-run witness sharing (`--no-witness-sharing`) and local input caching (`--no-cache`) avoid redundant work. Optional flags enable extra mutation operators (`--operators all`) or bounded additive retention from unsuccessful searches (`--supplemental novel|random`, reported separately under `supplemental_tests`). The energy follows reach, infection and propagation: it falls as inputs approach the point where the mutated expression changes the result. Every killing input becomes a generated test. The helper replays the serialized cases on the original before computing `after`. A failed replay blocks the result. `found_by_search` counts targeted kills. Count new kills by comparing the two matrices, since a single case can kill several mutants.
 3. Read each survivor's `diagnosis`: `not_reached` means no input executed the code, so the generator is too narrow; `not_infected` means the search never made the mutated expression differ; `not_propagated` means it differed but the output hid it. A survivor that resists a larger budget may be equivalent. Compare it with the original:
 
     python <skill>/scripts/compiler_check.py original.py mutant.py
