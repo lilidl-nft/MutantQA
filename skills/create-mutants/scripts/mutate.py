@@ -18,6 +18,7 @@ Exit codes: 0 created, 3 tool or input error.
 """
 import argparse
 import ast
+from decimal import Decimal
 import hashlib
 import json
 import math
@@ -532,7 +533,11 @@ def gap(a, b, a2, b2):
     try:
         if all(type(x) in (int, float) for x in (a, b, a2, b2)):
             return (abs(a - b) + abs(a2 - b2)) / 2
-    except OverflowError:
+        if all(type(x) in (int, Decimal) for x in (a, b, a2, b2)):
+            d = float((abs(a - b) + abs(a2 - b2)) / 2)
+            if math.isfinite(d):
+                return d
+    except (OverflowError, ArithmeticError, ValueError):
         pass
     return 1.0
 

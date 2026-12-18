@@ -126,15 +126,54 @@ def outcome(fn, case):
         return ("raise", type(exc).__name__)
 
 
+def _values_equal(a, b):
+    if type(a) is bool or type(b) is bool:
+        return type(a) is type(b) and a == b
+    if isinstance(a, float) and isinstance(b, float) and math.isnan(a) and math.isnan(b):
+        return True
+    if type(a) is list and type(b) is list:
+        return len(a) == len(b) and all(_values_equal(u, v) for u, v in zip(a, b))
+    if type(a) is tuple and type(b) is tuple:
+        return len(a) == len(b) and all(_values_equal(u, v) for u, v in zip(a, b))
+    if type(a) is dict and type(b) is dict:
+        if len(a) != len(b):
+            return False
+        for k, v in a.items():
+            if k not in b:
+                return False
+            # Guard against bool/int key collision (e.g. {True: 1} vs {1: 1}).
+            if type(k) is bool and not any(type(bk) is bool and bk == k for bk in b):
+                return False
+            if type(k) is not bool and any(type(bk) is bool and bk == k for bk in b):
+                return False
+            if not _values_equal(v, b[k]):
+                return False
+        return True
+    try:
+        return bool(a == b)
+    except Exception:
+        return repr(a) == repr(b)
+
+
 def same(x, y):
     if x[0] != y[0]:
         return False
     if x[0] == "raise":
         return x[1] == y[1]
-    try:
-        return bool(x[1] == y[1])
-    except Exception:
-        return repr(x[1]) == repr(y[1])
+    return _values_equal(x[1], y[1])
+
+
+def resolve_callable(ns, dotted_name):
+    """Resolve a top-level function or dotted Class.method callable from a loaded namespace."""
+    parts = dotted_name.split(".")
+    if not parts or not all(p.isidentifier() and not keyword.iskeyword(p) for p in parts):
+        return None
+    obj = ns.get(parts[0])
+    for part in parts[1:]:
+        if obj is None:
+            return None
+        obj = getattr(obj, part, None)
+    return obj if callable(obj) else None
 
 
 def passes(test, fn):
@@ -253,9 +292,10 @@ def run_task(ctx, mutant_id, a, witnesses=None):
     original_ns, _ = eng.load(sites, code, None, path=subject)
     mutant_ns, runtime = eng.load(sites, code, mutant_id if mutant_id != "-" else None, path=subject)
     name = adapter["FUNCTION"]
-    if not callable(original_ns.get(name)):
-        fail(f"{name} is not a top-level function in {subject.name}")
-    original, mutant = original_ns[name], mutant_ns[name]
+    original = resolve_callable(original_ns, name)
+    mutant = resolve_callable(mutant_ns, name)
+    if original is None or mutant is None:
+        fail(f"{name} is not a callable function or method in {subject.name}")
     if mutant_id == "-":
         failing = [t for t, test in tests.items() if not passes(test, original)]
         return dict(baseline_ok=not failing, failing=failing)
@@ -576,8 +616,29 @@ class WorkerSlot:
         if self.stderr_thread:
             self.stderr_thread.join(timeout=1)
 
+    def _drain_failure(self, mutant_id):
+        try:
+            line = self.out_q.get(timeout=0.5)
+        except queue.Empty:
+            line = None
+        if line:
+            try:
+                payload = json.loads(line)
+                if payload.get("status") == "ERROR":
+                    self.close(kill=False)
+                    raise FatalError(payload.get("error", "worker failed"))
+            except ValueError:
+                pass
+        rc = self.proc.wait(timeout=2) if self.proc is not None else None
+        detail = "".join(self.stderr_chunks)[-500:]
+        self.close(kill=True)
+        if rc == 3:
+            raise FatalError(detail or "worker failed")
+        return dict(id=mutant_id, status="error", detail=detail)
+
     def run(self, mutant_id, search=None, budget=None, seed=None, witnesses=None):
-        if self.proc is None or self.proc.poll() is not None:
+        fresh = self.proc is None or self.proc.poll() is not None
+        if fresh:
             self.close(kill=True)
             self._start()
         req = dict(id=mutant_id, search=search or self.args.search,
@@ -585,14 +646,20 @@ class WorkerSlot:
                    seed=self.args.seed if seed is None else seed)
         if witnesses:
             req["witnesses"] = witnesses
+        wire = json.dumps(req) + "\n"
         try:
-            self.proc.stdin.write(json.dumps(req) + "\n")
+            self.proc.stdin.write(wire)
             self.proc.stdin.flush()
         except OSError:
+            if fresh:
+                return self._drain_failure(mutant_id)
             self.close(kill=True)
             self._start()
-            self.proc.stdin.write(json.dumps(req) + "\n")
-            self.proc.stdin.flush()
+            try:
+                self.proc.stdin.write(wire)
+                self.proc.stdin.flush()
+            except OSError:
+                return self._drain_failure(mutant_id)
         try:
             line = self.out_q.get(timeout=self.args.timeout)
         except queue.Empty:
@@ -652,7 +719,7 @@ class WorkerPool:
         if self.args.jobs == 1 or len(mutants) <= 1:
             rows = [self.run(m["id"], search=search, witnesses=witnesses) for m in mutants]
         else:
-            with ThreadPoolExecutor(max_workers=self.args.jobs) as executor:
+            with ThreadPoolExecutor(max_workers=min(self.args.jobs, len(mutants))) as executor:
                 rows = list(executor.map(lambda m: self.run(m["id"], search=search, witnesses=witnesses), mutants))
         return [dict(r, **describe[r["id"]]) for r in rows]
 

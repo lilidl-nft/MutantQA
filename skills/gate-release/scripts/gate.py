@@ -107,20 +107,23 @@ for r in rows:
     if not r.get("sha256") or not r.get("record_sha256"):
         gaps.append(name)
     digests[name]=digest
-if a.action=="seal":
+def atomic_write(dest, content):
     # A unique temporary name, so an interrupted seal never blocks the next one.
-    fd,tmp=tempfile.mkstemp(prefix=a.file.name+".",suffix=".new",dir=root)
+    fd,tmp=tempfile.mkstemp(prefix=dest.name+".",suffix=".new",dir=root)
     try:
         with os.fdopen(fd,"w",encoding="utf8") as f:
-            f.write(render(data))
-        os.replace(tmp,a.file)
+            f.write(content)
+        os.replace(tmp,dest)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
         raise
+
+if a.action=="seal":
+    atomic_write(a.file,render(data))
 verdict="NO-GO" if failed else "BLOCKED" if gaps else "GO"
 if a.action=="seal":
     def cell(value):
-        return str(value).replace("|", " / ").replace("\n"," ")
+        return str(value).replace("\r","").replace("|", " / ").replace("\n"," ")
     lines=["# QA · "+cell(data["scope"]), "", "**"+verdict+"** · "+cell(a.revision), "",
            "| Stage | Status | Criterion | Metrics | Evidence |","|---|---|---|---|---|"]
     for r in rows:
@@ -130,7 +133,7 @@ if a.action=="seal":
     for r in rows:
         if r.get("command"):
             lines.append("- "+r["name"]+" — "+cell(r["command"]))
-    report.write_text("\n".join(lines)+"\n",encoding="utf8")
+    atomic_write(report,"\n".join(lines)+"\n")
 print(json.dumps(dict(verdict=verdict,failed=failed,incomplete=list(dict.fromkeys(gaps)),
                       next=next(iter(pending+failed+gaps),None),sha256=digests)))
 sys.exit({"GO":0,"NO-GO":1,"BLOCKED":2}[verdict])
