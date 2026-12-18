@@ -1,0 +1,80 @@
+---
+title: "Choose a skill for the risk you want to test"
+sidebarTitle: "Seven skills"
+icon: "layer-group"
+description: "Choose among mutation testing, property checks, fault injection, suite reduction and cost measurement. Try each technique with MutantQA examples."
+keywords:
+  - "skills"
+  - "invariants"
+  - "fault injection"
+  - "performance"
+---
+
+Start with `inject-faults` to check whether a retry duplicates an order. Combine `create-mutants` and `kill-mutants` to find out whether your suite would catch a changed condition. You can use each MutantQA technique independently.
+
+## Pick a question
+
+| Question | Skill | Evidence |
+| --- | --- | --- |
+| What mistakes can I simulate? | `create-mutants` | Operator and changed snippet |
+| Which mistakes go unnoticed? | `kill-mutants` | Survivors and distinguishing inputs |
+| Which tests catch the same changes? | `shrink-suite` | A subset that preserves detections |
+| Which input breaks the contract? | `break-invariants` | Counterexample, seed and reduced case |
+| Does a retry preserve state? | `inject-faults` | Observed failure, attempts and recovery |
+| What does the operation cost? | `measure-cost` | Latency, CPU time and Python memory |
+| Do we have enough evidence to release? | `gate-release` | Stage report and verdict |
+
+## Check a property
+
+For a valid order, increasing the subtotal should never increase the shipping fee. The example also tests a variant that incorrectly charges for shipping at exactly 5,000 cents.
+
+```bash
+python examples/break_invariants.py
+```
+
+With seed 42 and 200 cases, random sampling misses the defect. Guided search reproduces it at `[5000]`. Keep the seed, property and input so you can replay the failure. After shrinking the case, verify that it still fails for the same reason.
+
+## Verify a retry
+
+```bash
+python examples/inject_faults.py
+```
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Shipping service
+    participant D as Test store
+    C->>S: Quote an order of 4,999 cents
+    S->>D: Save 500
+    D-->>S: TimeoutError before write
+    S-->>C: First attempt failed
+    Note over D: Zero records
+    C->>S: Retry
+    S->>D: Save 500
+    D-->>S: Saved
+    S-->>C: Fee of 500 cents
+    Note over D: One record
+```
+
+The example injects a failure in a local test double. `check_faults.py` evaluates the observations your tests supply. A timeout after a successful write needs its own test because a retry could duplicate the record.
+
+## Check suite size and runtime costs
+
+<Columns cols={2}>
+  <Card title="Preserve detections" icon="scissors" href="/mutations">
+    Compare the mutants each test catches before reducing the suite.
+  </Card>
+  <Card title="Set acceptance criteria" icon="gauge-high" href="/release">
+    Use an agreed budget to interpret performance results.
+  </Card>
+</Columns>
+
+```bash
+python examples/shrink_suite.py
+python examples/measure_cost.py
+```
+
+The first example proposes keeping four of seven tests that still catch all 13 mutants. Check what other rules a test protects before removing it.
+
+The second takes 500 timing samples of a batch of 12 quotes. Read `median_ns` and `p95_ns` in nanoseconds. The memory pass repeats the operation with `tracemalloc` and reports only Python allocations it can trace.

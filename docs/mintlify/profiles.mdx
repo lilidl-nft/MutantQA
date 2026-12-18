@@ -1,0 +1,116 @@
+---
+title: "Estimate runtime and choose a mutation profile"
+sidebarTitle: "Profiles and timing"
+icon: "stopwatch"
+description: "Compare Fast, Standard and Deep for the checkout example. Adjust the number of workers and estimate how much two native suite runs add to a release review."
+keywords: ["plan.py","Fast","Standard","Deep","runtime"]
+---
+
+The MutantQA planner helps you choose how many mutants to test and how long to search for each survivor. All three profiles can cover the same mutants in a small function.
+
+<Note>
+  **Preview feature.** Check for `skills/gate-release/scripts/plan.py` in your checkout. If your version doesn't include it, use the calculator below and run the [checkout example](/checkout) directly with `hunt.py`.
+</Note>
+
+## Compare the profiles
+
+```mermaid
+flowchart TD
+    A["Python source and Git changes"] --> B["Count candidates without running the project"]
+    B --> C{"Choose the scope"}
+    C --> D["Fast · up to 32"]
+    C --> E["Standard · up to 200"]
+    C --> F["Deep · all eligible"]
+    D --> G["Plan for each function"]
+    E --> G
+    F --> G
+    G --> H["Agent applies the plan with hunt.py"]
+    classDef pick fill:#E0E7FF,stroke:#6366F1,color:#312E81
+    classDef plan fill:#CCFBF1,stroke:#0D9488,color:#134E4A
+    class D,E,F pick
+    class G,H plan
+```
+
+| Profile | Scope | Evaluations per survivor |
+| --- | --- | ---: |
+| Fast | Changed Python files | 150 |
+| Standard | Changed files and modules in the same directories | 500 |
+| Deep | All eligible functions in the scan | 1,500 |
+
+The mutant cap applies across functions. Each survivor gets its own search budget. Standard uses directory proximity to select files. Changes can also affect modules in other directories.
+
+## Estimate checkout runtime
+
+Try the **32 mutants** in `checkout.total`. With two workers, Standard estimates 1.8 to 3.7 seconds. If the native suite takes eight seconds, the baseline and regression runs add another 16 seconds.
+
+<CheckoutTiming />
+
+<Note>
+  This calculator models one function, 100 ms per worker and 30 microseconds per evaluation. The range covers one or two mutation passes. Agent work, service delays and other stages take additional time. The estimate sets no deadline.
+</Note>
+
+## Generate a plan
+
+<CodeGroup>
+```bash Interactive menu
+python -I -B skills/gate-release/scripts/plan.py .
+```
+
+```bash JSON preview
+python -I -B skills/gate-release/scripts/plan.py examples/agentic/checkout.py --function total --jobs 2 --json
+```
+
+```bash Selected profile
+python -I -B skills/gate-release/scripts/plan.py examples/agentic/checkout.py --function total --jobs 2 --profile standard
+```
+</CodeGroup>
+
+In a terminal, enter `1`, `2` or `3`. Enter `q` to cancel. In a chat, the agent shows the estimates and waits for your choice. For the Standard command above, `targets[0].hunt_args` supplies `--jobs 2 --budget 500`. Selecting a profile returns a plan without running tests.
+
+<AccordionGroup>
+  <Accordion title="What if there are no Git changes?">
+    The planner compares staged and unstaged changes against HEAD and includes new files that Git tracks or leaves unignored. Without an eligible diff, Fast and Standard sample in file order. For an already committed branch, specify the package or file you want to review.
+  </Accordion>
+  <Accordion title="What does Deep leave out?">
+    The planner counts synchronous top-level functions and skips test modules and common dependency directories. Check the warnings for unreadable files, files over 1 MiB or scans that exceed 2,000 files or 16 MiB. With no candidates, runtime remains unknown.
+  </Accordion>
+  <Accordion title="How do I calibrate the estimate?">
+    Use `--worker-ms` for startup and adapter tests, `--eval-us` for a single search evaluation and `--suite-seconds` for one native suite run. The planner adds the suite duration twice. Calibration is manual and the planner stores no timing history.
+  </Accordion>
+</AccordionGroup>
+
+export const CheckoutTiming = () => {
+  const [jobs, setJobs] = useState(2)
+  const [suite, setSuite] = useState(0)
+  const waves = Math.ceil(32 / jobs)
+  const fixed = 0.2 + 2 * suite
+  const low = Math.floor((fixed + waves * 0.1) * 10) / 10
+  const fmt = n => n.toFixed(1)
+  const rows = [["Fast",150,"#0D9488"],["Standard",500,"#6366F1"],["Deep",1500,"#CA8A04"]]
+  const upper = budget => Math.ceil((fixed + waves * (0.2 + budget * 0.00003)) * 10) / 10
+  return (
+    <div className="not-prose" style={{border:"1px solid rgba(125,135,150,.35)",borderRadius:16,padding:20,color:"inherit"}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:20}}>
+        <label>Parallel workers · <b>{jobs}</b>
+          <input type="range" min="1" max="8" value={jobs} onChange={e=>setJobs(Number(e.target.value))} style={{display:"block",width:"100%",marginTop:10,accentColor:"#0D9488"}} />
+        </label>
+        <label>One suite run · <b>{suite} s</b>
+          <input type="range" min="0" max="60" value={suite} onChange={e=>setSuite(Number(e.target.value))} style={{display:"block",width:"100%",marginTop:10,accentColor:"#0D9488"}} />
+        </label>
+      </div>
+      <div aria-live="polite">
+        {rows.map(([name,budget,color]) => (
+          <div key={name} style={{marginTop:18}}>
+            <div style={{display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
+              <b>{name}</b><span style={{fontVariantNumeric:"tabular-nums"}}>{fmt(low)} to {fmt(upper(budget))} s</span>
+            </div>
+            <div style={{height:9,background:"rgba(128,128,128,.15)",borderRadius:6,marginTop:6}}>
+              <div style={{height:9,width:(100*upper(budget)/upper(1500))+"%",background:color,borderRadius:6}} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{marginTop:16,fontSize:13}}>Each bar shows the upper estimate. The two suite runs add {2*suite} s.</div>
+    </div>
+  )
+}

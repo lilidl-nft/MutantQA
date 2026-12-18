@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent
 SKILLS=7
 
 def run(*args,code=0,env=None):
-    r=subprocess.run([sys.executable,"-B",*map(str,args)],capture_output=True,text=True,cwd=work,timeout=120)
+    r=subprocess.run([sys.executable,"-B",*map(str,args)],capture_output=True,text=True,cwd=work,timeout=120,env=env)
     if r.returncode!=code:
         raise RuntimeError((args,r.returncode,r.stdout,r.stderr))
     return r.stdout
@@ -32,14 +32,41 @@ with tempfile.TemporaryDirectory() as tmp:
     for subpath in (".claude/skills",".gemini/config/skills",".omp/agent/skills",".agents/skills"):
         check(len(list((work/subpath).glob("*/SKILL.md")))==SKILLS,subpath)
     run(root/"install.py","--home",work,"--claude","--antigravity","--check")
+    only=work/"only-omp"
+    out=run(root/"install.py","--home",only,"--omp")
+    check(out.count(f"OK {SKILLS}/{SKILLS}")==1 and not (only/".agents").exists(),"--omp installs only omp")
+    check(run(root/"install.py","--home",only/"default").count(f"OK {SKILLS}/{SKILLS}")==1 and (only/"default"/".agents"/"skills").is_dir(),"default is Codex")
     base=work/".agents"/"skills"
 
+    # A check must leave every installation untouched, including recovery copies.
+    backup = base/".mutantqa-tmp-backup"/"prior.old"
+    backup.mkdir(parents=True)
+    (backup/"note").write_text("preserve")
+    run(*install,"--check")
+    check((backup/"note").read_text()=="preserve","check modified staging")
     # An untouched older copy is upgraded; a leftover staging folder is cleaned up.
     old=base/"shrink-suite/SKILL.md"
     manifest=json.loads((base/"shrink-suite/.mutantqa.json").read_text())
     old.write_text("older release")
     manifest["files"]["SKILL.md"]=__import__("hashlib").sha256(b"older release").hexdigest()
     save(base/"shrink-suite/.mutantqa.json",manifest)
+    # Simulate the second rename failing after the previous copy has moved.
+    rollback = work/"rollback.py"
+    rollback.write_text("""import runpy, sys
+from pathlib import Path
+from unittest.mock import patch
+rename = Path.rename
+def intermittent(self, dest):
+    if self.parent.name.startswith('.mutantqa-tmp-') and self.name == 'shrink-suite':
+        raise OSError('simulated rename failure')
+    return rename(self, dest)
+sys.argv = sys.argv[1:]
+with patch.object(Path, 'rename', intermittent):
+    runpy.run_path(sys.argv[0], run_name='__main__')
+""")
+    run(rollback,*install,code=1)
+    check(old.read_text()=="older release","previous installation lost")
+    check((backup/"note").is_file(),"upgrade removed another staging area")
     (base/".mutantqa-tmp-interrupted").mkdir()
     run(*install)
     check(old.read_text()!="older release","upgrade")
@@ -72,6 +99,24 @@ with tempfile.TemporaryDirectory() as tmp:
     discard.write_text("def generate(r): return r.random()\ndef check(x): return None\n")
     run(props,discard,code=2)
     error(props,work/"missing.py")
+    unstable=work/"unstable.py"
+    unstable.write_text("""calls = 0
+def generate(rng): return 5
+def check(x):
+    global calls
+    calls += 1
+    if calls == 1: raise ValueError()
+    return False
+""")
+    run(props,unstable,code=2)
+    unstable.write_text("""def generate(rng): return 5
+def check(x): return False
+def shrink(x):
+    yield 6
+    raise ValueError("lazy failure")
+""")
+    error(props,unstable)
+    run(props,unstable,"--max-shrinks",1,code=1)
     annealing=work/"anneal.py"
     annealing.write_text("def generate(r): return r.randrange(10**6)\ndef check(x): return x!=777\n"
                          "def score(x): return abs(x-777)\ndef mutate(x,r): return x+r.choice((-1,1))*r.choice((1,10,100,1000))\n")
@@ -79,22 +124,63 @@ with tempfile.TemporaryDirectory() as tmp:
     run(props,annealing,"--cases",2000,"--search","random")
 
     j=work/"data.json"
+    # profile_operation error paths
+    error(profile,adapter,"--batches","1")
+    error(profile,work/"missing.py")
+    bad_op=work/"bad_op.py"
+    bad_op.write_text("def operation(): raise RuntimeError('boom')\n")
+    error(profile,bad_op)
     row=dict(id="timeout",injected=True,expected="TimeoutError",actual="TimeoutError",
              state_ok=True,recovered=True,attempts=1,limit=1)
     for recovery,code in [(True,0),(False,1)]:
         save(j,dict(baseline_ok=True,plan=["timeout"],observations=[dict(row,recovered=recovery)]))
         run(inj,j,code=code)
+    save(j,dict(baseline_ok=True,plan=["timeout"],observations=[dict(row,attempts=2,limit=1)]))
+    run(inj,j,code=1)
+    for bad_obs in (dict(row,injected=False),):
+        save(j,dict(baseline_ok=True,plan=["timeout"],observations=[bad_obs]))
+        run(inj,j,code=2)
+    save(j,dict(baseline_ok=True,plan=["timeout"],observations=[row,row]))
+    run(inj,j,code=2)
+    save(j,dict(baseline_ok=False,plan=["timeout"],observations=[row]))
+    run(inj,j,code=2)
     save(j,dict(baseline_ok=True,plan=["timeout"],observations=[]))
     run(inj,j,code=2)
     save(j,dict(baseline_ok=True,plan=["timeout"]))
+    error(inj,j)
+
+    j.write_text('{"baseline_ok":false,"baseline_ok":true,"plan":["timeout"],"observations":[]}')
+    error(inj,j)
+    # Every document below would pass if the last nested key silently won.
+    observation=json.dumps(dict(baseline_ok=True,plan=["timeout"],observations=[row]))
+    j.write_text(observation.replace('"state_ok": true','"state_ok": false, "state_ok": true'))
     error(inj,j)
 
     sample=dict(baseline_ok=True,tests=["a","b"],rows=dict(x=dict(status="killed",kills=["a"]),
         y=dict(status="killed",kills=["a","b"]),z=dict(status="survived",kills=[])))
     save(j,sample)
     check(json.loads(run(matrix,j))["strictly_subsumes"]["x"]==["y"])
+    with_excl=dict(sample,rows=dict(sample["rows"],eq=dict(status="equivalent",evidence="proven")))
+    save(j,with_excl)
+    mat_ex=json.loads(run(matrix,j,"--budget","1"))
+    check("eq" in mat_ex["excluded"] and len(mat_ex["diversity_selection"])==1,"matrix exclusions and budget")
+    save(j,sample)
     shrunk=json.loads(run(minimize,j))
     check(shrunk["keep"]==["a"] and shrunk["removable"]==["b"],"minimize")
+    single=dict(baseline_ok=True,tests=["only"],rows=dict(m1=dict(status="killed",kills=["only"])))
+    save(j,single)
+    check(json.loads(run(minimize,j,"--generations","0"))["keep"]==["only"],"single-test minimize")
+    error(minimize,j,"--population","1")
+    j.write_text(json.dumps(sample).replace('"kills": ["a"]','"kills": [], "kills": ["a"]'))
+    for tool in (matrix,minimize):
+        error(tool,j)
+    for invalid in (["a","a"],[[]]):
+        save(j,dict(sample,rows={"bad":{"status":"killed","kills":invalid}}))
+        error(minimize,j)
+    for status in ("equivalent","duplicate"):
+        sample["rows"]["bad"]={"status":status}
+        save(j,sample)
+        check(json.loads(run(minimize,j,code=2))["removable"]==[],"unsafe removal")
     sample["rows"]["bad"]={"status":"invalid"}
     save(j,sample)
     run(matrix,j,code=2)
@@ -107,16 +193,61 @@ with tempfile.TemporaryDirectory() as tmp:
     moved=work/"moved.py"
     moved.write_text("\n\n# moved\n"+adapter.read_text())
     check(json.loads(run(compiler,adapter,moved))["status"]=="compiler_identical","line-insensitive")
+    bad_syntax=work/"bad_syntax.py"
+    bad_syntax.write_text("def broken(:\n")
+    check(json.loads(run(compiler,adapter,bad_syntax,code=2))["status"]=="invalid","compiler invalid syntax")
+    error(compiler,work/"missing.py",adapter)
 
+    pattern=work/"pattern.py"
+    pattern.write_text("""def f(x):
+    match x:
+        case 1: return (x # + comment
+                        + 1)
+        case _ if (x # >= comment
+                   >= 2): return 0
+""")
+    emitted=work/"standalone"
+    mutants=json.loads(run(mutate,pattern,"--emit",emitted))["mutants"]
+    check({"AOR","ROR"} <= {m["operator"] for m in mutants},"missing operator")
+    for m in mutants:
+        source=(emitted/(m["id"]+".py")).read_text()
+        check(m["valid"] and "# + comment" in source and "# >= comment" in source,"comment changed")
     subject=work/"fee.py"
     subject.write_text("LIMIT = 10  # mutantqa: skip\n\ndef fee(n):\n    if n >= 100:\n        return 0\n    return n * 2 + 1\n\n"
                        "if __name__ == '__main__':\n    raise SystemExit('never run')\n")
     created=json.loads(run(mutate,subject))
     check(created["count"]==12 and created["by_operator"]=={"ROR":2,"CRP":8,"AOR":2},created["by_operator"])
+    # ADR-013: opt-in expanded operators (LOR, AUG, ICR, MCR, BCR) leave defaults unchanged and preserve short-circuiting.
+    extra_src=work/"extra_ops.py"
+    extra_src.write_text("def check_ops(x, items, flag):\n"
+                         "    if x is not None and (x # and comment\n"
+                         "                          > 0 and 10 // x > 1):\n"
+                         "        total = 10\n        total -= 3\n"
+                         "        if x in items or flag is True:\n"
+                         "            return total\n    return False\n")
+    extra_def=json.loads(run(mutate,extra_src))
+    check(not ({"LOR","AUG","ICR","MCR","BCR"} & set(extra_def["by_operator"])),"extra operators must be opt-in")
+    extra_emit=work/"extra_emitted"
+    extra_all=json.loads(run(mutate,extra_src,"--operators","all","--emit",extra_emit))
+    check({"LOR","AUG","ICR","MCR","BCR"} <= set(extra_all["by_operator"]),"missing opt-in operators")
+    for m in extra_all["mutants"]:
+        em=(extra_emit/(m["id"]+".py")).read_text()
+        check(m["valid"] and "# and comment" in em,"opt-in mutant invalid or damaged comment")
+    error(mutate,extra_src,"--operators","NOPE")
+    extra_ad=work/"extra_adapter.py"
+    extra_ad.write_text("SUBJECT='extra_ops.py'\nFUNCTION='check_ops'\n"
+                        "TESTS={'none': lambda f: f(None, [1], False) is False, 'hit': lambda f: f(2, [2], False)==7}\n"
+                        "def generate(r): return [r.choice([None, 0, 2, 20]), r.choice([[], [2]]), r.choice([True, False])]\n"
+                        "def mutate(c,r): return generate(r)\n")
+    extra_hunt=json.loads(run(hunt,extra_ad,"--operators","LOR,AUG,ICR,MCR,BCR","--budget","40","--jobs","1",code=0))
+    check(extra_hunt["status"]=="PASS" and extra_hunt["killed_after"]==extra_hunt["mutants"]>=8,"hunt opt-in operators")
+    error(hunt,extra_ad,"--operators","NOPE")
     hunter=work/"hunter.py"
     hunter.write_text("SUBJECT='fee.py'\nFUNCTION='fee'\nTESTS={'small': lambda f: f(1)==3}\n"
                       "def generate(r): return [r.randrange(-10**5, 10**5)]\n"
                       "def mutate(c,r): return [c[0]+r.choice((-1,1))*r.choice((1,10,100,1000))]\n")
+    error(hunt,hunter,"--only","m001,m999")
+    error(hunt,hunter,"--timeout","nan")
     report=json.loads(run(hunt,hunter,"--budget",800))
     check(report["status"]=="PASS" and report["killed_after"]==12,"hunt")
     looping=work/"loop.py"
@@ -127,6 +258,141 @@ with tempfile.TemporaryDirectory() as tmp:
     stuck=json.loads(run(hunt,spinner,"--timeout",5,"--search","none",code=2))
     check(any(r["status"]=="timeout" for r in stuck["results"]),"timeout")
     error(hunt,work/"nothing.py")
+    # Replay the installed helper with inputs that previously produced false kills.
+    replay=work/"replay.py"
+    target=work/"target.py"
+    def hunt_case(source,case,*args,code=1):
+        target.write_text(source)
+        replay.write_text("SUBJECT='target.py'\nFUNCTION='f'\nTESTS={}\n"
+                          f"def generate(rng): return [{case}]\n")
+        proc=subprocess.run([sys.executable,"-B",str(hunt),str(replay),"--search","random",
+                             "--budget","1","--jobs","1",*args],capture_output=True,text=True,timeout=60)
+        check(proc.returncode==code,(proc.returncode,proc.stdout,proc.stderr))
+        return json.loads(proc.stdout),proc.stderr
+
+    tuples,_=hunt_case("def f(x): return (1, 2) if x else (0, 3)","1")
+    check(tuples["killed_after"]==5 and "m009" in tuples["survivors_after"],"tuple replay")
+    for value in ("[(1, 2)]","[1, 2]"):
+        nested,_=hunt_case(f"def f(x): return {value} if x else (0, 3)","1","--only","m001,m009")
+        check(nested["survivors_after"]==["m009"],"nested replay")
+    long_source="def f(x): return x if x else ''"
+    long_case,_=hunt_case(long_source,"'a'*210",code=0)
+    suggested=long_case["generated_tests"][0]["suggested_test"]
+    exec(long_source+"\n"+suggested,{})
+    try:
+        exec("def f(x): return ''\n"+suggested,{})
+    except AssertionError:
+        pass
+    else:
+        raise RuntimeError("long literal test missed the mutant")
+    red,_=hunt_case("import sys\ndef f(x): return x + 1 + int('--generated' in sys.argv)","1",code=2)
+    check(red["status"]=="BLOCKED" and not red["generated_baseline"]["baseline_ok"]
+          and "after" not in red,"red generated baseline")
+    overlap,progress=hunt_case("def f(x): return x >= 1","rng.randrange(3)",
+                               "--only","m001,m003",code=0)
+    check(overlap["found_by_search"]==1 and overlap["killed_after"]==2
+          and "1 generated case, 2 additional mutants killed" in progress,"cross-kills")
+    # ADR-011: worker pool must isolate globals, recycle dirty env/sys.modules, survive stdout noise and timeouts.
+    noisy,_=hunt_case("def f(x):\n    print('noisy stdout')\n    return x + 1\n","1",code=0)
+    check(noisy["killed_after"]==noisy["mutants"],"stdout noise in worker pool")
+    stateful=work/"stateful.py"
+    stateful.write_text("SEEN = []\ndef f(x):\n    SEEN.append(x)\n    return len(SEEN) + (x if x >= 1 else 0)\n")
+    state_ad=work/"stateful_adapter.py"
+    state_ad.write_text("SUBJECT='stateful.py'\nFUNCTION='f'\nTESTS={'first': lambda f: f(2)==3}\n"
+                        "def generate(r): return [r.randrange(3)]\n")
+    st_pool=json.loads(run(hunt,state_ad,"--search","none","--jobs","1",code=1))
+    st_iso=json.loads(run(hunt,state_ad,"--search","none","--jobs","1","--isolate-process",code=1))
+    check(st_pool["before"]==st_iso["before"] and st_pool["killed_before"]==st_iso["killed_before"],"global state leak")
+    env_sub=work/"env_leak.py"
+    env_sub.write_text("import os, sys\ndef f(x):\n    if x < 0:\n        os.environ['MQ_LEAK'] = '1'\n"
+                       "        sys.modules['mq_fake_mod'] = object()\n        return -1\n"
+                       "    return 99 if ('MQ_LEAK' in os.environ or 'mq_fake_mod' in sys.modules) else x + 1\n")
+    env_ad=work/"env_adapter.py"
+    env_ad.write_text("SUBJECT='env_leak.py'\nFUNCTION='f'\n"
+                      "TESTS={'pos': lambda f: f(1)==2}\n"
+                      "def generate(r): return [r.randrange(-2, 3)]\n")
+    env_pool=json.loads(run(hunt,env_ad,"--search","none","--jobs","1",code=1))
+    env_iso=json.loads(run(hunt,env_ad,"--search","none","--jobs","1","--isolate-process",code=1))
+    check(env_pool["before"]==env_iso["before"] and env_pool["killed_before"]<env_pool["mutants"],"dirty env/sys.modules leak")
+    stuck_one=json.loads(run(hunt,spinner,"--timeout","2","--jobs","1","--search","none",code=2))
+    check(any(r["status"]=="timeout" for r in stuck_one["results"])
+          and any(r["status"]=="killed" for r in stuck_one["results"])
+          and not any(r["status"]=="error" for r in stuck_one["results"]),"timeout respawn")
+    chk_pool=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42",code=1))
+    chk_par=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","2","--seed","42",code=1))
+    chk_iso=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--isolate-process",code=1))
+    for k in ("before","after","generated_tests","survivors_after"):
+        check(chk_pool[k]==chk_iso[k],f"pool/isolate parity {k}")
+    check(chk_pool["before"]==chk_par["before"] and chk_pool["killed_after"]==chk_par["killed_after"]
+          and chk_pool["survivors_after"]==chk_par["survivors_after"],"parallel parity")
+    # ADR-012: witness sharing eliminates redundant hunts; local input cache preserves exact search results.
+    chk_noshare=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--no-witness-sharing",code=1))
+    chk_noshare_par=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","2","--seed","42","--no-witness-sharing",code=1))
+    chk_nocache=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--no-witness-sharing","--no-cache",code=1))
+    check(chk_noshare["generated_tests"]==chk_noshare_par["generated_tests"]==chk_nocache["generated_tests"],"no-share/cache parity")
+    check(chk_pool["found_by_search"]==5 and chk_noshare["found_by_search"]==9
+          and chk_pool["killed_after"]==chk_noshare["killed_after"]==29,"witness sharing savings")
+    check(sum("killed_by_shared_witness" in r for r in chk_pool["results"])==4,"shared witness skips")
+    check(sum(r.get("cache_hits",0) for r in chk_pool["results"])>0
+          and sum(r.get("cache_hits",0) for r in chk_nocache["results"])==0,"input cache hits")
+    # ADR-014: opt-in additive supplemental retention with separate provenance, RNG invariance and byte cap.
+    sup_sub=work/"sup_dates.py"
+    sup_sub.write_text("def parse_date(text):\n    if not text:\n        return None\n"
+                       "    if '/' in text and ':' not in text:\n        return 'date'\n"
+                       "    if '/' in text and ':' in text and ' ' in text:\n        return 'datetime'\n"
+                       "    if len(text) > 500:\n        return 'long'\n    return None\n")
+    sup_ad=work/"sup_adapter.py"
+    sup_ad.write_text("SUBJECT='sup_dates.py'\nFUNCTION='parse_date'\nTESTS={}\n"
+                      "POOL=['07/01/2016','26/01/1996 20:36:59','unknown','05/09/2000']\n"
+                      "def generate(r): return [r.choice(POOL)]\n"
+                      "def mutate(c,r): return [r.choice(POOL)]\n")
+    sup_base=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30",code=1))
+    sup_nov=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","novel",code=1))
+    sup_rnd=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","random",code=1))
+    sup_cap=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","novel",
+                           "--supplemental-max-bytes","8",code=1))
+    check("supplemental_tests" not in sup_base,"default hides supplemental_tests")
+    check(sup_base["generated_tests"]==sup_nov["generated_tests"]==sup_rnd["generated_tests"],"supplemental RNG invariance")
+    check(sup_base["found_by_search"]==sup_nov["found_by_search"]==sup_rnd["found_by_search"],"supplemental provenance count")
+    check(len(sup_nov["supplemental_tests"])==1 and sup_nov["supplemental_tests"][0]["kind"]=="supplemental"
+          and sup_nov["supplemental_tests"][0]["case"]==["26/01/1996 20:36:59"]
+          and sup_nov["supplemental_tests"][0]["id"] in sup_nov["after"]["tests"],"supplemental novel selection")
+    check(len(sup_rnd["supplemental_tests"])<=1 and sup_cap["supplemental_tests"]==[],"supplemental cap and random")
+    error(hunt,sup_ad,"--supplemental-max-bytes","0")
+    # Hardening regressions: bool vs int, NaN safety, Class.method, worker startup error, genetic edge budgets, Decimal gap, EQUIVALENT shorthand.
+    bool_nan=work/"bool_nan.py"
+    bool_nan.write_text("def g(x):\n    if x < 0:\n        return float('nan')\n    return False if x >= 1 else 0\n")
+    bn_ad=work/"bn_adapter.py"
+    bn_ad.write_text("SUBJECT='bool_nan.py'\nFUNCTION='g'\nTESTS={'neg': lambda f: f(-1)!=f(-1)}\n"
+                     "def generate(r): return [r.choice([-1, 0, 1])]\n")
+    bn_res=json.loads(run(hunt,bn_ad,"--search","random","--budget","20","--jobs","1","--operators","BCR,ROR",code=0))
+    check(bn_res["status"]=="PASS" and bn_res["killed_after"]==bn_res["mutants"],"bool/int and NaN equality")
+    cls_sub=work/"cls_subject.py"
+    cls_sub.write_text("class Pricer:\n    @staticmethod\n    def fee(n):\n        return 0 if n >= 10 else 5\n")
+    cls_ad=work/"cls_adapter.py"
+    cls_ad.write_text("SUBJECT='cls_subject.py'\nFUNCTION='Pricer.fee'\nTESTS={'hi': lambda f: f(20)==0}\n"
+                      "def generate(r): return [r.randrange(0, 20)]\n"
+                      "def mutate(c,r): return [c[0]+r.choice((-1,1))]\n")
+    cls_res=json.loads(run(hunt,cls_ad,"--search","genetic","--budget","120","--jobs","1",code=0))
+    check(cls_res["status"]=="PASS" and cls_res["killed_after"]==cls_res["mutants"]
+          and all("Pricer.fee(" in g["suggested_test"] for g in cls_res["generated_tests"]),"Class.method hunt")
+    for tiny_b in ("1","3"):
+        run(hunt,cls_ad,"--search","genetic","--budget",tiny_b,"--jobs","1",code=1)
+    bad_fn=work/"bad_fn.py"
+    bad_fn.write_text("SUBJECT='cls_subject.py'\nFUNCTION='Pricer.missing'\nTESTS={}\ndef generate(r): return [1]\n")
+    error(hunt,bad_fn,"--jobs","1")
+    dec_sub=work/"dec_subject.py"
+    dec_sub.write_text("from decimal import Decimal\ndef tax(x):\n    d = Decimal(x)\n    return 0 if d >= 10 else 5\n")
+    dec_ad=work/"dec_adapter.py"
+    dec_ad.write_text("SUBJECT='dec_subject.py'\nFUNCTION='tax'\nTESTS={'hi': lambda f: f(20)==0, 'lo': lambda f: f(5)==5}\n"
+                      "EQUIVALENT={'m001': 'short string claim'}\n"
+                      "def generate(r): return [r.randrange(0, 50)]\n"
+                      "def mutate(c,r): return [c[0]+r.choice((-1,1))*r.choice((1,5))]\n")
+    dec_res=json.loads(run(hunt,dec_ad,"--search","anneal","--budget","200","--jobs","1","--only","m001",code=0))
+    check(dec_res["status"]=="PASS" and dec_res["equivalence_refuted"]==["m001"],"Decimal gap and string EQUIVALENT")
+    ror_only=json.loads(run(mutate,subject,"--operators","ROR"))
+    check(ror_only["by_operator"]=={"ROR":2} and [m["id"] for m in ror_only["mutants"]]==["m001","m002"],"--operators subset")
+
 
     for status,code in (("PASS",0),("FAIL",1),("BLOCKED",2)):
         g=work/(status+".json")
@@ -150,6 +416,34 @@ with tempfile.TemporaryDirectory() as tmp:
         run(gate,"check",*args,code=code)
         check(g.with_suffix(".report.md").is_file())
         error(gate,"check",g,"--revision","other")
+        error(gate,"check",*args,"--scope","another scope")
+        if status=="PASS":
+            receipt=g.read_bytes()
+            md=g.with_suffix(".report.md")
+            original=md.read_bytes()
+            error(gate,"seal",*args,"--scope","another scope")
+            check(g.read_bytes()==receipt and md.read_bytes()==original,"scope mismatch wrote files")
+            g.write_text(json.dumps(data).replace('"n": 1','"n": 0, "n": 1',1))
+            error(gate,"check",*args)
+            error(gate,"seal",*args)
+            g.write_bytes(receipt)
+            data["steps"][0].update(evidence=md.name)
+            for key in ("sha256","record_sha256"):
+                data["steps"][0].pop(key)
+            save(g,data)
+            error(gate,"seal",*args)
+            check(md.read_bytes()==original,"evidence overwritten")
+            alias=work/"receipt-alias.json"
+            data["steps"][0].update(evidence=alias.name)
+            save(g,data)
+            alias.hardlink_to(g)
+            before=g.read_bytes()
+            for action in ("check","seal"):
+                error(gate,action,*args)
+                check(alias.samefile(g) and g.read_bytes()==before and md.read_bytes()==original,
+                      "receipt alias changed files")
+            alias.unlink()
+            g.write_bytes(receipt)
         e.write_text("changed")
         error(gate,"check",*args)
     (base/"gate-release/SKILL.md").write_text("local edit")
@@ -163,4 +457,30 @@ with tempfile.TemporaryDirectory() as tmp:
     for budget, verdict, exit_code in [(1048576,"GO",0),(0,"NO-GO",1)]:
         res=json.loads(run(root/"examples/gate_release.py","--peak-budget",str(budget),"--out",work/"runs",code=exit_code))
         check(res["verdict"]==verdict and Path(res["report"]).is_file())
-    print("PASS: six runnable examples and both resource budget outcomes")
+    agentic=root/"examples"/"agentic"
+    subprocess.run(
+        [sys.executable,"-B","-m","unittest","-q","test_checkout"],cwd=agentic,check=True,capture_output=True)
+    first=json.loads(run(hunt,agentic/"kill_checkout.py",code=1))
+    check(first["killed_before"]==20 and first["survivors_after"]==["m005","m009","m032"],"agentic first run")
+    second=json.loads(run(hunt,agentic/"kill_checkout_v2.py",code=1))
+    check(second["survivors_after"]==["m032"],"agentic second run")
+    final=json.loads(run(hunt,agentic/"kill_checkout_final.py"))
+    check(final["status"]=="PASS" and [e["id"] for e in final["equivalent"]]==["m032"],"equivalent claim")
+    check(final["after"]["rows"]["m032"]["status"]=="equivalent","equivalent row")
+    clean=json.loads(run(hunt,agentic/"kill_checkout_clean.py"))
+    check(clean["status"]=="PASS" and clean["killed_after"]==clean["mutants"]==30 and not clean["equivalent"],"dead code removed")
+    check([h["id"] for h in final["dead_code_hints"]]==["m032"] and final["dead_code_hints"][0]["kind"]=="no_effect","dead code hint")
+    (work/"impossible.py").write_text("def f(x):\n    if x > 10 and x < 5:\n        return 7\n    return x\n")
+    (work/"impossible_adapter.py").write_text("SUBJECT='impossible.py'\nFUNCTION='f'\nTESTS={'one': lambda f: f(1)==1}\n"
+        "def generate(r): return [r.randrange(-100,100)]\ndef mutate(c,r): return [c[0]+r.choice((-1,1))*r.choice((1,10))]\n")
+    impossible=json.loads(run(hunt,work/"impossible_adapter.py","--budget",200,code=1))
+    check({(h["line"],h["kind"]) for h in impossible["dead_code_hints"]}=={(2,"no_effect"),(3,"unreachable")},"impossible branch")
+    wrong=work/"wrong_claim.py"
+    wrong.write_text(f"import sys\nsys.path.insert(0, {str(agentic)!r})\nfrom kill_checkout_v2 import *\n"
+                     f"SUBJECT = {str(agentic/'checkout.py')!r}\n"
+                     "EQUIVALENT = {'m010': {'mutated': 'items > 10', 'evidence': 'a wrong claim'}}\n")
+    refuted=json.loads(run(hunt,wrong,code=1))
+    check(refuted["equivalence_refuted"]==["m010"],"refuted claim")
+    wrong.write_text(wrong.read_text().replace("'items > 10'","'items > 11'"))
+    error(hunt,wrong)
+    print("PASS: six runnable examples, the agentic walkthrough and both resource budget outcomes")

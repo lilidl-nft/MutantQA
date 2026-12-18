@@ -1,0 +1,34 @@
+---
+title: "Design principles for agent-led testing"
+sidebarTitle: "Design principles"
+description: "Use a baseline, counterexamples, bounded searches and revision-specific evidence to interpret what a MutantQA run establishes."
+icon: "compass"
+---
+
+When a test passes, ask what change it would catch. When a mutant survives, ask which observation would explain why. These questions guide the design of the helpers and the work of the agent running them.
+
+## Make results reproducible
+
+Keep the subject revision, adapter, test IDs, mutant IDs, search strategy, seed and budget together. Change one factor at a time. If a wider generator finds more cases, rerun the original mutant set so the scores remain comparable.
+
+## Keep uncertainty visible
+
+| Observation | What you can conclude | Next check |
+| --- | --- | --- |
+| The original fails a test | The baseline is unreliable for scoring. | Reproduce the original failure. |
+| A worker times out | The observation is incomplete. | Investigate the workload and timeout. |
+| Search spends its budget | The search found no witness within that budget. | Check reachability and the generator's domain. |
+| A new input changes the result | The versions differ for that input. | Check which outcome the specification requires. |
+| A receipt passes integrity checks | The recorded hashes match the evidence. | Compare the actual metrics with the acceptance criteria. |
+
+## Bound the work and state the scope
+
+A per-survivor evaluation budget limits search effort. A worker timeout limits how long one process can run. Neither predicts total elapsed time. Process startup, concurrency, test cost and the second matrix pass all matter. Use the [timing examples](/profiles) when sizing a review.
+
+## Separate responsibilities
+
+The agent selects the scope, runs tools and explains gaps. Python helpers produce observations that a reviewer can inspect. A human reviews proposed changes to the framework's architecture. Routine test runs can proceed without an architecture review.
+
+For example, raising a search budget for one investigation is routine. Replacing per-mutant processes with a persistent worker pool changes isolation guarantees. That proposal needs a comparison of startup cost, shared state and timeout recovery before a human decides.
+
+See the [architecture decision records](/architecture-decisions) for the rationale and conditions that would justify revisiting each choice.

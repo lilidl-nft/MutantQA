@@ -1,8 +1,66 @@
 # MutantQA 🧬
 
-**Would your tests catch a bug if someone changed one operator? And if not, can evolution find the test you are missing?**
+**Code coverage tells you which lines ran. 
+Mutation testing tells you whether your assertions would notice if those lines were wrong.**
 
-MutantQA gives coding agents seven skills that breed small defects into your code, then use search algorithms inspired by nature, simulated annealing and genetic algorithms, to hunt for the inputs that expose them. Every killing input becomes a regression test you can keep.
+**MutantQA** is a set of seven agent skills for search-based mutation testing in pure Python, with no dependencies. It parses your code into an AST(Abstract Syntax Tree) and injects one-token defects: relational, arithmetic, constant and negated-condition mutants. It runs your suite against each one in an isolated process. For every mutant that survives, it does not stop at a score. It hunts for the input that kills it, with **simulated annealing** or a **genetic algorithm** guided by a reach, infect and propagate fitness function. The input that wins becomes a regression test you can paste into your suite.
+
+📄 **[Docs](https://mutantqa.mintlify.app/)**  |  📌 **[Quickstart](https://mutantqa.mintlify.app/quickstart)**  |  🧮 **[Runtime Calculator](https://mutantqa.mintlify.app/profiles)**
+
+In the bundled demo, two hand-written tests kill 8 of 13 mutants. With 500 evaluations per survivor, random sampling kills none of the 5 survivors and annealing kills all 5, rediscovering the exact boundaries `5000`, `0` and `-1` without being told where they are. Try it in under a minute with nothing but Python 3.11 or newer:
+
+```sh
+git clone https://github.com/lilidl-nft/MutantQA.git
+cd MutantQA
+python examples/kill_mutants.py
+```
+
+## Quick start
+
+You need Git and Python 3.11 or newer. Check with `python --version` (Windows) or `python3 --version` (macOS, Linux and WSL).
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/lilidl-nft/MutantQA.git
+cd MutantQA
+python examples\kill_mutants.py
+python install.py --all
+```
+
+**macOS, Linux and WSL**
+
+```bash
+git clone https://github.com/lilidl-nft/MutantQA.git
+cd MutantQA
+python3 examples/kill_mutants.py
+python3 install.py --all
+```
+
+`--all` installs the skills for every supported client: Codex, omp, Claude Code and Antigravity. Each destination prints `🧬 OK 7/7`. To install only the clients you use, replace `--all` with their flags: `--codex`, `--omp`, `--claude` or `--antigravity`, alone or combined, for example `python install.py --omp --claude`. With no flag at all, it installs for Codex. WSL has its own Linux home folder, so an installation inside WSL is visible only to agents that run inside WSL. Install on both sides if you use both.
+
+Then open your agent in a project and ask:
+
+> Use kill-mutants on the pricing module. Hunt the survivors with simulated annealing and turn each killing input into a test.
+
+**Update** later from the same folder:
+
+```sh
+git pull
+python install.py --all    # python3 on macOS, Linux and WSL; use the same flags as before
+```
+
+The installer upgrades the copies it installed and never overwrites a skill you edited.
+
+**Troubleshooting**
+
+| Message | Fix |
+| --- | --- |
+| `can't open file ... install.py` or `not a git repository` | Run the command inside the `MutantQA` folder. Use `cd MutantQA` first. |
+| `python` is not found on Windows | Try `py install.py --all`, or install Python from python.org with "Add to PATH" checked. |
+| Python 3.10 or older (for example Ubuntu 22.04 in WSL) | Install a newer one, for example `sudo apt install python3.12` from the deadsnakes PPA or `uv python install 3.12`, then run the commands with that version. |
+| `Different local skill preserved` | You edited that skill, or it was installed another way. Review it, rename or remove the folder that the message names, and run the installer again. |
+| `Renamed skill: ... is now ...` | A folder from an older version uses an earlier name. Remove it after reviewing it. |
 
 ## See evolution find a missing test
 
@@ -36,7 +94,7 @@ The search is guided by how close each input comes to making the mutant behave d
 
 | Skill | What it does | What you learn |
 | --- | --- | --- |
-| [create-mutants](skills/create-mutants/SKILL.md) | Breeds one-token defects in Python with the standard `ast` module: relational, arithmetic, constant and negated-condition mutants. | Which realistic mistakes are possible in a function. |
+| [create-mutants](skills/create-mutants/SKILL.md) | Breeds one-token defects in Python with the standard `ast`(Abstract Syntax Tree) module: relational, arithmetic, constant and negated-condition mutants. | Which realistic mistakes are possible in a function. |
 | [kill-mutants](skills/kill-mutants/SKILL.md) | Runs your tests against each mutant in its own process, then hunts survivors with simulated annealing or a genetic algorithm. Analyzes kill matrices, subsumption and equivalence candidates. | Which defects slip through, the input that catches each one and a suggested test. |
 | [shrink-suite](skills/shrink-suite/SKILL.md) | Evolves the smallest subset of tests that still kills every killed mutant. | Which tests are essential and which overlap. |
 | [break-invariants](skills/break-invariants/SKILL.md) | Generates inputs for a rule that should always hold. With a score, anneals toward the documented boundaries. Shrinks failing inputs. | Which edge cases violate the contract and how to reproduce them. |
@@ -74,7 +132,7 @@ python install.py --all
 python install.py --all --check
 ```
 
-The default command `python install.py` targets Codex. Add `--omp`, `--claude` or `--antigravity` for individual additional clients. Use `--all` for all four. To uninstall, remove only the seven skill folders this installer created in the destinations it printed.
+Choose clients with `--codex`, `--omp`, `--claude` and `--antigravity`, alone or combined, or use `--all` for all four. With no flag, `python install.py` installs for Codex. To uninstall, remove only the seven skill folders this installer created in the destinations it printed.
 
 Earlier versions used other names: `mutation-analysis`, `property-based-testing`, `fault-injection`, `resource-profiling` and `quality-gate`. The installer reports old folders it finds; remove them after reviewing them.
 
@@ -85,6 +143,8 @@ Ask your agent:
 For a focused review:
 
 > Use kill-mutants on the pricing module. Hunt the survivors with simulated annealing and turn each killing input into a test.
+
+For complete, reproducible walkthroughs of what an agent does with each skill, including a checkout module where full line coverage still lets 12 of 32 mutants survive, see [Agent workflows](docs/agent-workflows.md).
 
 Automatic skill discovery depends on the client. The agent reads the project and chooses the appropriate commands. The helpers process local data and trusted adapters. They cannot independently discover how to build every project.
 
@@ -101,7 +161,7 @@ Automatic skill discovery depends on the client. The agent reads the project and
 
 **Simulated annealing** starts from a random input, tries a nearby one from the adapter's `mutate(case, rng)`, always accepts a better one and sometimes a worse one, with a probability that falls as the temperature cools. **The genetic algorithm** keeps a population, selects parents by tournament, optionally crosses them over and mutates the children, keeping the two best each generation. `random` is included as a control, so you can see what the guidance adds.
 
-Survivors get a diagnosis: `not_reached`, `not_infected` or `not_propagated`. A survivor that resists a larger budget may be an equivalent mutant; `compiler_check.py` flags candidates whose bytecode matches the original, ignoring comments and line numbers.
+Survivors get a diagnosis: `not_reached`, `not_infected` or `not_propagated`. When a full search changes a mutated expression many times and the output never moves, or never reaches a line at all, kill-mutants also prints a **possible dead code** hint with the line, for example a `max(result, 0)` clamp that can never clamp or a condition that can never be true. A survivor that resists a larger budget may be an equivalent mutant; `compiler_check.py` flags candidates whose bytecode matches the original, ignoring comments and line numbers.
 
 ## How to read a review
 
@@ -128,6 +188,8 @@ Every helper prints JSON and uses the same exit codes, so an agent never mistake
 | 3 | Tool or input error: fix the command or data, then rerun |
 
 ## Development
+
+Read the [architecture decision records](docs/mintlify/architecture-decisions.mdx) for design trade-offs and the human review process.
 
 Run `python verify.py` to exercise installation and upgrades in a disposable profile, every helper, error handling, the six examples, the three verdicts and evidence integrity. After reviewing changes under `skills/`, regenerate hashes with `python refresh_checksums.py` and rerun verification. Keep private logs, personal paths and credentials out of examples and reports.
 
