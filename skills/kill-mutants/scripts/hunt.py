@@ -144,8 +144,8 @@ def passes(test, fn):
         return False
 
 
-def source_literal(value):
-    """Only emit complete Python literals that can round-trip without executing code."""
+def try_source_literal(value):
+    """Return a complete Python literal that round-trips without executing code, or None."""
     text = repr(value)
     try:
         json.dumps(value, allow_nan=False)
@@ -153,7 +153,75 @@ def source_literal(value):
             return text
     except (ValueError, SyntaxError, TypeError, RecursionError):
         pass
-    fail(f"cannot render {type(value).__name__} as a replayable Python literal")
+    return None
+
+
+def source_literal(value):
+    """Only emit complete Python literals that can round-trip without executing code."""
+    text = try_source_literal(value)
+    if text is None:
+        fail(f"cannot render {type(value).__name__} as a replayable Python literal")
+    return text
+
+
+def render_suggested_test(name, case, expected, strict=True):
+    """Render a replayable assertion and lossless expected literal for a case."""
+    try:
+        if json.loads(json.dumps(case, allow_nan=False)) != case:
+            if strict:
+                fail("generated input changes during JSON replay")
+            return None, None
+    except (TypeError, ValueError):
+        if strict:
+            fail("generated input changes during JSON replay")
+        return None, None
+    values = case if isinstance(case, list) else [case]
+    lit = source_literal if strict else try_source_literal
+    rendered_args = [lit(v) for v in values]
+    expected_literal = lit(expected)
+    if any(a is None for a in rendered_args) or expected_literal is None:
+        return None, None
+    call = f"{name}({', '.join(rendered_args)})"
+    if expected[0] == "ok":
+        rhs = lit(expected[1])
+        if rhs is None:
+            return None, None
+        return f"assert {call} == {rhs}", expected_literal
+    if not expected[1].isidentifier() or keyword.iskeyword(expected[1]):
+        if strict:
+            fail("cannot render exception name in suggested test")
+        return None, None
+    return f"with pytest.raises({expected[1]}): {call}", expected_literal
+
+
+def case_features(case):
+    """Extract bounded structural diversity features (including string separators) from an input."""
+    values = case if isinstance(case, list) else [case]
+    feats = set()
+    for i, v in enumerate(values):
+        if isinstance(v, str):
+            for ch in v:
+                if not ch.isalnum():
+                    feats.add((i, "sep", ch))
+        elif type(v) is bool:
+            feats.add((i, "bool", v))
+        elif type(v) in (int, float):
+            feats.add((i, "sign", "neg" if v < 0 else "zero" if v == 0 else "pos"))
+        elif isinstance(v, list):
+            feats.add((i, "list", "empty" if not v else "len1" if len(v) == 1 else "len2+"))
+        elif isinstance(v, dict):
+            feats.add((i, "dict", "empty" if not v else "nonempty"))
+        elif v is None:
+            feats.add((i, "none"))
+    return frozenset(feats)
+
+
+def io_signature(case, expected):
+    """Input/output type signature used to group comparable supplemental candidates."""
+    values = case if isinstance(case, list) else [case]
+    in_types = tuple(type(v).__name__ for v in values)
+    out_type = type(expected[1]).__name__ if expected[0] == "ok" else expected[1]
+    return in_types, out_type
 
 
 def preview(value):
@@ -200,13 +268,19 @@ def run_task(ctx, mutant_id, a):
         search = "random"
         result["note"] = "adapter has no mutate(case, rng); used random search"
     rng = random.Random(f"{a.seed}:{mutant_id}")
+    sup_policy = getattr(a, "supplemental", "none")
+    sup_max_bytes = getattr(a, "supplemental_max_bytes", 2048)
+    sup_rng = random.Random(f"{a.seed}:sup:{mutant_id}") if sup_policy != "none" else None
+    sup_count = 0
+    sup_best = None
+    sup_best_score = -1
     evaluations = 0
     seen = dict(reached=0, infected=0)
     best = dict(fitness=math.inf)
     started = time.perf_counter()
 
     def fitness(case):
-        nonlocal evaluations, best
+        nonlocal evaluations, best, sup_count, sup_best, sup_best_score
         evaluations += 1
         expected = outcome(original, case)
         runtime.reset()
@@ -227,6 +301,21 @@ def run_task(ctx, mutant_id, a):
             f = 0.5
         if f < best["fitness"]:
             best = dict(fitness=f, case=case, expected=expected, got=got, evaluation=evaluations)
+        if sup_policy != "none" and f > 0 and expected[0] == "ok" and expected[1] is not None:
+            try:
+                encoded = json.dumps(case, allow_nan=False, sort_keys=True)
+            except (TypeError, ValueError):
+                encoded = None
+            if encoded is not None and len(encoded.encode("utf8")) <= sup_max_bytes:
+                if sup_policy == "random":
+                    sup_count += 1
+                    if sup_rng.randrange(sup_count) == 0:
+                        sup_best = (case, expected)
+                else:
+                    sc = len(case_features(case))
+                    if sc > sup_best_score:
+                        sup_best_score = sc
+                        sup_best = (case, expected)
         return f
 
     def generate():
@@ -279,18 +368,7 @@ def run_task(ctx, mutant_id, a):
     if best["fitness"] == 0:
         expected = best["expected"]
         case = best["case"]
-        if json.loads(json.dumps(case)) != case:
-            fail("generated input changes during JSON replay")
-        values = case if isinstance(case, list) else [case]
-        args = ", ".join(source_literal(v) for v in values)
-        call = f"{name}({args})"
-        expected_literal = source_literal(expected)
-        if expected[0] == "ok":
-            test = f"assert {call} == {source_literal(expected[1])}"
-        else:
-            if not expected[1].isidentifier() or keyword.iskeyword(expected[1]):
-                fail("cannot render exception name in suggested test")
-            test = f"with pytest.raises({expected[1]}): {call}"
+        test, expected_literal = render_suggested_test(name, case, expected, strict=True)
         result.update(killing_case=case, found_at=best["evaluation"],
                       original_output=[expected[0], preview(expected[1])],
                       mutant_output=[best["got"][0], preview(best["got"][1])], suggested_test=test,
@@ -299,6 +377,13 @@ def run_task(ctx, mutant_id, a):
         f = best["fitness"]
         result["diagnosis"] = ("not_reached" if f >= 100 else "not_infected" if f >= 1 else "not_propagated"
                                if f > 0 else None)
+        if sup_policy != "none" and sup_best is not None:
+            sup_case, sup_expected = sup_best
+            sup_test, sup_lit = render_suggested_test(name, sup_case, sup_expected, strict=False)
+            if sup_test is not None and sup_lit is not None:
+                result["supplemental_candidate"] = dict(
+                    case=sup_case, expected_literal=sup_lit, suggested_test=sup_test,
+                    original_output=[sup_expected[0], preview(sup_expected[1])])
     return result
 
 
@@ -342,6 +427,9 @@ def spawn(a, mutant_id, generated=None):
                "--search", a.search, "--budget", str(a.budget), "--seed", str(a.seed)]
     if a.function:
         command += ["--function", a.function]
+    if getattr(a, "supplemental", "none") != "none":
+        command += ["--supplemental", a.supplemental,
+                    "--supplemental-max-bytes", str(a.supplemental_max_bytes)]
     if generated:
         command += ["--generated", str(generated)]
     try:
@@ -378,6 +466,9 @@ class WorkerSlot:
                    "--budget", str(self.args.budget), "--seed", str(self.args.seed)]
         if self.args.function:
             command += ["--function", self.args.function]
+        if getattr(self.args, "supplemental", "none") != "none":
+            command += ["--supplemental", self.args.supplemental,
+                        "--supplemental-max-bytes", str(self.args.supplemental_max_bytes)]
         if self.generated:
             command += ["--generated", str(self.generated)]
         self.proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -602,6 +693,54 @@ def emit(report, path):
     return {"PASS": 0, "FAIL": 1, "BLOCKED": 2}[report["status"]]
 
 
+def select_supplemental(before, generated, policy, seed):
+    """Choose at most one bounded additive case from unsuccessful workers (ADR-014)."""
+    candidates = []
+    for row in before:
+        cand = row.pop("supplemental_candidate", None)
+        if cand is not None and "killing_case" not in row:
+            candidates.append((row["id"], cand))
+    if policy == "none" or not candidates:
+        return []
+    retained_keys = {json.dumps(g["case"], allow_nan=False, sort_keys=True) for g in generated}
+    retained_by_sig = {}
+    for g in generated:
+        expected = ast.literal_eval(g["expected_literal"])
+        if expected[0] == "ok" and expected[1] is not None:
+            sig = io_signature(g["case"], expected)
+            retained_by_sig.setdefault(sig, set()).update(case_features(g["case"]))
+    eligible = []
+    for mid, cand in candidates:
+        key = json.dumps(cand["case"], allow_nan=False, sort_keys=True)
+        if key in retained_keys:
+            continue
+        expected = ast.literal_eval(cand["expected_literal"])
+        sig = io_signature(cand["case"], expected)
+        if retained_by_sig and sig not in retained_by_sig:
+            continue
+        eligible.append((mid, cand, sig))
+    if not eligible:
+        return []
+    chosen = None
+    if policy == "random":
+        chosen = random.Random(f"{seed}:sup:select").choice(eligible)
+    else:
+        best_gain = 0
+        for item in eligible:
+            _, cand, sig = item
+            known = retained_by_sig.get(sig, set())
+            gain = len(case_features(cand["case"]) - known)
+            if gain > best_gain:
+                best_gain = gain
+                chosen = item
+    if chosen is None:
+        return []
+    mid, cand, _ = chosen
+    return [dict(id="sup_" + mid, kind="supplemental", policy=policy, source_mutant=mid,
+                 kills_target=None, case=cand["case"], expected_literal=cand["expected_literal"],
+                 suggested_test=cand["suggested_test"])]
+
+
 def main():
     p = Parser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("adapter", type=Path)
@@ -614,13 +753,17 @@ def main():
     p.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1), help="mutant processes in parallel")
     p.add_argument("--isolate-process", action="store_true",
                    help="spawn a fresh Python process per mutant instead of using a bounded worker pool")
+    p.add_argument("--supplemental", choices=("none", "novel", "random"), default="none",
+                   help="optionally retain at most one bounded additive case from unsuccessful searches")
+    p.add_argument("--supplemental-max-bytes", type=int, default=2048,
+                   help="maximum serialized JSON byte size for a supplemental candidate")
     p.add_argument("--out", type=Path, help="also write the full report to this JSON file")
     p.add_argument("--worker", help=argparse.SUPPRESS)
     p.add_argument("--worker-loop", help=argparse.SUPPRESS)
     p.add_argument("--generated", type=Path, help=argparse.SUPPRESS)
     a = p.parse_args()
-    if a.budget < 1 or not 0 < a.timeout < math.inf or a.jobs < 1:
-        fail("budget, timeout and jobs must be positive")
+    if a.budget < 1 or not 0 < a.timeout < math.inf or a.jobs < 1 or a.supplemental_max_bytes < 1:
+        fail("budget, timeout, jobs and supplemental-max-bytes must be positive")
     if a.worker:
         print(json.dumps(worker(a)))
         return 0
@@ -678,16 +821,18 @@ def main():
     generated = [dict(id="gen_" + r["id"], case=r["killing_case"], expected_literal=r["expected_literal"],
                       kills_target=r["id"],
                       suggested_test=r["suggested_test"]) for r in before if "killing_case" in r]
+    supplemental = select_supplemental(before, generated, a.supplemental, a.seed)
     for row in before:
         if "expected_literal" in row:
             # Preserve the public JSON field. Replay uses the lossless literal above.
             row["expected"] = ast.literal_eval(row.pop("expected_literal"))
+    replay_cases = generated + supplemental
     after_rows = before
-    if generated:
+    if replay_cases:
         with tempfile.TemporaryDirectory(prefix="mutantqa-") as temp:
             gen_file = Path(temp) / "generated.json"
-            gen_file.write_text(json.dumps(generated), encoding="utf8")
-            quiet = argparse.Namespace(**dict(vars(a), search="none"))
+            gen_file.write_text(json.dumps(replay_cases), encoding="utf8")
+            quiet = argparse.Namespace(**dict(vars(a), search="none", supplemental="none"))
             try:
                 replay, replayed_rows = run_pass(quiet, gen_file)
             except FatalError as exc:
@@ -697,7 +842,7 @@ def main():
                 report.update(status="BLOCKED", generated_baseline=replay, before=matrix(test_ids, before))
                 return emit(report, a.out)
             after_rows = replayed_rows
-    after_tests = test_ids + [g["id"] for g in generated]
+    after_tests = test_ids + [g["id"] for g in replay_cases]
     before, after_rows = settle(before, claims), settle(after_rows, claims)
     refuted = [r["id"] for r in after_rows if r.get("equivalence_refuted")]
     if claims:
@@ -709,7 +854,8 @@ def main():
     suffix = " (incomplete matrix)" if incomplete else ""
     case_label = "case" if len(generated) == 1 else "cases"
     mutant_label = "mutant" if len(additional) == 1 else "mutants"
-    progress(f"{len(initial)} killed by existing tests, {len(generated)} generated {case_label}, "
+    sup_note = f", {len(supplemental)} supplemental" if supplemental else ""
+    progress(f"{len(initial)} killed by existing tests, {len(generated)} generated {case_label}{sup_note}, "
              f"{len(additional)} additional {mutant_label} killed{suffix}")
     survivors = [r["id"] for r in after_rows if r["status"] == "survived"]
     hints = dead_code_hints(before, after_rows, mutants)
@@ -725,6 +871,10 @@ def main():
                   generated_tests=[{k: g[k] for k in ("id", "kills_target", "case", "suggested_test")}
                                    for g in generated],
                   results=before, before=matrix(test_ids, before), after=matrix(after_tests, after_rows))
+    if a.supplemental != "none":
+        report["supplemental_policy"] = a.supplemental
+        report["supplemental_tests"] = [{k: s[k] for k in ("id", "kind", "policy", "source_mutant",
+                                                           "case", "suggested_test")} for s in supplemental]
     return emit(report, a.out)
 
 

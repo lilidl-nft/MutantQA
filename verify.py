@@ -270,6 +270,30 @@ def shrink(x):
     chk_iso=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--isolate-process",code=1))
     for k in ("before","after","generated_tests","survivors_after"):
         check(chk_pool[k]==chk_par[k]==chk_iso[k],f"pool/isolate parity {k}")
+    # ADR-014: opt-in additive supplemental retention with separate provenance, RNG invariance and byte cap.
+    sup_sub=work/"sup_dates.py"
+    sup_sub.write_text("def parse_date(text):\n    if not text:\n        return None\n"
+                       "    if '/' in text and ':' not in text:\n        return 'date'\n"
+                       "    if '/' in text and ':' in text and ' ' in text:\n        return 'datetime'\n"
+                       "    if len(text) > 500:\n        return 'long'\n    return None\n")
+    sup_ad=work/"sup_adapter.py"
+    sup_ad.write_text("SUBJECT='sup_dates.py'\nFUNCTION='parse_date'\nTESTS={}\n"
+                      "POOL=['07/01/2016','26/01/1996 20:36:59','unknown','05/09/2000']\n"
+                      "def generate(r): return [r.choice(POOL)]\n"
+                      "def mutate(c,r): return [r.choice(POOL)]\n")
+    sup_base=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30",code=1))
+    sup_nov=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","novel",code=1))
+    sup_rnd=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","random",code=1))
+    sup_cap=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","novel",
+                           "--supplemental-max-bytes","8",code=1))
+    check("supplemental_tests" not in sup_base,"default hides supplemental_tests")
+    check(sup_base["generated_tests"]==sup_nov["generated_tests"]==sup_rnd["generated_tests"],"supplemental RNG invariance")
+    check(sup_base["found_by_search"]==sup_nov["found_by_search"]==sup_rnd["found_by_search"],"supplemental provenance count")
+    check(len(sup_nov["supplemental_tests"])==1 and sup_nov["supplemental_tests"][0]["kind"]=="supplemental"
+          and sup_nov["supplemental_tests"][0]["case"]==["26/01/1996 20:36:59"]
+          and sup_nov["supplemental_tests"][0]["id"] in sup_nov["after"]["tests"],"supplemental novel selection")
+    check(len(sup_rnd["supplemental_tests"])<=1 and sup_cap["supplemental_tests"]==[],"supplemental cap and random")
+    error(hunt,sup_ad,"--supplemental-max-bytes","0")
 
 
     for status,code in (("PASS",0),("FAIL",1),("BLOCKED",2)):

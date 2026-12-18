@@ -24,7 +24,7 @@ An architecture decision record (ADR) explains a design choice, its cost and whe
 | 011 | Bounded worker pool with timeout recycling | Accepted | Current |
 | 012 | Intra-run witness sharing and input deduplication | Proposed | Planned |
 | 013 | Expanded Python mutation operators | Proposed | Planned |
-| 014 | Bounded additive retention from unsuccessful searches | Proposed | Planned |
+| 014 | Bounded additive retention from unsuccessful searches | Accepted | Current (opt-in) |
 
 ## Human review
 
@@ -185,7 +185,7 @@ Propose an **opt-in** supplemental-retention mode (preserving the current defaul
 
 **Revisit when** paired evaluation on held-out, unseen projects (with fixed adapters and end-to-end timing) shows whether additive novelty consistently outperforms equal-sized `add_random` enough to become an opt-in profile setting or default—or shows no reliable gain beyond `add_random`, in which case remove the novelty heuristic.
 
-**Related records and status.** Extends: ADR-004. Related: ADR-005, ADR-006, ADR-011, ADR-012, ADR-013, `skills/kill-mutants/scripts/hunt.py`, local selection study (`af74fc7`). Review status: **Proposed**. Human decision: Pending.
+**Related records and status.** Extends: ADR-004. Related: ADR-005, ADR-006, ADR-011, ADR-012, ADR-013, `skills/kill-mutants/scripts/hunt.py`, local selection study (`af74fc7`). Review status: **Accepted** (Human review approved 2026-12-18; implemented opt-in via `--supplemental novel|random` and `--supplemental-max-bytes` with separate provenance and RNG invariance verified in `verify.py`).
 
 ## Draft a new record
 
