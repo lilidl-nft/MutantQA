@@ -22,7 +22,7 @@ An architecture decision record (ADR) explains a design choice, its cost and whe
 | 009 | Optional pytest and Ruff integration | Proposed | Planned |
 | 010 | Evidence for equivalence | Proposed | Current |
 | 011 | Bounded worker pool with timeout recycling | Accepted | Current |
-| 012 | Intra-run witness sharing and input deduplication | Proposed | Planned |
+| 012 | Intra-run witness sharing and input deduplication | Accepted | Current |
 | 013 | Expanded Python mutation operators | Proposed | Planned |
 | 014 | Bounded additive retention from unsuccessful searches | Accepted | Current (opt-in) |
 
@@ -152,7 +152,7 @@ This process governs framework design. Running a skill, fixing a typo or adding 
 
 **Revisit when** paired benchmarks show that witness sharing narrows test diversity on downstream regressions, or when chronological multi-revision benchmarks prove that cross-revision SQLite reuse pays after lookup, validation and miss costs (`E04`).
 
-**Related records and status.** Extends: ADR-004. Related: ADR-001, ADR-006, ADR-011, `skills/kill-mutants/scripts/hunt.py`, `experiment/evidence-reuse` (`E02`, `E04`). Review status: **Proposed**. Human decision: Pending.
+**Related records and status.** Extends: ADR-004. Related: ADR-001, ADR-006, ADR-011, `skills/kill-mutants/scripts/hunt.py`, `experiment/evidence-reuse` (`E02`, `E04`). Review status: **Accepted** (Human review approved 2026-12-18; verified on `checkout.py`: 9 → 5 generated cases, 4 redundant hunts skipped, 554 input cache hits with identical 29/32 kills; `--no-cache` and `--no-witness-sharing` controls verified in `verify.py`).
 
 ## ADR-013 · Expanded Python mutation operators (opt-in)
 

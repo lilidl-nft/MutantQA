@@ -243,7 +243,7 @@ def prepare_worker(a):
     return dict(adapter=adapter, subject=subject, eng=eng, sites=sites, code=code, tests=tests)
 
 
-def run_task(ctx, mutant_id, a):
+def run_task(ctx, mutant_id, a, witnesses=None):
     adapter, subject, eng = ctx["adapter"], ctx["subject"], ctx["eng"]
     sites, code, tests = ctx["sites"], ctx["code"], ctx["tests"]
     original_ns, _ = eng.load(sites, code, None, path=subject)
@@ -267,6 +267,19 @@ def run_task(ctx, mutant_id, a):
     if search in ("anneal", "genetic") and not callable(adapter.get("mutate")):
         search = "random"
         result["note"] = "adapter has no mutate(case, rng); used random search"
+
+    if witnesses:
+        started_w = time.perf_counter()
+        for w in witnesses:
+            expected = ast.literal_eval(w["expected_literal"])
+            runtime.reset()
+            got = outcome(mutant, w["case"])
+            if not same(expected, got):
+                result.update(search=search, evaluations=0, cache_hits=0,
+                              seconds=round(time.perf_counter() - started_w, 4),
+                              killed_by_shared_witness=w["id"])
+                return result
+
     rng = random.Random(f"{a.seed}:{mutant_id}")
     sup_policy = getattr(a, "supplemental", "none")
     sup_max_bytes = getattr(a, "supplemental_max_bytes", 2048)
@@ -274,14 +287,29 @@ def run_task(ctx, mutant_id, a):
     sup_count = 0
     sup_best = None
     sup_best_score = -1
+    use_cache = not getattr(a, "no_cache", False)
+    cache = {}
+    cache_hits = 0
     evaluations = 0
     seen = dict(reached=0, infected=0)
     best = dict(fitness=math.inf)
     started = time.perf_counter()
 
     def fitness(case):
-        nonlocal evaluations, best, sup_count, sup_best, sup_best_score
+        nonlocal evaluations, best, sup_count, sup_best, sup_best_score, cache_hits
         evaluations += 1
+        key = None
+        if use_cache or sup_policy != "none":
+            try:
+                key = json.dumps(case, allow_nan=False, sort_keys=True)
+            except (TypeError, ValueError):
+                key = None
+        if use_cache and key is not None and key in cache:
+            f, cached_reached, cached_infected = cache[key]
+            cache_hits += 1
+            seen["reached"] += bool(cached_reached)
+            seen["infected"] += bool(cached_infected)
+            return f
         expected = outcome(original, case)
         runtime.reset()
         got = outcome(mutant, case)
@@ -301,12 +329,10 @@ def run_task(ctx, mutant_id, a):
             f = 0.5
         if f < best["fitness"]:
             best = dict(fitness=f, case=case, expected=expected, got=got, evaluation=evaluations)
+        if use_cache and key is not None and f > 0:
+            cache[key] = (f, bool(reached), bool(infected))
         if sup_policy != "none" and f > 0 and expected[0] == "ok" and expected[1] is not None:
-            try:
-                encoded = json.dumps(case, allow_nan=False, sort_keys=True)
-            except (TypeError, ValueError):
-                encoded = None
-            if encoded is not None and len(encoded.encode("utf8")) <= sup_max_bytes:
+            if key is not None and len(key.encode("utf8")) <= sup_max_bytes:
                 if sup_policy == "random":
                     sup_count += 1
                     if sup_rng.randrange(sup_count) == 0:
@@ -363,7 +389,8 @@ def run_task(ctx, mutant_id, a):
         if "JSON" in str(exc) or "serializable" in str(exc):
             fail(f"inputs must be JSON-compatible: {exc}")
         raise
-    result.update(search=search, evaluations=evaluations, seconds=round(time.perf_counter() - started, 4),
+    result.update(search=search, evaluations=evaluations, cache_hits=cache_hits,
+                  seconds=round(time.perf_counter() - started, 4),
                   best_energy=round(best["fitness"], 6), reached_in=seen["reached"], infected_in=seen["infected"])
     if best["fitness"] == 0:
         expected = best["expected"]
@@ -388,7 +415,8 @@ def run_task(ctx, mutant_id, a):
 
 
 def worker(a):
-    return run_task(prepare_worker(a), a.worker, a)
+    witnesses = json.loads(a.witnesses.read_text(encoding="utf8")) if getattr(a, "witnesses", None) else None
+    return run_task(prepare_worker(a), a.worker, a, witnesses=witnesses)
 
 
 def worker_loop(a):
@@ -410,7 +438,7 @@ def worker_loop(a):
         task_args = argparse.Namespace(**dict(vars(a), search=req.get("search", a.search),
                                               budget=req.get("budget", a.budget),
                                               seed=req.get("seed", a.seed)))
-        result = run_task(ctx, req["id"], task_args)
+        result = run_task(ctx, req["id"], task_args, witnesses=req.get("witnesses"))
         dirty = (os.environ != clean_env or os.getcwd() != clean_cwd
                  or list(sys.path) != clean_path or set(sys.modules) != clean_modules)
         _IPC_OUT.write(_IPC_TOKEN + json.dumps(dict(result=result, dirty=dirty)) + "\n")
@@ -422,16 +450,20 @@ def worker_loop(a):
 
 # Parent side -----------------------------------------------------------------
 
-def spawn(a, mutant_id, generated=None):
+def spawn(a, mutant_id, generated=None, witnesses=None):
     command = [sys.executable, "-B", str(Path(__file__).resolve()), str(a.adapter), "--worker", mutant_id,
                "--search", a.search, "--budget", str(a.budget), "--seed", str(a.seed)]
     if a.function:
         command += ["--function", a.function]
+    if getattr(a, "no_cache", False):
+        command += ["--no-cache"]
     if getattr(a, "supplemental", "none") != "none":
         command += ["--supplemental", a.supplemental,
                     "--supplemental-max-bytes", str(a.supplemental_max_bytes)]
     if generated:
         command += ["--generated", str(generated)]
+    if witnesses:
+        command += ["--witnesses", str(witnesses)]
     try:
         proc = subprocess.run(command, capture_output=True, text=True, timeout=a.timeout)
     except subprocess.TimeoutExpired:
@@ -466,6 +498,8 @@ class WorkerSlot:
                    "--budget", str(self.args.budget), "--seed", str(self.args.seed)]
         if self.args.function:
             command += ["--function", self.args.function]
+        if getattr(self.args, "no_cache", False):
+            command += ["--no-cache"]
         if getattr(self.args, "supplemental", "none") != "none":
             command += ["--supplemental", self.args.supplemental,
                         "--supplemental-max-bytes", str(self.args.supplemental_max_bytes)]
@@ -534,13 +568,15 @@ class WorkerSlot:
         if self.stderr_thread:
             self.stderr_thread.join(timeout=1)
 
-    def run(self, mutant_id, search=None, budget=None, seed=None):
+    def run(self, mutant_id, search=None, budget=None, seed=None, witnesses=None):
         if self.proc is None or self.proc.poll() is not None:
             self.close(kill=True)
             self._start()
         req = dict(id=mutant_id, search=search or self.args.search,
                    budget=self.args.budget if budget is None else budget,
                    seed=self.args.seed if seed is None else seed)
+        if witnesses:
+            req["witnesses"] = witnesses
         try:
             self.proc.stdin.write(json.dumps(req) + "\n")
             self.proc.stdin.flush()
@@ -597,19 +633,19 @@ class WorkerPool:
         for slot in self.slots:
             slot.close(kill=False)
 
-    def run(self, mutant_id, search=None, budget=None, seed=None):
+    def run(self, mutant_id, search=None, budget=None, seed=None, witnesses=None):
         slot = self.available.get()
         try:
-            return slot.run(mutant_id, search=search, budget=budget, seed=seed)
+            return slot.run(mutant_id, search=search, budget=budget, seed=seed, witnesses=witnesses)
         finally:
             self.available.put(slot)
 
-    def run_all(self, mutants, describe):
+    def run_all(self, mutants, describe, search=None, witnesses=None):
         if self.args.jobs == 1 or len(mutants) <= 1:
-            rows = [self.run(m["id"]) for m in mutants]
+            rows = [self.run(m["id"], search=search, witnesses=witnesses) for m in mutants]
         else:
             with ThreadPoolExecutor(max_workers=self.args.jobs) as executor:
-                rows = list(executor.map(lambda m: self.run(m["id"]), mutants))
+                rows = list(executor.map(lambda m: self.run(m["id"], search=search, witnesses=witnesses), mutants))
         return [dict(r, **describe[r["id"]]) for r in rows]
 
 
@@ -753,6 +789,10 @@ def main():
     p.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1), help="mutant processes in parallel")
     p.add_argument("--isolate-process", action="store_true",
                    help="spawn a fresh Python process per mutant instead of using a bounded worker pool")
+    p.add_argument("--no-cache", action="store_true",
+                   help="disable worker-local canonical input memoization during search")
+    p.add_argument("--no-witness-sharing", action="store_true",
+                   help="hunt each surviving mutant independently without sharing witnesses within the run")
     p.add_argument("--supplemental", choices=("none", "novel", "random"), default="none",
                    help="optionally retain at most one bounded additive case from unsuccessful searches")
     p.add_argument("--supplemental-max-bytes", type=int, default=2048,
@@ -761,6 +801,7 @@ def main():
     p.add_argument("--worker", help=argparse.SUPPRESS)
     p.add_argument("--worker-loop", help=argparse.SUPPRESS)
     p.add_argument("--generated", type=Path, help=argparse.SUPPRESS)
+    p.add_argument("--witnesses", type=Path, help=argparse.SUPPRESS)
     a = p.parse_args()
     if a.budget < 1 or not 0 < a.timeout < math.inf or a.jobs < 1 or a.supplemental_max_bytes < 1:
         fail("budget, timeout, jobs and supplemental-max-bytes must be positive")
@@ -791,23 +832,62 @@ def main():
         fail("no mutants to run")
     test_ids = list(adapter.get("TESTS", {}))
 
+    def hunt_waves(exec_batch, stage1a_rows, args):
+        rows_by_id = {r["id"]: r for r in stage1a_rows}
+        survivor_mutants = [m for m in mutants if rows_by_id[m["id"]]["status"] == "survived"]
+        shared = []
+        for start in range(0, len(survivor_mutants), args.jobs):
+            wave = survivor_mutants[start:start + args.jobs]
+            wave_rows = exec_batch(wave, shared)
+            for r in wave_rows:
+                rows_by_id[r["id"]] = r
+                if "killing_case" in r:
+                    shared.append(dict(id="gen_" + r["id"], case=r["killing_case"],
+                                       expected_literal=r["expected_literal"]))
+        return [rows_by_id[m["id"]] for m in mutants]
+
     def run_pass(args, generated=None):
+        share = generated is None and args.search != "none" and not args.no_witness_sharing
         if args.isolate_process:
             base = spawn(args, "-", generated)
             if not base.get("baseline_ok"):
                 return base, None
             if generated is None:
                 progress(f"breeding {len(mutants)} mutants of {subject.name}; hunting survivors with {args.search} search")
+            if not share:
+                with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                    rows = pool.map(lambda m: spawn(args, m["id"], generated), mutants)
+                    return base, [dict(r, **describe[r["id"]]) for r in rows]
+            quiet_args = argparse.Namespace(**dict(vars(args), search="none", supplemental="none"))
             with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-                rows = pool.map(lambda m: spawn(args, m["id"], generated), mutants)
-                return base, [dict(r, **describe[r["id"]]) for r in rows]
+                stage1a = [dict(r, **describe[r["id"]])
+                           for r in pool.map(lambda m: spawn(quiet_args, m["id"]), mutants)]
+
+            def exec_iso_wave(wave, shared):
+                if shared:
+                    with tempfile.TemporaryDirectory(prefix="mutantqa-w-") as wtmp:
+                        wfile = Path(wtmp) / "witnesses.json"
+                        wfile.write_text(json.dumps(shared), encoding="utf8")
+                        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                            rows = list(pool.map(lambda m: spawn(args, m["id"], witnesses=wfile), wave))
+                else:
+                    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                        rows = list(pool.map(lambda m: spawn(args, m["id"]), wave))
+                return [dict(r, **describe[r["id"]]) for r in rows]
+
+            return base, hunt_waves(exec_iso_wave, stage1a, args)
         with WorkerPool(args, generated) as pool:
             base = pool.run("-")
             if not base.get("baseline_ok"):
                 return base, None
             if generated is None:
                 progress(f"breeding {len(mutants)} mutants of {subject.name}; hunting survivors with {args.search} search")
-            return base, pool.run_all(mutants, describe)
+            if not share:
+                return base, pool.run_all(mutants, describe)
+            stage1a = pool.run_all(mutants, describe, search="none")
+            return base, hunt_waves(
+                lambda wave, shared: pool.run_all(wave, describe, search=args.search, witnesses=shared or None),
+                stage1a, args)
 
     try:
         baseline, before = run_pass(a)

@@ -269,7 +269,19 @@ def shrink(x):
     chk_par=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","2","--seed","42",code=1))
     chk_iso=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--isolate-process",code=1))
     for k in ("before","after","generated_tests","survivors_after"):
-        check(chk_pool[k]==chk_par[k]==chk_iso[k],f"pool/isolate parity {k}")
+        check(chk_pool[k]==chk_iso[k],f"pool/isolate parity {k}")
+    check(chk_pool["before"]==chk_par["before"] and chk_pool["killed_after"]==chk_par["killed_after"]
+          and chk_pool["survivors_after"]==chk_par["survivors_after"],"parallel parity")
+    # ADR-012: witness sharing eliminates redundant hunts; local input cache preserves exact search results.
+    chk_noshare=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--no-witness-sharing",code=1))
+    chk_noshare_par=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","2","--seed","42","--no-witness-sharing",code=1))
+    chk_nocache=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--no-witness-sharing","--no-cache",code=1))
+    check(chk_noshare["generated_tests"]==chk_noshare_par["generated_tests"]==chk_nocache["generated_tests"],"no-share/cache parity")
+    check(chk_pool["found_by_search"]==5 and chk_noshare["found_by_search"]==9
+          and chk_pool["killed_after"]==chk_noshare["killed_after"]==29,"witness sharing savings")
+    check(sum("killed_by_shared_witness" in r for r in chk_pool["results"])==4,"shared witness skips")
+    check(sum(r.get("cache_hits",0) for r in chk_pool["results"])>0
+          and sum(r.get("cache_hits",0) for r in chk_nocache["results"])==0,"input cache hits")
     # ADR-014: opt-in additive supplemental retention with separate provenance, RNG invariance and byte cap.
     sup_sub=work/"sup_dates.py"
     sup_sub.write_text("def parse_date(text):\n    if not text:\n        return None\n"
