@@ -39,16 +39,25 @@ import importlib.util
 import os
 import json
 import math
+import queue
 import random
 import runpy
+import secrets
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ENGINE = HERE.parent.parent / "create-mutants" / "scripts" / "mutate.py"
+_IPC_OUT = None
+_IPC_TOKEN = None
+
+
+class FatalError(Exception):
+    """Unrecoverable tool or adapter error raised inside a worker pool."""
 
 
 def dna():
@@ -66,7 +75,12 @@ def progress(message):
 
 
 def fail(message):
-    print(json.dumps(dict(status="ERROR", error=message)))
+    payload = json.dumps(dict(status="ERROR", error=message))
+    if _IPC_OUT is not None and _IPC_TOKEN is not None:
+        _IPC_OUT.write(_IPC_TOKEN + payload + "\n")
+        _IPC_OUT.flush()
+    else:
+        print(payload)
     sys.exit(3)
 
 
@@ -147,30 +161,36 @@ def preview(value):
     return text if len(text) <= 200 else text[:197] + "..."
 
 
-def worker(a):
+def prepare_worker(a):
     adapter, subject = load_adapter(a.adapter)
     eng = engine()
     source = subject.read_text(encoding="utf-8-sig")
     _, sites, code = eng.build(source, a.function or adapter["FUNCTION"])
-    original_ns, _ = eng.load(sites, code, None, path=subject)
-    mutant_ns, runtime = eng.load(sites, code, a.worker if a.worker != "-" else None, path=subject)
-    name = adapter["FUNCTION"]
-    if not callable(original_ns.get(name)):
-        fail(f"{name} is not a top-level function in {subject.name}")
-    original, mutant = original_ns[name], mutant_ns[name]
     tests = dict(adapter.get("TESTS", {}))
     for g in json.loads(a.generated.read_text()) if a.generated else []:
         if g["id"] in tests:
             fail(f"generated test ID conflicts with existing test: {g['id']}")
         expected = ast.literal_eval(g["expected_literal"])
         tests[g["id"]] = lambda fn, case=g["case"], expected=expected: same(outcome(fn, case), expected)
-    if a.worker == "-":
+    return dict(adapter=adapter, subject=subject, eng=eng, sites=sites, code=code, tests=tests)
+
+
+def run_task(ctx, mutant_id, a):
+    adapter, subject, eng = ctx["adapter"], ctx["subject"], ctx["eng"]
+    sites, code, tests = ctx["sites"], ctx["code"], ctx["tests"]
+    original_ns, _ = eng.load(sites, code, None, path=subject)
+    mutant_ns, runtime = eng.load(sites, code, mutant_id if mutant_id != "-" else None, path=subject)
+    name = adapter["FUNCTION"]
+    if not callable(original_ns.get(name)):
+        fail(f"{name} is not a top-level function in {subject.name}")
+    original, mutant = original_ns[name], mutant_ns[name]
+    if mutant_id == "-":
         failing = [t for t, test in tests.items() if not passes(test, original)]
         return dict(baseline_ok=not failing, failing=failing)
     runtime.reset()
     kills = [t for t, test in tests.items() if not passes(test, mutant)]
     reached_by_tests = runtime.reached or runtime.import_probe["reached"]
-    result = dict(id=a.worker, status="killed" if kills else "survived", kills=kills,
+    result = dict(id=mutant_id, status="killed" if kills else "survived", kills=kills,
                   reached_by_tests=reached_by_tests)
     if kills or a.search == "none":
         return result
@@ -179,7 +199,7 @@ def worker(a):
     if search in ("anneal", "genetic") and not callable(adapter.get("mutate")):
         search = "random"
         result["note"] = "adapter has no mutate(case, rng); used random search"
-    rng = random.Random(f"{a.seed}:{a.worker}")
+    rng = random.Random(f"{a.seed}:{mutant_id}")
     evaluations = 0
     seen = dict(reached=0, infected=0)
     best = dict(fitness=math.inf)
@@ -282,6 +302,39 @@ def worker(a):
     return result
 
 
+def worker(a):
+    return run_task(prepare_worker(a), a.worker, a)
+
+
+def worker_loop(a):
+    """Serve multiple mutants with one precompiled schema and recycle if global state changes."""
+    global _IPC_OUT, _IPC_TOKEN
+    _IPC_OUT = sys.stdout
+    _IPC_TOKEN = a.worker_loop + ":"
+    sys.stdout = sys.stderr
+    ctx = prepare_worker(a)
+    clean_env = dict(os.environ)
+    clean_cwd = os.getcwd()
+    clean_path = list(sys.path)
+    clean_modules = set(sys.modules)
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        req = json.loads(line)
+        task_args = argparse.Namespace(**dict(vars(a), search=req.get("search", a.search),
+                                              budget=req.get("budget", a.budget),
+                                              seed=req.get("seed", a.seed)))
+        result = run_task(ctx, req["id"], task_args)
+        dirty = (os.environ != clean_env or os.getcwd() != clean_cwd
+                 or list(sys.path) != clean_path or set(sys.modules) != clean_modules)
+        _IPC_OUT.write(_IPC_TOKEN + json.dumps(dict(result=result, dirty=dirty)) + "\n")
+        _IPC_OUT.flush()
+        if dirty:
+            break
+    return 0
+
+
 # Parent side -----------------------------------------------------------------
 
 def spawn(a, mutant_id, generated=None):
@@ -302,6 +355,171 @@ def spawn(a, mutant_id, generated=None):
     if proc.returncode == 3 or data.get("status") == "ERROR":
         fail(data.get("error", "worker failed"))
     return data
+
+
+class WorkerSlot:
+    """One persistent worker process with cross-platform timeout enforcement and recycling."""
+
+    def __init__(self, args, generated=None):
+        self.args = args
+        self.generated = generated
+        self.proc = None
+        self.token = None
+        self.out_q = None
+        self.stderr_chunks = []
+        self.stdout_thread = None
+        self.stderr_thread = None
+
+    def _start(self):
+        self.token = secrets.token_hex(8)
+        prefix = self.token + ":"
+        command = [sys.executable, "-B", str(Path(__file__).resolve()), str(self.args.adapter),
+                   "--worker-loop", self.token, "--search", self.args.search,
+                   "--budget", str(self.args.budget), "--seed", str(self.args.seed)]
+        if self.args.function:
+            command += ["--function", self.args.function]
+        if self.generated:
+            command += ["--generated", str(self.generated)]
+        self.proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     stderr=subprocess.PIPE, text=True, bufsize=1)
+        self.out_q = queue.Queue()
+        self.stderr_chunks = []
+
+        def read_stdout(stream, q, marker):
+            try:
+                for raw in stream:
+                    if raw.startswith(marker):
+                        q.put(raw[len(marker):])
+            finally:
+                q.put(None)
+
+        def read_stderr(stream, chunks):
+            try:
+                for raw in stream:
+                    chunks.append(raw)
+                    if len(chunks) > 64:
+                        del chunks[:-32]
+            except ValueError:
+                pass
+
+        self.stdout_thread = threading.Thread(target=read_stdout, args=(self.proc.stdout, self.out_q, prefix),
+                                              daemon=True)
+        self.stderr_thread = threading.Thread(target=read_stderr, args=(self.proc.stderr, self.stderr_chunks),
+                                              daemon=True)
+        self.stdout_thread.start()
+        self.stderr_thread.start()
+
+    def close(self, kill=False):
+        proc = self.proc
+        self.proc = None
+        if proc is None:
+            return
+        try:
+            if proc.stdin:
+                proc.stdin.close()
+        except OSError:
+            pass
+        if kill:
+            try:
+                proc.kill()
+            except OSError:
+                pass
+        try:
+            proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            try:
+                proc.kill()
+                proc.wait(timeout=2)
+            except OSError:
+                pass
+        for stream in (proc.stdout, proc.stderr):
+            try:
+                if stream:
+                    stream.close()
+            except OSError:
+                pass
+        if self.stdout_thread:
+            self.stdout_thread.join(timeout=1)
+        if self.stderr_thread:
+            self.stderr_thread.join(timeout=1)
+
+    def run(self, mutant_id, search=None, budget=None, seed=None):
+        if self.proc is None or self.proc.poll() is not None:
+            self.close(kill=True)
+            self._start()
+        req = dict(id=mutant_id, search=search or self.args.search,
+                   budget=self.args.budget if budget is None else budget,
+                   seed=self.args.seed if seed is None else seed)
+        try:
+            self.proc.stdin.write(json.dumps(req) + "\n")
+            self.proc.stdin.flush()
+        except OSError:
+            self.close(kill=True)
+            self._start()
+            self.proc.stdin.write(json.dumps(req) + "\n")
+            self.proc.stdin.flush()
+        try:
+            line = self.out_q.get(timeout=self.args.timeout)
+        except queue.Empty:
+            self.close(kill=True)
+            return dict(id=mutant_id, status="timeout")
+        if line is None:
+            rc = self.proc.wait()
+            detail = "".join(self.stderr_chunks)[-500:]
+            self.close(kill=False)
+            if rc == 3:
+                raise FatalError(detail or "worker failed")
+            return dict(id=mutant_id, status="error", detail=detail)
+        try:
+            payload = json.loads(line)
+        except ValueError:
+            detail = "".join(self.stderr_chunks)[-500:]
+            self.close(kill=True)
+            return dict(id=mutant_id, status="error", detail=detail)
+        if payload.get("status") == "ERROR":
+            self.close(kill=False)
+            raise FatalError(payload.get("error", "worker failed"))
+        if payload.get("dirty"):
+            self.close(kill=False)
+        return payload["result"]
+
+
+class WorkerPool:
+    """Bounded pool of reusable worker processes with clean teardown."""
+
+    def __init__(self, args, generated=None):
+        self.args = args
+        self.generated = generated
+        self.slots = [WorkerSlot(args, generated) for _ in range(args.jobs)]
+        self.available = queue.Queue()
+        for slot in self.slots:
+            self.available.put(slot)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.close()
+        return False
+
+    def close(self):
+        for slot in self.slots:
+            slot.close(kill=False)
+
+    def run(self, mutant_id, search=None, budget=None, seed=None):
+        slot = self.available.get()
+        try:
+            return slot.run(mutant_id, search=search, budget=budget, seed=seed)
+        finally:
+            self.available.put(slot)
+
+    def run_all(self, mutants, describe):
+        if self.args.jobs == 1 or len(mutants) <= 1:
+            rows = [self.run(m["id"]) for m in mutants]
+        else:
+            with ThreadPoolExecutor(max_workers=self.args.jobs) as executor:
+                rows = list(executor.map(lambda m: self.run(m["id"]), mutants))
+        return [dict(r, **describe[r["id"]]) for r in rows]
 
 
 def matrix(test_ids, rows):
@@ -394,8 +612,11 @@ def main():
     p.add_argument("--function", help="restrict mutants to this function or class (default: FUNCTION)")
     p.add_argument("--only", help="comma-separated mutant IDs")
     p.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1), help="mutant processes in parallel")
+    p.add_argument("--isolate-process", action="store_true",
+                   help="spawn a fresh Python process per mutant instead of using a bounded worker pool")
     p.add_argument("--out", type=Path, help="also write the full report to this JSON file")
     p.add_argument("--worker", help=argparse.SUPPRESS)
+    p.add_argument("--worker-loop", help=argparse.SUPPRESS)
     p.add_argument("--generated", type=Path, help=argparse.SUPPRESS)
     a = p.parse_args()
     if a.budget < 1 or not 0 < a.timeout < math.inf or a.jobs < 1:
@@ -403,6 +624,8 @@ def main():
     if a.worker:
         print(json.dumps(worker(a)))
         return 0
+    if a.worker_loop:
+        return worker_loop(a)
 
     adapter, subject = load_adapter(a.adapter)
     eng = engine()
@@ -423,20 +646,35 @@ def main():
         mutants = [m for m in mutants if m["id"] in wanted]
     if not mutants:
         fail("no mutants to run")
-    baseline = spawn(a, "-")
     test_ids = list(adapter.get("TESTS", {}))
+
+    def run_pass(args, generated=None):
+        if args.isolate_process:
+            base = spawn(args, "-", generated)
+            if not base.get("baseline_ok"):
+                return base, None
+            if generated is None:
+                progress(f"breeding {len(mutants)} mutants of {subject.name}; hunting survivors with {args.search} search")
+            with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                rows = pool.map(lambda m: spawn(args, m["id"], generated), mutants)
+                return base, [dict(r, **describe[r["id"]]) for r in rows]
+        with WorkerPool(args, generated) as pool:
+            base = pool.run("-")
+            if not base.get("baseline_ok"):
+                return base, None
+            if generated is None:
+                progress(f"breeding {len(mutants)} mutants of {subject.name}; hunting survivors with {args.search} search")
+            return base, pool.run_all(mutants, describe)
+
+    try:
+        baseline, before = run_pass(a)
+    except FatalError as exc:
+        fail(str(exc))
     report = dict(subject=subject.name, function=adapter["FUNCTION"], search=a.search, budget=a.budget,
                   seed=a.seed, mutants=len(mutants), tests=test_ids, baseline=baseline)
-    if not baseline.get("baseline_ok"):
+    if before is None:
         report["status"] = "BLOCKED"
         return emit(report, a.out)
-    progress(f"breeding {len(mutants)} mutants of {subject.name}; hunting survivors with {a.search} search")
-    def run_all(args, generated=None):
-        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            rows = pool.map(lambda m: spawn(args, m["id"], generated), mutants)
-            return [dict(r, **describe[r["id"]]) for r in rows]
-
-    before = run_all(a)
     generated = [dict(id="gen_" + r["id"], case=r["killing_case"], expected_literal=r["expected_literal"],
                       kills_target=r["id"],
                       suggested_test=r["suggested_test"]) for r in before if "killing_case" in r]
@@ -450,12 +688,15 @@ def main():
             gen_file = Path(temp) / "generated.json"
             gen_file.write_text(json.dumps(generated), encoding="utf8")
             quiet = argparse.Namespace(**dict(vars(a), search="none"))
-            replay = spawn(quiet, "-", gen_file)
-            if not replay.get("baseline_ok"):
+            try:
+                replay, replayed_rows = run_pass(quiet, gen_file)
+            except FatalError as exc:
+                fail(str(exc))
+            if replayed_rows is None:
                 progress("incomplete matrix: generated baseline failed, no additional kills verified")
                 report.update(status="BLOCKED", generated_baseline=replay, before=matrix(test_ids, before))
                 return emit(report, a.out)
-            after_rows = run_all(quiet, gen_file)
+            after_rows = replayed_rows
     after_tests = test_ids + [g["id"] for g in generated]
     before, after_rows = settle(before, claims), settle(after_rows, claims)
     refuted = [r["id"] for r in after_rows if r.get("equivalence_refuted")]

@@ -239,6 +239,37 @@ def shrink(x):
                                "--only","m001,m003",code=0)
     check(overlap["found_by_search"]==1 and overlap["killed_after"]==2
           and "1 generated case, 2 additional mutants killed" in progress,"cross-kills")
+    # ADR-011: worker pool must isolate globals, recycle dirty env/sys.modules, survive stdout noise and timeouts.
+    noisy,_=hunt_case("def f(x):\n    print('noisy stdout')\n    return x + 1\n","1",code=0)
+    check(noisy["killed_after"]==noisy["mutants"],"stdout noise in worker pool")
+    stateful=work/"stateful.py"
+    stateful.write_text("SEEN = []\ndef f(x):\n    SEEN.append(x)\n    return len(SEEN) + (x if x >= 1 else 0)\n")
+    state_ad=work/"stateful_adapter.py"
+    state_ad.write_text("SUBJECT='stateful.py'\nFUNCTION='f'\nTESTS={'first': lambda f: f(2)==3}\n"
+                        "def generate(r): return [r.randrange(3)]\n")
+    st_pool=json.loads(run(hunt,state_ad,"--search","none","--jobs","1",code=1))
+    st_iso=json.loads(run(hunt,state_ad,"--search","none","--jobs","1","--isolate-process",code=1))
+    check(st_pool["before"]==st_iso["before"] and st_pool["killed_before"]==st_iso["killed_before"],"global state leak")
+    env_sub=work/"env_leak.py"
+    env_sub.write_text("import os, sys\ndef f(x):\n    if x < 0:\n        os.environ['MQ_LEAK'] = '1'\n"
+                       "        sys.modules['mq_fake_mod'] = object()\n        return -1\n"
+                       "    return 99 if ('MQ_LEAK' in os.environ or 'mq_fake_mod' in sys.modules) else x + 1\n")
+    env_ad=work/"env_adapter.py"
+    env_ad.write_text("SUBJECT='env_leak.py'\nFUNCTION='f'\n"
+                      "TESTS={'pos': lambda f: f(1)==2}\n"
+                      "def generate(r): return [r.randrange(-2, 3)]\n")
+    env_pool=json.loads(run(hunt,env_ad,"--search","none","--jobs","1",code=1))
+    env_iso=json.loads(run(hunt,env_ad,"--search","none","--jobs","1","--isolate-process",code=1))
+    check(env_pool["before"]==env_iso["before"] and env_pool["killed_before"]<env_pool["mutants"],"dirty env/sys.modules leak")
+    stuck_one=json.loads(run(hunt,spinner,"--timeout","2","--jobs","1","--search","none",code=2))
+    check(any(r["status"]=="timeout" for r in stuck_one["results"])
+          and any(r["status"]=="killed" for r in stuck_one["results"])
+          and not any(r["status"]=="error" for r in stuck_one["results"]),"timeout respawn")
+    chk_pool=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42",code=1))
+    chk_par=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","2","--seed","42",code=1))
+    chk_iso=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--isolate-process",code=1))
+    for k in ("before","after","generated_tests","survivors_after"):
+        check(chk_pool[k]==chk_par[k]==chk_iso[k],f"pool/isolate parity {k}")
 
 
     for status,code in (("PASS",0),("FAIL",1),("BLOCKED",2)):
