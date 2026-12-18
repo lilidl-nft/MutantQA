@@ -232,8 +232,12 @@ def preview(value):
 def prepare_worker(a):
     adapter, subject = load_adapter(a.adapter)
     eng = engine()
+    try:
+        wanted = eng.parse_operators(getattr(a, "operators", None))
+    except ValueError as exc:
+        fail(str(exc))
     source = subject.read_text(encoding="utf-8-sig")
-    _, sites, code = eng.build(source, a.function or adapter["FUNCTION"])
+    _, sites, code = eng.build(source, a.function or adapter["FUNCTION"], operators=wanted)
     tests = dict(adapter.get("TESTS", {}))
     for g in json.loads(a.generated.read_text()) if a.generated else []:
         if g["id"] in tests:
@@ -455,6 +459,8 @@ def spawn(a, mutant_id, generated=None, witnesses=None):
                "--search", a.search, "--budget", str(a.budget), "--seed", str(a.seed)]
     if a.function:
         command += ["--function", a.function]
+    if getattr(a, "operators", None):
+        command += ["--operators", a.operators]
     if getattr(a, "no_cache", False):
         command += ["--no-cache"]
     if getattr(a, "supplemental", "none") != "none":
@@ -498,6 +504,8 @@ class WorkerSlot:
                    "--budget", str(self.args.budget), "--seed", str(self.args.seed)]
         if self.args.function:
             command += ["--function", self.args.function]
+        if getattr(self.args, "operators", None):
+            command += ["--operators", self.args.operators]
         if getattr(self.args, "no_cache", False):
             command += ["--no-cache"]
         if getattr(self.args, "supplemental", "none") != "none":
@@ -785,6 +793,7 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--timeout", type=float, default=20, help="seconds per mutant process")
     p.add_argument("--function", help="restrict mutants to this function or class (default: FUNCTION)")
+    p.add_argument("--operators", help="comma-separated operator subset (default: ROR,AOR,CRP,NEG; opt-in: LOR,AUG,ICR,MCR,BCR or 'all')")
     p.add_argument("--only", help="comma-separated mutant IDs")
     p.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1), help="mutant processes in parallel")
     p.add_argument("--isolate-process", action="store_true",
@@ -814,8 +823,12 @@ def main():
     adapter, subject = load_adapter(a.adapter)
     eng = engine()
     try:
+        wanted_ops = eng.parse_operators(a.operators)
+    except ValueError as exc:
+        fail(str(exc))
+    try:
         source = subject.read_text(encoding="utf-8-sig")
-        mutants, _, _ = eng.build(source, a.function or adapter["FUNCTION"])
+        mutants, _, _ = eng.build(source, a.function or adapter["FUNCTION"], operators=wanted_ops)
     except (OSError, SyntaxError, UnicodeDecodeError) as exc:
         fail(f"cannot build mutants for {subject}: {exc}")
     describe = {m["id"]: dict(operator=m["operator"], line=m["line"], original=m["original"],

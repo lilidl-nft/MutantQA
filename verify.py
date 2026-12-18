@@ -189,6 +189,31 @@ def shrink(x):
                        "if __name__ == '__main__':\n    raise SystemExit('never run')\n")
     created=json.loads(run(mutate,subject))
     check(created["count"]==12 and created["by_operator"]=={"ROR":2,"CRP":8,"AOR":2},created["by_operator"])
+    # ADR-013: opt-in expanded operators (LOR, AUG, ICR, MCR, BCR) leave defaults unchanged and preserve short-circuiting.
+    extra_src=work/"extra_ops.py"
+    extra_src.write_text("def check_ops(x, items, flag):\n"
+                         "    if x is not None and (x # and comment\n"
+                         "                          > 0 and 10 // x > 1):\n"
+                         "        total = 10\n        total -= 3\n"
+                         "        if x in items or flag is True:\n"
+                         "            return total\n    return False\n")
+    extra_def=json.loads(run(mutate,extra_src))
+    check(not ({"LOR","AUG","ICR","MCR","BCR"} & set(extra_def["by_operator"])),"extra operators must be opt-in")
+    extra_emit=work/"extra_emitted"
+    extra_all=json.loads(run(mutate,extra_src,"--operators","all","--emit",extra_emit))
+    check({"LOR","AUG","ICR","MCR","BCR"} <= set(extra_all["by_operator"]),"missing opt-in operators")
+    for m in extra_all["mutants"]:
+        em=(extra_emit/(m["id"]+".py")).read_text()
+        check(m["valid"] and "# and comment" in em,"opt-in mutant invalid or damaged comment")
+    error(mutate,extra_src,"--operators","NOPE")
+    extra_ad=work/"extra_adapter.py"
+    extra_ad.write_text("SUBJECT='extra_ops.py'\nFUNCTION='check_ops'\n"
+                        "TESTS={'none': lambda f: f(None, [1], False) is False, 'hit': lambda f: f(2, [2], False)==7}\n"
+                        "def generate(r): return [r.choice([None, 0, 2, 20]), r.choice([[], [2]]), r.choice([True, False])]\n"
+                        "def mutate(c,r): return generate(r)\n")
+    extra_hunt=json.loads(run(hunt,extra_ad,"--operators","LOR,AUG,ICR,MCR,BCR","--budget","40","--jobs","1",code=0))
+    check(extra_hunt["status"]=="PASS" and extra_hunt["killed_after"]==extra_hunt["mutants"]>=8,"hunt opt-in operators")
+    error(hunt,extra_ad,"--operators","NOPE")
     hunter=work/"hunter.py"
     hunter.write_text("SUBJECT='fee.py'\nFUNCTION='fee'\nTESTS={'small': lambda f: f(1)==3}\n"
                       "def generate(r): return [r.randrange(-10**5, 10**5)]\n"

@@ -23,7 +23,7 @@ An architecture decision record (ADR) explains a design choice, its cost and whe
 | 010 | Evidence for equivalence | Proposed | Current |
 | 011 | Bounded worker pool with timeout recycling | Accepted | Current |
 | 012 | Intra-run witness sharing and input deduplication | Accepted | Current |
-| 013 | Expanded Python mutation operators | Proposed | Planned |
+| 013 | Expanded Python mutation operators | Accepted | Current (opt-in) |
 | 014 | Bounded additive retention from unsuccessful searches | Accepted | Current (opt-in) |
 
 ## Human review
@@ -158,17 +158,17 @@ This process governs framework design. Running a skill, fixing a typo or adding 
 
 **Context and proposal.** `skills/create-mutants/scripts/mutate.py` currently implements four operators: `ROR` (single comparisons `<, <=, >, >=, ==, !=`), `AOR` (binary `BinOp` only), `CRP` (numeric `int`/`float` ±1) and `NEG` (negating non-comparison `if`/`while`/`IfExp` tests). Even on MutantQA's bundled examples, common Python defects are never seeded: `examples/agentic/checkout.py` has two unmutated boolean operators (`or` on line 9, `and` on line 13), one unmutated augmented assignment (`result -= 500` on line 14) and one unmutated identity comparison (`is not int` on line 9); `examples/shipping.py` similarly has an unmutated `or` and `is not`. Chained comparisons (`0 <= x < 10`) and boolean literals (`True`/`False`) are also skipped. At the same time, the local BugsInPy selection study showed that blindly expanding mutations globally—such as deleting every element of a 23-format literal list in `youtube-dl` #35—inflates mutant counts (5 to 28) without establishing net value across unseen projects. Extend the AST mutant schema with **strictly opt-in** one-token syntax operator groups selectable via `--operators` while keeping `ROR,AOR,CRP,NEG` as the default:
 - `LOR`: swap `and` ↔ `or` in `ast.BoolOp`, using lazy thunks (`lambda: ...`) in the schema so Python short-circuit semantics and side effects/exceptions are preserved.
-- `AOR` on `ast.AugAssign`: mutate `+=` ↔ `-=`, `*=` ↔ `/=`, `//=` ↔ `*=` and `%=` ↔ `//=`.
+- `AUG`: mutate `ast.AugAssign` (`+=` ↔ `-=`, `*=` ↔ `/=`, `//=` ↔ `*=` and `%=` ↔ `//=`) on name targets.
 - `ICR` / `MCR`: swap `is` ↔ `is not` and `in` ↔ `not in` in single comparisons, plus `BCR` (`True` ↔ `False`).
 Keep collection/list-item deletion out of the global defaults, and preserve default `ROR,AOR,CRP,NEG` behavior so existing `B0`/`B1` benchmark manifests and `EQUIVALENT` mutant IDs remain reproducible without silent drift.
 
 **Alternatives and cost.** Enabling new operators globally by default risks higher equivalent-mutant noise and breaks existing mutant numbering (`m001`–`m032`). Keeping only the four original operators leaves common boolean and augmented-assignment faults invisible. Opt-in operator groups add schema runtime complexity (including thunked `BoolOp` evaluation) while keeping default behavior unchanged.
 
-**Consequences and runtime impact.** Zero runtime or ID impact on default runs. When opted in, mutant count rises by roughly 15–35% on typical Python business logic (for example +4 to +6 mutants on `checkout.py`), which ADR-011 and ADR-012 keep well below current wall-clock runtimes.
+**Consequences and runtime impact.** Zero runtime or ID impact on default runs. When opted in, mutant count rises by roughly 15–35% on typical Python business logic (for example +4 mutants on `checkout.py`: 32 → 36), which ADR-011 and ADR-012 keep well below current wall-clock runtimes.
 
 **Revisit when** held-out real-fault benchmarks measure which opt-in operator families catch unseen defects with acceptable equivalence noise, justifying promotion to Standard or Deep profiles (ADR-007).
 
-**Related records and status.** Extends: ADR-002. Related: ADR-004, ADR-007, ADR-010, ADR-011, ADR-014, `skills/create-mutants/scripts/mutate.py`, local selection study (`af74fc7`). Review status: **Proposed**. Human decision: Pending.
+**Related records and status.** Extends: ADR-002. Related: ADR-004, ADR-007, ADR-010, ADR-011, ADR-014, `skills/create-mutants/scripts/mutate.py`, `skills/kill-mutants/scripts/hunt.py`, local selection study (`af74fc7`). Review status: **Accepted** (Human review approved 2026-12-18; implemented strictly opt-in via `--operators` / `all` for `LOR`, `AUG`, `ICR`, `MCR`, `BCR` with short-circuit and emitted/schema parity verified in `verify.py`).
 
 ## ADR-014 · Bounded additive retention from unsuccessful searches
 
