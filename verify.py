@@ -189,6 +189,31 @@ def shrink(x):
                        "if __name__ == '__main__':\n    raise SystemExit('never run')\n")
     created=json.loads(run(mutate,subject))
     check(created["count"]==12 and created["by_operator"]=={"ROR":2,"CRP":8,"AOR":2},created["by_operator"])
+    # ADR-013: opt-in expanded operators (LOR, AUG, ICR, MCR, BCR) leave defaults unchanged and preserve short-circuiting.
+    extra_src=work/"extra_ops.py"
+    extra_src.write_text("def check_ops(x, items, flag):\n"
+                         "    if x is not None and (x # and comment\n"
+                         "                          > 0 and 10 // x > 1):\n"
+                         "        total = 10\n        total -= 3\n"
+                         "        if x in items or flag is True:\n"
+                         "            return total\n    return False\n")
+    extra_def=json.loads(run(mutate,extra_src))
+    check(not ({"LOR","AUG","ICR","MCR","BCR"} & set(extra_def["by_operator"])),"extra operators must be opt-in")
+    extra_emit=work/"extra_emitted"
+    extra_all=json.loads(run(mutate,extra_src,"--operators","all","--emit",extra_emit))
+    check({"LOR","AUG","ICR","MCR","BCR"} <= set(extra_all["by_operator"]),"missing opt-in operators")
+    for m in extra_all["mutants"]:
+        em=(extra_emit/(m["id"]+".py")).read_text()
+        check(m["valid"] and "# and comment" in em,"opt-in mutant invalid or damaged comment")
+    error(mutate,extra_src,"--operators","NOPE")
+    extra_ad=work/"extra_adapter.py"
+    extra_ad.write_text("SUBJECT='extra_ops.py'\nFUNCTION='check_ops'\n"
+                        "TESTS={'none': lambda f: f(None, [1], False) is False, 'hit': lambda f: f(2, [2], False)==7}\n"
+                        "def generate(r): return [r.choice([None, 0, 2, 20]), r.choice([[], [2]]), r.choice([True, False])]\n"
+                        "def mutate(c,r): return generate(r)\n")
+    extra_hunt=json.loads(run(hunt,extra_ad,"--operators","LOR,AUG,ICR,MCR,BCR","--budget","40","--jobs","1",code=0))
+    check(extra_hunt["status"]=="PASS" and extra_hunt["killed_after"]==extra_hunt["mutants"]>=8,"hunt opt-in operators")
+    error(hunt,extra_ad,"--operators","NOPE")
     hunter=work/"hunter.py"
     hunter.write_text("SUBJECT='fee.py'\nFUNCTION='fee'\nTESTS={'small': lambda f: f(1)==3}\n"
                       "def generate(r): return [r.randrange(-10**5, 10**5)]\n"
@@ -239,6 +264,73 @@ def shrink(x):
                                "--only","m001,m003",code=0)
     check(overlap["found_by_search"]==1 and overlap["killed_after"]==2
           and "1 generated case, 2 additional mutants killed" in progress,"cross-kills")
+    # ADR-011: worker pool must isolate globals, recycle dirty env/sys.modules, survive stdout noise and timeouts.
+    noisy,_=hunt_case("def f(x):\n    print('noisy stdout')\n    return x + 1\n","1",code=0)
+    check(noisy["killed_after"]==noisy["mutants"],"stdout noise in worker pool")
+    stateful=work/"stateful.py"
+    stateful.write_text("SEEN = []\ndef f(x):\n    SEEN.append(x)\n    return len(SEEN) + (x if x >= 1 else 0)\n")
+    state_ad=work/"stateful_adapter.py"
+    state_ad.write_text("SUBJECT='stateful.py'\nFUNCTION='f'\nTESTS={'first': lambda f: f(2)==3}\n"
+                        "def generate(r): return [r.randrange(3)]\n")
+    st_pool=json.loads(run(hunt,state_ad,"--search","none","--jobs","1",code=1))
+    st_iso=json.loads(run(hunt,state_ad,"--search","none","--jobs","1","--isolate-process",code=1))
+    check(st_pool["before"]==st_iso["before"] and st_pool["killed_before"]==st_iso["killed_before"],"global state leak")
+    env_sub=work/"env_leak.py"
+    env_sub.write_text("import os, sys\ndef f(x):\n    if x < 0:\n        os.environ['MQ_LEAK'] = '1'\n"
+                       "        sys.modules['mq_fake_mod'] = object()\n        return -1\n"
+                       "    return 99 if ('MQ_LEAK' in os.environ or 'mq_fake_mod' in sys.modules) else x + 1\n")
+    env_ad=work/"env_adapter.py"
+    env_ad.write_text("SUBJECT='env_leak.py'\nFUNCTION='f'\n"
+                      "TESTS={'pos': lambda f: f(1)==2}\n"
+                      "def generate(r): return [r.randrange(-2, 3)]\n")
+    env_pool=json.loads(run(hunt,env_ad,"--search","none","--jobs","1",code=1))
+    env_iso=json.loads(run(hunt,env_ad,"--search","none","--jobs","1","--isolate-process",code=1))
+    check(env_pool["before"]==env_iso["before"] and env_pool["killed_before"]<env_pool["mutants"],"dirty env/sys.modules leak")
+    stuck_one=json.loads(run(hunt,spinner,"--timeout","2","--jobs","1","--search","none",code=2))
+    check(any(r["status"]=="timeout" for r in stuck_one["results"])
+          and any(r["status"]=="killed" for r in stuck_one["results"])
+          and not any(r["status"]=="error" for r in stuck_one["results"]),"timeout respawn")
+    chk_pool=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42",code=1))
+    chk_par=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","2","--seed","42",code=1))
+    chk_iso=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--isolate-process",code=1))
+    for k in ("before","after","generated_tests","survivors_after"):
+        check(chk_pool[k]==chk_iso[k],f"pool/isolate parity {k}")
+    check(chk_pool["before"]==chk_par["before"] and chk_pool["killed_after"]==chk_par["killed_after"]
+          and chk_pool["survivors_after"]==chk_par["survivors_after"],"parallel parity")
+    # ADR-012: witness sharing eliminates redundant hunts; local input cache preserves exact search results.
+    chk_noshare=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--no-witness-sharing",code=1))
+    chk_noshare_par=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","2","--seed","42","--no-witness-sharing",code=1))
+    chk_nocache=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--no-witness-sharing","--no-cache",code=1))
+    check(chk_noshare["generated_tests"]==chk_noshare_par["generated_tests"]==chk_nocache["generated_tests"],"no-share/cache parity")
+    check(chk_pool["found_by_search"]==5 and chk_noshare["found_by_search"]==9
+          and chk_pool["killed_after"]==chk_noshare["killed_after"]==29,"witness sharing savings")
+    check(sum("killed_by_shared_witness" in r for r in chk_pool["results"])==4,"shared witness skips")
+    check(sum(r.get("cache_hits",0) for r in chk_pool["results"])>0
+          and sum(r.get("cache_hits",0) for r in chk_nocache["results"])==0,"input cache hits")
+    # ADR-014: opt-in additive supplemental retention with separate provenance, RNG invariance and byte cap.
+    sup_sub=work/"sup_dates.py"
+    sup_sub.write_text("def parse_date(text):\n    if not text:\n        return None\n"
+                       "    if '/' in text and ':' not in text:\n        return 'date'\n"
+                       "    if '/' in text and ':' in text and ' ' in text:\n        return 'datetime'\n"
+                       "    if len(text) > 500:\n        return 'long'\n    return None\n")
+    sup_ad=work/"sup_adapter.py"
+    sup_ad.write_text("SUBJECT='sup_dates.py'\nFUNCTION='parse_date'\nTESTS={}\n"
+                      "POOL=['07/01/2016','26/01/1996 20:36:59','unknown','05/09/2000']\n"
+                      "def generate(r): return [r.choice(POOL)]\n"
+                      "def mutate(c,r): return [r.choice(POOL)]\n")
+    sup_base=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30",code=1))
+    sup_nov=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","novel",code=1))
+    sup_rnd=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","random",code=1))
+    sup_cap=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","novel",
+                           "--supplemental-max-bytes","8",code=1))
+    check("supplemental_tests" not in sup_base,"default hides supplemental_tests")
+    check(sup_base["generated_tests"]==sup_nov["generated_tests"]==sup_rnd["generated_tests"],"supplemental RNG invariance")
+    check(sup_base["found_by_search"]==sup_nov["found_by_search"]==sup_rnd["found_by_search"],"supplemental provenance count")
+    check(len(sup_nov["supplemental_tests"])==1 and sup_nov["supplemental_tests"][0]["kind"]=="supplemental"
+          and sup_nov["supplemental_tests"][0]["case"]==["26/01/1996 20:36:59"]
+          and sup_nov["supplemental_tests"][0]["id"] in sup_nov["after"]["tests"],"supplemental novel selection")
+    check(len(sup_rnd["supplemental_tests"])<=1 and sup_cap["supplemental_tests"]==[],"supplemental cap and random")
+    error(hunt,sup_ad,"--supplemental-max-bytes","0")
 
 
     for status,code in (("PASS",0),("FAIL",1),("BLOCKED",2)):
