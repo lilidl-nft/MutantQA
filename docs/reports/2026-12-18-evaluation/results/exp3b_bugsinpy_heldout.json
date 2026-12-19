@@ -1,0 +1,6023 @@
+{
+  "track": "T3B_bugsinpy_heldout_unseen",
+  "python": "3.12.16 (main, Nov 17 2026, 23:02:19) [GCC 13.3.0]",
+  "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+  "bugsinpy_sha": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+  "revisions": {
+    "B1": "0c225981a5e7bf9ee3c33e126b1e19f834c9e383",
+    "CURRENT": "0473a803e3ec859b6d35e9d6555602f11396a16e"
+  },
+  "adapter_sha256": "80e371b138d34dcb2f75f95afbb7abf0e0fe5556cf1530241a5c2b7ecae3a960",
+  "eligible_tasks": [
+    "httpie#3:Session.update_headers",
+    "httpie#5:KeyValueType",
+    "cookiecutter#1:generate_context",
+    "thefuck#1:pip_unknown_command",
+    "thefuck#7:php_s",
+    "thefuck#9:git_push",
+    "thefuck#10:man"
+  ],
+  "excluded_tasks": [
+    {
+      "id": "httpie#1:trim_filename",
+      "reason": "extract_error: Could not find trim_filename in source"
+    }
+  ],
+  "summary": {
+    "MutantQA_CUR_anneal": {
+      "trials": 21,
+      "trial_hits": 9,
+      "unique_defects": 4,
+      "total_defects": 7,
+      "unique_defect_list": [
+        "httpie#3:Session.update_headers",
+        "httpie#5:KeyValueType",
+        "thefuck#10:man",
+        "thefuck#9:git_push"
+      ],
+      "errors": 3,
+      "median_wall_s": 1.2671,
+      "p95_wall_s": 1.3518,
+      "total_cases": 63,
+      "total_supplemental": 0
+    },
+    "MutantQA_CUR_no_share": {
+      "trials": 21,
+      "trial_hits": 10,
+      "unique_defects": 4,
+      "total_defects": 7,
+      "unique_defect_list": [
+        "httpie#3:Session.update_headers",
+        "httpie#5:KeyValueType",
+        "thefuck#10:man",
+        "thefuck#9:git_push"
+      ],
+      "errors": 3,
+      "median_wall_s": 1.2561,
+      "p95_wall_s": 1.4274,
+      "total_cases": 126,
+      "total_supplemental": 0
+    },
+    "MutantQA_CUR_sup_novel": {
+      "trials": 21,
+      "trial_hits": 9,
+      "unique_defects": 4,
+      "total_defects": 7,
+      "unique_defect_list": [
+        "httpie#3:Session.update_headers",
+        "httpie#5:KeyValueType",
+        "thefuck#10:man",
+        "thefuck#9:git_push"
+      ],
+      "errors": 3,
+      "median_wall_s": 1.2579,
+      "p95_wall_s": 1.3083,
+      "total_cases": 64,
+      "total_supplemental": 1
+    },
+    "MutantQA_CUR_sup_novel_noshare": {
+      "trials": 21,
+      "trial_hits": 10,
+      "unique_defects": 4,
+      "total_defects": 7,
+      "unique_defect_list": [
+        "httpie#3:Session.update_headers",
+        "httpie#5:KeyValueType",
+        "thefuck#10:man",
+        "thefuck#9:git_push"
+      ],
+      "errors": 3,
+      "median_wall_s": 1.2608,
+      "p95_wall_s": 1.3797,
+      "total_cases": 126,
+      "total_supplemental": 0
+    },
+    "MutantQA_CUR_sup_random": {
+      "trials": 21,
+      "trial_hits": 10,
+      "unique_defects": 4,
+      "total_defects": 7,
+      "unique_defect_list": [
+        "httpie#3:Session.update_headers",
+        "httpie#5:KeyValueType",
+        "thefuck#10:man",
+        "thefuck#9:git_push"
+      ],
+      "errors": 3,
+      "median_wall_s": 1.2413,
+      "p95_wall_s": 1.3593,
+      "total_cases": 72,
+      "total_supplemental": 9
+    },
+    "MutantQA_CUR_ops_all": {
+      "trials": 21,
+      "trial_hits": 10,
+      "unique_defects": 5,
+      "total_defects": 7,
+      "unique_defect_list": [
+        "httpie#3:Session.update_headers",
+        "httpie#5:KeyValueType",
+        "thefuck#10:man",
+        "thefuck#7:php_s",
+        "thefuck#9:git_push"
+      ],
+      "errors": 0,
+      "median_wall_s": 1.2738,
+      "p95_wall_s": 1.364,
+      "total_cases": 70,
+      "total_supplemental": 0
+    },
+    "Random10": {
+      "trials": 21,
+      "trial_hits": 12,
+      "unique_defects": 5,
+      "total_defects": 7,
+      "unique_defect_list": [
+        "httpie#3:Session.update_headers",
+        "httpie#5:KeyValueType",
+        "thefuck#10:man",
+        "thefuck#7:php_s",
+        "thefuck#9:git_push"
+      ],
+      "errors": 0,
+      "median_wall_s": 0.0001,
+      "p95_wall_s": 0.0001,
+      "total_cases": 210,
+      "total_supplemental": 0
+    },
+    "Matched": {
+      "trials": 21,
+      "trial_hits": 9,
+      "unique_defects": 5,
+      "total_defects": 7,
+      "unique_defect_list": [
+        "httpie#3:Session.update_headers",
+        "httpie#5:KeyValueType",
+        "thefuck#10:man",
+        "thefuck#7:php_s",
+        "thefuck#9:git_push"
+      ],
+      "errors": 0,
+      "median_wall_s": 0.0001,
+      "p95_wall_s": 0.0001,
+      "total_cases": 66,
+      "total_supplemental": 0
+    },
+    "Hypothesis_10": {
+      "trials": 21,
+      "trial_hits": 14,
+      "unique_defects": 5,
+      "total_defects": 7,
+      "unique_defect_list": [
+        "httpie#3:Session.update_headers",
+        "httpie#5:KeyValueType",
+        "thefuck#10:man",
+        "thefuck#7:php_s",
+        "thefuck#9:git_push"
+      ],
+      "errors": 0,
+      "median_wall_s": 0.032,
+      "p95_wall_s": 0.074,
+      "total_cases": 210,
+      "total_supplemental": 0
+    },
+    "Hypothesis_50": {
+      "trials": 21,
+      "trial_hits": 15,
+      "unique_defects": 5,
+      "total_defects": 7,
+      "unique_defect_list": [
+        "httpie#3:Session.update_headers",
+        "httpie#5:KeyValueType",
+        "thefuck#10:man",
+        "thefuck#7:php_s",
+        "thefuck#9:git_push"
+      ],
+      "errors": 0,
+      "median_wall_s": 0.1418,
+      "p95_wall_s": 0.2337,
+      "total_cases": 876,
+      "total_supplemental": 0
+    }
+  },
+  "jaccard_trials": {
+    "MutantQA_CUR_anneal": {
+      "MutantQA_CUR_anneal": 1.0,
+      "MutantQA_CUR_no_share": 0.9,
+      "MutantQA_CUR_sup_novel": 1.0,
+      "MutantQA_CUR_sup_novel_noshare": 0.9,
+      "MutantQA_CUR_sup_random": 0.9,
+      "MutantQA_CUR_ops_all": 0.7273,
+      "Random10": 0.5,
+      "Matched": 0.5,
+      "Hypothesis_10": 0.5333,
+      "Hypothesis_50": 0.6
+    },
+    "MutantQA_CUR_no_share": {
+      "MutantQA_CUR_anneal": 0.9,
+      "MutantQA_CUR_no_share": 1.0,
+      "MutantQA_CUR_sup_novel": 0.9,
+      "MutantQA_CUR_sup_novel_noshare": 1.0,
+      "MutantQA_CUR_sup_random": 1.0,
+      "MutantQA_CUR_ops_all": 0.6667,
+      "Random10": 0.4667,
+      "Matched": 0.4615,
+      "Hypothesis_10": 0.6,
+      "Hypothesis_50": 0.6667
+    },
+    "MutantQA_CUR_sup_novel": {
+      "MutantQA_CUR_anneal": 1.0,
+      "MutantQA_CUR_no_share": 0.9,
+      "MutantQA_CUR_sup_novel": 1.0,
+      "MutantQA_CUR_sup_novel_noshare": 0.9,
+      "MutantQA_CUR_sup_random": 0.9,
+      "MutantQA_CUR_ops_all": 0.7273,
+      "Random10": 0.5,
+      "Matched": 0.5,
+      "Hypothesis_10": 0.5333,
+      "Hypothesis_50": 0.6
+    },
+    "MutantQA_CUR_sup_novel_noshare": {
+      "MutantQA_CUR_anneal": 0.9,
+      "MutantQA_CUR_no_share": 1.0,
+      "MutantQA_CUR_sup_novel": 0.9,
+      "MutantQA_CUR_sup_novel_noshare": 1.0,
+      "MutantQA_CUR_sup_random": 1.0,
+      "MutantQA_CUR_ops_all": 0.6667,
+      "Random10": 0.4667,
+      "Matched": 0.4615,
+      "Hypothesis_10": 0.6,
+      "Hypothesis_50": 0.6667
+    },
+    "MutantQA_CUR_sup_random": {
+      "MutantQA_CUR_anneal": 0.9,
+      "MutantQA_CUR_no_share": 1.0,
+      "MutantQA_CUR_sup_novel": 0.9,
+      "MutantQA_CUR_sup_novel_noshare": 1.0,
+      "MutantQA_CUR_sup_random": 1.0,
+      "MutantQA_CUR_ops_all": 0.6667,
+      "Random10": 0.4667,
+      "Matched": 0.4615,
+      "Hypothesis_10": 0.6,
+      "Hypothesis_50": 0.6667
+    },
+    "MutantQA_CUR_ops_all": {
+      "MutantQA_CUR_anneal": 0.7273,
+      "MutantQA_CUR_no_share": 0.6667,
+      "MutantQA_CUR_sup_novel": 0.7273,
+      "MutantQA_CUR_sup_novel_noshare": 0.6667,
+      "MutantQA_CUR_sup_random": 0.6667,
+      "MutantQA_CUR_ops_all": 1.0,
+      "Random10": 0.5714,
+      "Matched": 0.4615,
+      "Hypothesis_10": 0.6,
+      "Hypothesis_50": 0.6667
+    },
+    "Random10": {
+      "MutantQA_CUR_anneal": 0.5,
+      "MutantQA_CUR_no_share": 0.4667,
+      "MutantQA_CUR_sup_novel": 0.5,
+      "MutantQA_CUR_sup_novel_noshare": 0.4667,
+      "MutantQA_CUR_sup_random": 0.4667,
+      "MutantQA_CUR_ops_all": 0.5714,
+      "Random10": 1.0,
+      "Matched": 0.75,
+      "Hypothesis_10": 0.8571,
+      "Hypothesis_50": 0.8
+    },
+    "Matched": {
+      "MutantQA_CUR_anneal": 0.5,
+      "MutantQA_CUR_no_share": 0.4615,
+      "MutantQA_CUR_sup_novel": 0.5,
+      "MutantQA_CUR_sup_novel_noshare": 0.4615,
+      "MutantQA_CUR_sup_random": 0.4615,
+      "MutantQA_CUR_ops_all": 0.4615,
+      "Random10": 0.75,
+      "Matched": 1.0,
+      "Hypothesis_10": 0.6429,
+      "Hypothesis_50": 0.6
+    },
+    "Hypothesis_10": {
+      "MutantQA_CUR_anneal": 0.5333,
+      "MutantQA_CUR_no_share": 0.6,
+      "MutantQA_CUR_sup_novel": 0.5333,
+      "MutantQA_CUR_sup_novel_noshare": 0.6,
+      "MutantQA_CUR_sup_random": 0.6,
+      "MutantQA_CUR_ops_all": 0.6,
+      "Random10": 0.8571,
+      "Matched": 0.6429,
+      "Hypothesis_10": 1.0,
+      "Hypothesis_50": 0.9333
+    },
+    "Hypothesis_50": {
+      "MutantQA_CUR_anneal": 0.6,
+      "MutantQA_CUR_no_share": 0.6667,
+      "MutantQA_CUR_sup_novel": 0.6,
+      "MutantQA_CUR_sup_novel_noshare": 0.6667,
+      "MutantQA_CUR_sup_random": 0.6667,
+      "MutantQA_CUR_ops_all": 0.6667,
+      "Random10": 0.8,
+      "Matched": 0.6,
+      "Hypothesis_10": 0.9333,
+      "Hypothesis_50": 1.0
+    }
+  },
+  "rows": [
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.9784,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": "HTTPie/0.9.2",
+              "User-Agent": null,
+              "Host": "Mozilla/5.0",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Accept": "HTTPie/0.9.2",
+              "Host": "Mozilla/5.0"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.6772,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": "HTTPie/0.9.2",
+              "User-Agent": null,
+              "Host": "Mozilla/5.0",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Accept": "HTTPie/0.9.2",
+              "Host": "Mozilla/5.0"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2259,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": "HTTPie/0.9.2",
+              "User-Agent": null,
+              "Host": "Mozilla/5.0",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Accept": "HTTPie/0.9.2",
+              "Host": "Mozilla/5.0"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2144,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": "HTTPie/0.9.2",
+              "User-Agent": null,
+              "Host": "Mozilla/5.0",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Accept": "HTTPie/0.9.2",
+              "Host": "Mozilla/5.0"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 1,
+      "wall_s": 1.223,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": "HTTPie/0.9.2",
+              "User-Agent": null,
+              "Host": "Mozilla/5.0",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Accept": "HTTPie/0.9.2",
+              "Host": "Mozilla/5.0"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.3049,
+      "mutants": 9,
+      "killed_after": 6,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": "HTTPie/0.9.2",
+              "User-Agent": null,
+              "Host": "Mozilla/5.0",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Accept": "HTTPie/0.9.2",
+              "Host": "Mozilla/5.0"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 42,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Host": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {}
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 42,
+      "arm": "Matched",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Host": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {}
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.1226,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {}
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.2337,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {}
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2769,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Content-Type": "HTTPie/1.0",
+              "Cookie": "application/json",
+              "If-Match": null,
+              "Accept": null,
+              "User-Agent": "HTTPie/1.0"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Cookie": "application/json"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2935,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Content-Type": "HTTPie/1.0",
+              "Cookie": "application/json",
+              "If-Match": null,
+              "Accept": null,
+              "User-Agent": "HTTPie/1.0"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Cookie": "application/json"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.3409,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Content-Type": "HTTPie/1.0",
+              "Cookie": "application/json",
+              "If-Match": null,
+              "Accept": null,
+              "User-Agent": "HTTPie/1.0"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Cookie": "application/json"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2572,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Content-Type": "HTTPie/1.0",
+              "Cookie": "application/json",
+              "If-Match": null,
+              "Accept": null,
+              "User-Agent": "HTTPie/1.0"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Cookie": "application/json"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 1,
+      "wall_s": 1.2342,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Content-Type": "HTTPie/1.0",
+              "Cookie": "application/json",
+              "If-Match": null,
+              "Accept": null,
+              "User-Agent": "HTTPie/1.0"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Cookie": "application/json"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2981,
+      "mutants": 9,
+      "killed_after": 6,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "X-Custom": "HTTPie/0.9.2",
+              "Accept": null,
+              "Authorization": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Authorization": "application/json",
+              "X-Custom": "HTTPie/0.9.2"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 43,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Content-Type": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {}
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 43,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.045,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {}
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.2471,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {}
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2671,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "User-Agent": null,
+              "X-Custom": "secret",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "X-Custom": "secret"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.1946,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "User-Agent": null,
+              "X-Custom": "secret",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "X-Custom": "secret"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2114,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "User-Agent": null,
+              "X-Custom": "secret",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "X-Custom": "secret"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.179,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "User-Agent": null,
+              "X-Custom": "secret",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "X-Custom": "secret"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 1,
+      "wall_s": 1.2041,
+      "mutants": 6,
+      "killed_after": 4,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "User-Agent": null,
+              "X-Custom": "secret",
+              "If-None-Match": "application/json"
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "X-Custom": "secret"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2844,
+      "mutants": 9,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 44,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "User-Agent": "HTTPie/0.9.2",
+              "Host": "HTTPie/0.9.2",
+              "Cookie": null,
+              "If-None-Match": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Host": "HTTPie/0.9.2"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 44,
+      "arm": "Matched",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "User-Agent": "HTTPie/0.9.2",
+              "Host": "HTTPie/0.9.2",
+              "Cookie": null,
+              "If-None-Match": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {
+              "Host": "HTTPie/0.9.2"
+            }
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0459,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {}
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 3,
+      "task": "httpie#3:Session.update_headers",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.2245,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            {
+              "Accept": null
+            }
+          ],
+          "fixed": [
+            "value",
+            {}
+          ],
+          "buggy": [
+            "exception",
+            "AttributeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.2568,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 1.2524,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":=x\\=y"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "=x=y",
+              ":",
+              ":=x\\=y"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":",
+              "x=y",
+              "=",
+              ":=x\\=y"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 1,
+      "wall_s": 1.2338,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 1.2691,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":=x\\=y"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "=x=y",
+              ":",
+              ":=x\\=y"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":",
+              "x=y",
+              "=",
+              ":=x\\=y"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 1,
+      "wall_s": 1.2503,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            "@x\\=y"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "x=y",
+              "@",
+              "@x\\=y"
+            ]
+          ],
+          "buggy": [
+            "exception",
+            "ArgumentTypeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 1.2682,
+      "mutants": 16,
+      "killed_after": 15,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 42,
+      "arm": "Random10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 42,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0339,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "==c:d"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "=c:d",
+              "=",
+              "==c:d"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "=",
+              "c:d",
+              "=",
+              "==c:d"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1377,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "=x\\=y"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "x=y",
+              "=",
+              "=x\\=y"
+            ]
+          ],
+          "buggy": [
+            "exception",
+            "ArgumentTypeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.3193,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "=",
+              ":",
+              ":="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":",
+              "",
+              "=",
+              ":="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 1.4274,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "=",
+              ":",
+              ":="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":",
+              "",
+              "=",
+              ":="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.2949,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "=",
+              ":",
+              ":="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":",
+              "",
+              "=",
+              ":="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 1.2973,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "=",
+              ":",
+              ":="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":",
+              "",
+              "=",
+              ":="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 1,
+      "wall_s": 1.2797,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "=",
+              ":",
+              ":="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":",
+              "",
+              "=",
+              ":="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.3233,
+      "mutants": 16,
+      "killed_after": 14,
+      "example_hit": [
+        {
+          "args": [
+            ":="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "=",
+              ":",
+              ":="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":",
+              "",
+              "=",
+              ":="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 43,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            ":c:d"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "c:d",
+              ":",
+              ":c:d"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":c",
+              "d",
+              ":",
+              ":c:d"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 43,
+      "arm": "Matched",
+      "ok": true,
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            ":c:d"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "c:d",
+              ":",
+              ":c:d"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":c",
+              "d",
+              ":",
+              ":c:d"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0257,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "=x\\=y"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "x=y",
+              "=",
+              "=x\\=y"
+            ]
+          ],
+          "buggy": [
+            "exception",
+            "ArgumentTypeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1993,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "@x\\=y"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "x=y",
+              "@",
+              "@x\\=y"
+            ]
+          ],
+          "buggy": [
+            "exception",
+            "ArgumentTypeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.2498,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":a\\aaContent-Type:a=b\\="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "a\\aaContent-Type:a=b=",
+              ":",
+              ":a\\aaContent-Type:a=b\\="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":a\\aaContent-Type",
+              "a=b=",
+              ":",
+              ":a\\aaContent-Type:a=b\\="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 1.2465,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":a\\aaContent-Type:a=b\\="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "a\\aaContent-Type:a=b=",
+              ":",
+              ":a\\aaContent-Type:a=b\\="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":a\\aaContent-Type",
+              "a=b=",
+              ":",
+              ":a\\aaContent-Type:a=b\\="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.283,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":a\\aaContent-Type:a=b\\="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "a\\aaContent-Type:a=b=",
+              ":",
+              ":a\\aaContent-Type:a=b\\="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":a\\aaContent-Type",
+              "a=b=",
+              ":",
+              ":a\\aaContent-Type:a=b\\="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 1.1732,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":a\\aaContent-Type:a=b\\="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "a\\aaContent-Type:a=b=",
+              ":",
+              ":a\\aaContent-Type:a=b\\="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":a\\aaContent-Type",
+              "a=b=",
+              ":",
+              ":a\\aaContent-Type:a=b\\="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 1,
+      "wall_s": 1.2354,
+      "mutants": 12,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            ":a\\aaContent-Type:a=b\\="
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "a\\aaContent-Type:a=b=",
+              ":",
+              ":a\\aaContent-Type:a=b\\="
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":a\\aaContent-Type",
+              "a=b=",
+              ":",
+              ":a\\aaContent-Type:a=b\\="
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.29,
+      "mutants": 16,
+      "killed_after": 14,
+      "example_hit": [
+        {
+          "args": [
+            ":=c:d"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "=c:d",
+              ":",
+              ":=c:d"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              ":",
+              "c:d",
+              "=",
+              ":=c:d"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 44,
+      "arm": "Random10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 44,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0254,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "httpie",
+      "bug_id": 5,
+      "task": "httpie#5:KeyValueType",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1418,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "=bar"
+          ],
+          "fixed": [
+            "value",
+            [
+              "",
+              "bar",
+              "=",
+              "=bar"
+            ]
+          ],
+          "buggy": [
+            "exception",
+            "ArgumentTypeError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2058,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.283,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.3002,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.268,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2383,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2033,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 42,
+      "arm": "Random10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 42,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0455,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": false,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.2322,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.3053,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.1953,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2518,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.2939,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.26,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2965,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 43,
+      "arm": "Random10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 43,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0399,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": false,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.2066,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2979,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.2779,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2981,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.3797,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.3377,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2738,
+      "mutants": 6,
+      "killed_after": 6,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 44,
+      "arm": "Random10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0002,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 44,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0002,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0411,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "cookiecutter",
+      "bug_id": 1,
+      "task": "cookiecutter#1:generate_context",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": false,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.2148,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.2139,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.1984,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.279,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.2416,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 1.2413,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.224,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 42,
+      "arm": "Random10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 42,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.074,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": false,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1485,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.2502,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.3191,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.2687,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.1956,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 1.2209,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.2012,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 43,
+      "arm": "Random10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 43,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0288,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": false,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1782,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.2723,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.2691,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.2914,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.2584,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 1.2375,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.245,
+      "mutants": 4,
+      "killed_after": 2,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 44,
+      "arm": "Random10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 44,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.032,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 1,
+      "task": "thefuck#1:pip_unknown_command",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": false,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1611,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1646,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1924,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1625,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1617,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1587,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.1397,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 42,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 8,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "php index.php -s"
+          ],
+          "fixed": [
+            "value",
+            false
+          ],
+          "buggy": [
+            "value",
+            true
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 42,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0229,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "php -s"
+          ],
+          "fixed": [
+            "value",
+            false
+          ],
+          "buggy": [
+            "value",
+            true
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 18,
+      "unique_cases": 18,
+      "supplemental_count": 0,
+      "wall_s": 0.0158,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "php -s"
+          ],
+          "fixed": [
+            "value",
+            false
+          ],
+          "buggy": [
+            "value",
+            true
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1653,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1837,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1735,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1647,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1676,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": true,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.0895,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": [
+        {
+          "args": [
+            "python -s localhost:8000"
+          ],
+          "fixed": [
+            "value",
+            true
+          ],
+          "buggy": [
+            "value",
+            false
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 43,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "php7 -s localhost:8000"
+          ],
+          "fixed": [
+            "value",
+            true
+          ],
+          "buggy": [
+            "value",
+            false
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 43,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.016,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "php -s"
+          ],
+          "fixed": [
+            "value",
+            false
+          ],
+          "buggy": [
+            "value",
+            true
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 18,
+      "unique_cases": 18,
+      "supplemental_count": 0,
+      "wall_s": 0.0172,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "php -s"
+          ],
+          "fixed": [
+            "value",
+            false
+          ],
+          "buggy": [
+            "value",
+            true
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1608,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1713,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1689,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1828,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": false,
+      "hit": false,
+      "cases_count": 0,
+      "unique_cases": 0,
+      "supplemental_count": 0,
+      "wall_s": 0.1968,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": ""
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": true,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.1025,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": [
+        {
+          "args": [
+            "php -s"
+          ],
+          "fixed": [
+            "value",
+            false
+          ],
+          "buggy": [
+            "value",
+            true
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 44,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 8,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "python -s localhost:8000"
+          ],
+          "fixed": [
+            "value",
+            true
+          ],
+          "buggy": [
+            "value",
+            false
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 44,
+      "arm": "Matched",
+      "ok": true,
+      "hit": true,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "python -s localhost:8000"
+          ],
+          "fixed": [
+            "value",
+            true
+          ],
+          "buggy": [
+            "value",
+            false
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0168,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "php -s"
+          ],
+          "fixed": [
+            "value",
+            false
+          ],
+          "buggy": [
+            "value",
+            true
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 7,
+      "task": "thefuck#7:php_s",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 18,
+      "unique_cases": 18,
+      "supplemental_count": 0,
+      "wall_s": 0.0189,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "php -s"
+          ],
+          "fixed": [
+            "value",
+            false
+          ],
+          "buggy": [
+            "value",
+            true
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.2699,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": false,
+      "cases_count": 9,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 1.2181,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.2276,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": false,
+      "cases_count": 9,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 1.2948,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.2935,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.1789,
+      "mutants": 10,
+      "killed_after": 10,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 42,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch feature has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin feature\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin feature"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 42,
+      "arm": "Matched",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch feature has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin feature\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin feature"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0213,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch feature has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin feature\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin feature"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 24,
+      "unique_cases": 24,
+      "supplemental_count": 0,
+      "wall_s": 0.0213,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch feature has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin feature\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin feature"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.1776,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin main"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": true,
+      "cases_count": 9,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 1.2561,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin main"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2455,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin main"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": true,
+      "cases_count": 9,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 1.3266,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin main"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.3162,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin main"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2896,
+      "mutants": 10,
+      "killed_after": 10,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin main"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 43,
+      "arm": "Random10",
+      "ok": true,
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 43,
+      "arm": "Matched",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0244,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch dev has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin dev\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin dev"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 24,
+      "unique_cases": 24,
+      "supplemental_count": 0,
+      "wall_s": 0.0255,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch dev has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin dev\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin dev"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.3518,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": false,
+      "cases_count": 9,
+      "unique_cases": 8,
+      "supplemental_count": 0,
+      "wall_s": 1.2748,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.2579,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": false,
+      "cases_count": 9,
+      "unique_cases": 8,
+      "supplemental_count": 0,
+      "wall_s": 1.7392,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 2.0407,
+      "mutants": 9,
+      "killed_after": 9,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 2.0201,
+      "mutants": 10,
+      "killed_after": 10,
+      "example_hit": [],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 44,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch master has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin master\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin master"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 44,
+      "arm": "Matched",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch master has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin master\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin master"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.039,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch feature has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin feature\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin feature"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 9,
+      "task": "thefuck#9:git_push",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 24,
+      "unique_cases": 24,
+      "supplemental_count": 0,
+      "wall_s": 0.0401,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "git push -u",
+            "fatal: The current branch feature has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin feature\n\n"
+          ],
+          "fixed": [
+            "value",
+            "git push --set-upstream origin feature"
+          ],
+          "buggy": [
+            "exception",
+            "IndexError"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.3086,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 1printf",
+              "man 2 1printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": true,
+      "cases_count": 11,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 1.2416,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 1printf",
+              "man 2 1printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2017,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 1printf",
+              "man 2 1printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": true,
+      "cases_count": 11,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 1.2608,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 1printf",
+              "man 2 1printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2633,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 1printf",
+              "man 2 1printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.364,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 1printf",
+              "man 2 1printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 42,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 printf",
+              "man 2 printf",
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 42,
+      "arm": "Matched",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 printf",
+              "man 2 printf",
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0274,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.0748,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2252,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 ls",
+            "No manual entry for printf in section 3\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 1ls",
+              "man 2 1ls",
+              "ls --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "ls --help",
+              "man 3 1ls",
+              "man 2 1ls"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": true,
+      "cases_count": 11,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 1.2929,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 ls",
+            "No manual entry for printf in section 3\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 1ls",
+              "man 2 1ls",
+              "ls --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "ls --help",
+              "man 3 1ls",
+              "man 2 1ls"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.3083,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 ls",
+            "No manual entry for printf in section 3\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 1ls",
+              "man 2 1ls",
+              "ls --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "ls --help",
+              "man 3 1ls",
+              "man 2 1ls"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": true,
+      "cases_count": 11,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 1.2798,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 ls",
+            "No manual entry for printf in section 3\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 1ls",
+              "man 2 1ls",
+              "ls --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "ls --help",
+              "man 3 1ls",
+              "man 2 1ls"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2448,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 ls",
+            "No manual entry for printf in section 3\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 1ls",
+              "man 2 1ls",
+              "ls --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "ls --help",
+              "man 3 1ls",
+              "man 2 1ls"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.2368,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 ls",
+            "No manual entry for printf in section 3\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 1ls",
+              "man 2 1ls",
+              "ls --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "ls --help",
+              "man 3 1ls",
+              "man 2 1ls"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 43,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man read",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 read",
+              "man 2 read",
+              "read --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "read --help",
+              "man 3 read",
+              "man 2 read"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 43,
+      "arm": "Matched",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man read",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 read",
+              "man 2 read",
+              "read --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "read --help",
+              "man 3 read",
+              "man 2 read"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0275,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.0587,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.344,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 printf",
+              "man 2 printf",
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "ok": true,
+      "hit": true,
+      "cases_count": 11,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 1.3061,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 printf",
+              "man 2 printf",
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.2825,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 printf",
+              "man 2 printf",
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "ok": true,
+      "hit": true,
+      "cases_count": 11,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 1.2774,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 printf",
+              "man 2 printf",
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 1.3593,
+      "mutants": 11,
+      "killed_after": 11,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 printf",
+              "man 2 printf",
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.3367,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 printf",
+              "man 2 printf",
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 44,
+      "arm": "Random10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 foobar",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 1foobar",
+              "man 2 1foobar",
+              "foobar --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "foobar --help",
+              "man 3 1foobar",
+              "man 2 1foobar"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 44,
+      "arm": "Matched",
+      "ok": true,
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man 1 foobar",
+            ""
+          ],
+          "fixed": [
+            "value",
+            [
+              "man 3 1foobar",
+              "man 2 1foobar",
+              "foobar --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "foobar --help",
+              "man 3 1foobar",
+              "man 2 1foobar"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "ok": true,
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0382,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "project": "thefuck",
+      "bug_id": 10,
+      "task": "thefuck#10:man",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "ok": true,
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.0613,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "man printf",
+            "No manual entry for printf\n"
+          ],
+          "fixed": [
+            "value",
+            [
+              "printf --help"
+            ]
+          ],
+          "buggy": [
+            "value",
+            [
+              "printf --help",
+              "man 3 printf",
+              "man 2 printf"
+            ]
+          ]
+        }
+      ],
+      "error": null
+    }
+  ]
+}

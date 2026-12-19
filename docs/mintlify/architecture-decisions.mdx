@@ -1,7 +1,7 @@
 ---
 title: "Architecture decision records"
 sidebarTitle: "Decision records"
-description: "Review fourteen MutantQA architecture proposals, the behavior already in the framework, the alternatives and the evidence needed to revisit each choice."
+description: "Review seventeen MutantQA architecture proposals, the behavior already in the framework, the alternatives and the evidence needed to revisit each choice."
 icon: "book-open"
 ---
 
@@ -25,6 +25,9 @@ An architecture decision record (ADR) explains a design choice, its cost and whe
 | 012 | Intra-run witness sharing and input deduplication | Accepted | Current |
 | 013 | Expanded Python mutation operators | Accepted | Current (opt-in) |
 | 014 | Bounded additive retention from unsuccessful searches | Accepted | Current (opt-in) |
+| 015 | Default-off witness sharing and promoted `MCR`/`LOR` operators | Proposed | Planned |
+| 016 | Optional Hypothesis strategy bridge and boundary-biased seeding | Proposed | Planned |
+| 017 | Bounded post-kill witness shrinking | Proposed | Planned |
 
 ## Human review
 
@@ -186,6 +189,61 @@ Propose an **opt-in** supplemental-retention mode (preserving the current defaul
 **Revisit when** paired evaluation on held-out, unseen projects (with fixed adapters and end-to-end timing) shows whether additive novelty consistently outperforms equal-sized `add_random` enough to become an opt-in profile setting or default—or shows no reliable gain beyond `add_random`, in which case remove the novelty heuristic.
 
 **Related records and status.** Extends: ADR-004. Related: ADR-005, ADR-006, ADR-011, ADR-012, ADR-013, `skills/kill-mutants/scripts/hunt.py`, local selection study (`af74fc7`). Review status: **Accepted** (Human review approved 2026-12-18; implemented opt-in via `--supplemental novel|random` and `--supplemental-max-bytes` with separate provenance and RNG invariance verified in `verify.py`).
+
+## ADR-015 · Default-off witness sharing and promoted `MCR`/`LOR` operators
+
+**Conflict and relation to ADR-012 and ADR-013.** This proposal conflicts with two accepted defaults and is proposed to partially supersede them once approved:
+1. Conflicts with [ADR-012 · Intra-run witness sharing and input deduplication](#adr-012-intra-run-witness-sharing-and-input-deduplication), which enabled intra-run witness sharing by default. ADR-012 explicitly states to revisit when paired benchmarks show that witness sharing narrows test diversity on downstream regressions.
+2. Conflicts with [ADR-013 · Expanded Python mutation operators (opt-in)](#adr-013-expanded-python-mutation-operators-opt-in), which kept `MCR` (`in` ↔ `not in`) and `LOR` (`and` ↔ `or`) strictly opt-in. ADR-013 explicitly states to revisit when held-out real-fault benchmarks measure which opt-in operator families catch unseen defects with acceptable equivalence noise.
+
+**Context and proposal.** Independent reproducible evaluation on `main` (`0473a803`) across 81 real-defect trials (12 `QuixBugs` programs × 3 seeds = 36, 8 `BugsInPy` dev bugs × 3 seeds = 24, 7 held-out unseen `BugsInPy` bugs in `httpie`/`cookiecutter`/`thefuck` × 3 seeds = 21) plus an independent `Cosmic Ray` hidden oracle (281 mutants across 5 targets) exposed two concrete default regressions:
+1. **Witness sharing narrows fault diversity at almost no wall-clock benefit:** Disabling witness sharing (`--no-witness-sharing`) recovered **+7 real-defect detections across 81 trials** (`50/81 = 61.7%` default → `57/81 = 70.4%`), raised `QuixBugs` unique defect detection from `11/12` to **`12/12`** (`28/36 → 33/36`, rescuing `is_valid_parenthesization` `0/3 → 2/3`, `lis` `2/3 → 3/3`, `kth` `1/3 → 2/3`, `possible_change` `1/3 → 2/3`), rescued `youtube-dl #27` (`s=42`) and `httpie #5` (`2/3 → 3/3`), and raised the independent `Cosmic Ray` hidden-oracle score from `90.4%` (`254/281`) to **`94.0%` (`264/281`)**—beating `Hypothesis` with 50 examples (`91.8%`). Median wall time was virtually identical on `checkout.py` (`0.74 s` vs `0.75 s`) and `QuixBugs` (`0.65 s` vs `0.71 s`), and actually **faster** without witness sharing under `--jobs 4` on `BugsInPy` dev (`1.94 s` vs `2.66 s`) because removing stage-1a wave barriers eliminates synchronization overhead.
+2. **Omitting `MCR` causes zero-mutant failures on real Python code:** On held-out unseen `thefuck #7` (`php_s.py`: `return " -s " in command.script`), the default `ROR,AOR,CRP,NEG` set emitted **0 mutants** (tool error on 3/3 seeds). Enabling `--operators all` mutated `in` → `not in` (`MCR`), eliminated all 3 errors, and detected the real unseen bug `2/3` times (`unique 4/7 → 5/7`) with negligible latency overhead (`+0.01 s` on `checkout.py` and held-out `BugsInPy`).
+
+Propose two default adjustments while keeping every existing control flag available:
+- **Make witness sharing opt-in (`--witness-sharing` / `--compact-suite`)** instead of default-on, while retaining worker-local canonical input memoization (ADR-012a) by default (with `--no-cache` opt-out) and leaving suite minimization to the dedicated `shrink-suite` skill where set cover is explicit and auditable.
+- **Promote `MCR` (`in`/`not in`) and `LOR` (`and`/`or`) into the default operator set** (`ROR,AOR,CRP,NEG,MCR,LOR`), keeping `AUG,ICR,BCR` opt-in via `--operators` / `--operators all`, and retaining `--operators core` (or `ROR,AOR,CRP,NEG`) for exact historical `B0`/`B1` manifest parity and existing `EQUIVALENT` ID compatibility.
+
+**Alternatives and cost.** Keeping witness sharing on by default yields smaller raw `generated_tests` lists (3–5 vs 9–15 cases) before `shrink-suite`, at the measured cost of −8.6 pp real-defect recall and −3.6 pp hidden-oracle strength. Promoting `MCR` and `LOR` shifts default mutant IDs on functions containing `in`/`and`/`or` (for example `checkout.py` grows from 32 to 34 mutants, requiring updated `EQUIVALENT` IDs in bundled examples and a minor migration note for adapters with hardcoded mutant IDs).
+
+**Consequences and runtime impact.** Expected +8–14 pp real-defect recall on algorithmic/parser targets, +3.6 pp higher independent mutation strength, elimination of zero-mutant failures on membership predicates, and faster `--jobs > 1` runs due to removing wave barriers. Suite size before `shrink-suite` returns to one witness per independently killed survivor (~9–15 cases), keeping total runtime under ~1–2 s via ADR-011's worker pool.
+
+**Revisit when** an operator- or line-diversity-aware witness sharing strategy demonstrates parity with `--no-witness-sharing` on real-defect recall and independent `Cosmic Ray` hidden-oracle scores while keeping suite size compact, or when `LOR`/`MCR` equivalence rates exceed 25% on held-out multi-project panels.
+
+**Related records and status.** Partially supersedes: ADR-012 (witness sharing default) and ADR-013 (`MCR`/`LOR` opt-in status). Related: ADR-002, ADR-004, ADR-007, ADR-011, `skills/create-mutants/scripts/mutate.py`, `skills/kill-mutants/scripts/hunt.py`, `skills/shrink-suite/SKILL.md`. Review status: **Proposed** (Drafted 2026-12-18; awaiting explicit human approval before implementation).
+
+## ADR-016 · Optional Hypothesis strategy bridge and boundary-biased seeding
+
+**Context and proposal.** Across our 81-trial real-defect benchmark, `Hypothesis` (`62/81` with 10 cases; `71/81` with 50 cases in `0.03–0.15 s`) demonstrated two decisive strengths over hand-coded uniform adapters: (1) systematic edge-case biasing (`[]`, `""`, `0`, `-1`, duplicates, extremes) yielded 100% branch coverage on `checkout.py` and `14/21` on unseen `BugsInPy` bugs with just 10 cases; and (2) composable declarative strategies dramatically reduce manual adapter authoring effort and encode semantic preconditions by construction. Conversely, our `tqdm #9` locality control proved that MutantQA's branch-distance guided search uniquely defeats `Hypothesis 50` on narrow boundaries (`3/3` vs `0/3`), **only when `mutate(case, rng)` performs local steps** rather than domain resampling. Blind manual adapters were also the #1 failure mode across all tools (`0/3` on `cookiecutter #1` and `thefuck #1`).
+
+Preserve [ADR-001 · Standard library core](#adr-001-standard-library-core) (zero mandatory third-party dependencies for the seven skills and installer) while adding two strictly optional capabilities:
+1. **Standard-library boundary-seeded initialization:** Provide a small optional helper or convention (`SEEDS = [...]` / boundary-biased draws) in `hunt.py` so initial search populations test classic boundary values before pure uniform sampling, requiring zero external dependencies.
+2. **Optional `STRATEGY` bridge for `Hypothesis` users:** Allow an adapter to export `STRATEGY` (a `hypothesis.strategies.SearchStrategy` tuple) instead of hand-writing `generate(rng)` and `mutate(case, rng)`. Only when `STRATEGY` is declared in an adapter does the worker lazily import `hypothesis` from the target environment, deriving both edge-biased draws and valid local Conjecture-buffer mutations while running MutantQA's branch-distance energy search on top.
+
+**Alternatives and cost.** Requiring `hypothesis` as a core dependency would violate ADR-001 and add installation friction. Doing nothing forces every human or agent user to hand-craft both `generate()` and a local-step `mutate()` for every function, duplicating effort when projects already use `Hypothesis` and risking silent degradation to resampling search. The lazy optional bridge keeps core zero-dependency while adding a thin adapter-loader path and testing surface when `hypothesis` is installed.
+
+**Consequences and runtime impact.** Zero impact when adapters define standard `generate`/`mutate`. When `STRATEGY` is used, adapter authoring shrinks from ~25–50 lines to ~3–8 lines, semantic preconditions are preserved across mutations, and MutantQA combines `Hypothesis`'s edge-case distribution with white-box branch-distance guidance.
+
+**Revisit when** a controlled agentic benchmark (Track 5) compares adapter authoring tokens, wall time and unseen-bug recall between hand-written `generate`/`mutate`, pure `Hypothesis`, and `STRATEGY`-bridged MutantQA.
+
+**Related records and status.** Extends: ADR-001, ADR-004. Related: ADR-009, ADR-015, `skills/kill-mutants/scripts/hunt.py`. Review status: **Proposed** (Drafted 2026-12-18; awaiting explicit human approval before implementation).
+
+## ADR-017 · Bounded post-kill witness shrinking
+
+**Context and proposal.** When `hunt.py` kills a surviving mutant via `anneal` or `genetic` search, it immediately emits the raw winning input (for example `total(4873, 10, "SAVE5")` or an unsimplified 8-element list) as `suggested_test`. As illustrated by `examples/agentic/test_checkout.py`, reviewers or agents currently simplify those witnesses manually to canonical boundary values (`total(3000, 10, "SAVE5")`) to make generated tests readable and maintainable. `Hypothesis` achieves human-readable counterexamples automatically via deterministic shrinking.
+
+Propose a bounded, stdlib-only post-kill shrinking pass in `hunt.py` (opt-in via `--shrink-budget N`, or small default cap such as 20 evaluations per killed mutant once validated):
+1. After a witness kills its target mutant (`energy == 0`), run up to `N` deterministic simplification moves (zeroing/halving integers toward `0` or nearby round thresholds, shortening lists/strings/dicts, removing non-essential characters) in fixed order.
+2. Accept a simpler candidate strictly when it still kills the same target mutant (and preserves valid return/exception parity on the original function).
+3. Record original and shrunk case provenance transparently in the JSON report while keeping full `generated_baseline` and `after` kill-matrix verification unchanged.
+
+**Alternatives and cost.** Leaving simplification to reviewers or an external LLM adds manual review time and token cost. Unbounded shrinking could dominate wall time on slow target functions or over-simplify a witness so it stops cross-killing other mutants (which is mitigated by verifying the final matrix and keeping shrinking bounded to a small fixed budget).
+
+**Consequences and runtime impact.** At most `N` extra in-worker evaluations per killed mutant (sub-millisecond on pure Python functions inside ADR-011's worker pool, <5% overhead on typical targets), yielding cleaner, smaller, deterministic regression assertions without violating ADR-001 or ADR-005.
+
+**Revisit when** benchmark evaluation measures whether post-kill shrinking reduces cross-kills on the independent `Cosmic Ray` hidden oracle or slows down heavy targets enough to warrant keeping `--shrink-budget` opt-in rather than default-on.
+
+**Related records and status.** Extends: ADR-004, ADR-005. Related: ADR-001, ADR-011, ADR-015, ADR-016, `skills/kill-mutants/scripts/hunt.py`. Review status: **Proposed** (Drafted 2026-12-18; awaiting explicit human approval before implementation).
 
 ## Draft a new record
 

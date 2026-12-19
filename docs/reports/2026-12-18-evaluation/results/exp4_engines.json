@@ -1,0 +1,957 @@
+{
+  "track": "T4_engines_concordance_hidden_oracle",
+  "python": "3.12.16 (main, Nov 17 2026, 23:02:19) [GCC 13.3.0]",
+  "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+  "mutmut_version": "3.10.0",
+  "cosmic_ray_version": "8.9.0",
+  "coverage_version": "7.18.0",
+  "checkout_concordance": {
+    "shared_ast_mutants": 16,
+    "agree_before": 16,
+    "agree_after": 16,
+    "total_classifications": 32,
+    "total_agreements": 32,
+    "mutmut_baseline": {
+      "wall_s": 4.2081,
+      "returncode": 0,
+      "total": 38,
+      "killed": 24,
+      "survived": 14,
+      "other": 0,
+      "stdout_tail": " 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 7  \ud83d\udd07 0  \ud83e\uddd9 0\n\u280b 15/38  \ud83c\udf89 6 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 9  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2819 19/38  \ud83c\udf89 9 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 10  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2839 22/38  \ud83c\udf89 11 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 11  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2838 23/38  \ud83c\udf89 12 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 11  \ud83d\udd07 0  \ud83e\uddd9 0\n\u283c 27/38  \ud83c\udf89 16 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 11  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2834 30/38  \ud83c\udf89 17 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 13  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2826 32/38  \ud83c\udf89 19 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 13  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2827 38/38  \ud83c\udf89 24 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 14  \ud83d\udd07 0  \ud83e\uddd9 0\n20.31 mutations/second\n",
+      "stderr_tail": " config paths_to_mutate is deprecated. Please rename it to source_paths\")\n/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/7b590e20-7563-4625-8e31-584363b7147c/scratch/eval/venv/lib/python3.12/site-packages/mutmut/configuration.py:201: UserWarning: The config tests_dir is deprecated. Please add the path to pytest_add_cli_args_test_selection instead\n  warnings.warn(\n"
+    },
+    "mutmut_expanded": {
+      "wall_s": 3.6035,
+      "returncode": 0,
+      "total": 38,
+      "killed": 32,
+      "survived": 6,
+      "other": 0,
+      "stdout_tail": "38  \ud83c\udf89 1 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 0  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2827 6/38  \ud83c\udf89 3 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 3  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2807 10/38  \ud83c\udf89 6 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 4  \ud83d\udd07 0  \ud83e\uddd9 0\n\u280f 14/38  \ud83c\udf89 8 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 6  \ud83d\udd07 0  \ud83e\uddd9 0\n\u280b 18/38  \ud83c\udf89 12 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 6  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2819 23/38  \ud83c\udf89 17 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 6  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2839 27/38  \ud83c\udf89 21 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 6  \ud83d\udd07 0  \ud83e\uddd9 0\n\u2838 31/38  \ud83c\udf89 25 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 6  \ud83d\udd07 0  \ud83e\uddd9 0\n\u283c 38/38  \ud83c\udf89 32 \ud83e\udee5 0  \u23f0 0  \ud83e\udd14 0  \ud83d\ude41 6  \ud83d\udd07 0  \ud83e\uddd9 0\n27.36 mutations/second\n",
+      "stderr_tail": " config paths_to_mutate is deprecated. Please rename it to source_paths\")\n/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/7b590e20-7563-4625-8e31-584363b7147c/scratch/eval/venv/lib/python3.12/site-packages/mutmut/configuration.py:201: UserWarning: The config tests_dir is deprecated. Please add the path to pytest_add_cli_args_test_selection instead\n  warnings.warn(\n"
+    },
+    "mutantqa_default": {
+      "wall_s": 0.5371,
+      "mutants": 32,
+      "killed_before": 20,
+      "killed_after": 29,
+      "generated_count": 5,
+      "supplemental_count": 0
+    },
+    "mutantqa_ops_all": {
+      "wall_s": 0.6196,
+      "mutants": 36,
+      "killed_before": 23,
+      "killed_after": 31,
+      "generated_count": 4,
+      "supplemental_count": 0
+    },
+    "pairs": [
+      {
+        "mutmut_id": "checkout.x_total__mutmut_5",
+        "mutantqa_id": "m002",
+        "mutmut_before": "survived",
+        "mutantqa_before": "survived",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_6",
+        "mutantqa_id": "m004",
+        "mutmut_before": "survived",
+        "mutantqa_before": "survived",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_7",
+        "mutantqa_id": "m006",
+        "mutmut_before": "killed",
+        "mutantqa_before": "killed",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_8",
+        "mutantqa_id": "m008",
+        "mutmut_before": "killed",
+        "mutantqa_before": "killed",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_16",
+        "mutantqa_id": "m014",
+        "mutmut_before": "killed",
+        "mutantqa_before": "killed",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_17",
+        "mutantqa_id": "m010",
+        "mutmut_before": "survived",
+        "mutantqa_before": "survived",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_18",
+        "mutantqa_id": "m012",
+        "mutmut_before": "survived",
+        "mutantqa_before": "survived",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_19",
+        "mutantqa_id": "m016",
+        "mutmut_before": "killed",
+        "mutantqa_before": "killed",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_21",
+        "mutantqa_id": "m018",
+        "mutmut_before": "killed",
+        "mutantqa_before": "killed",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_23",
+        "mutantqa_id": "m020",
+        "mutmut_before": "killed",
+        "mutantqa_before": "killed",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_24",
+        "mutantqa_id": "m021",
+        "mutmut_before": "killed",
+        "mutantqa_before": "killed",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_26",
+        "mutantqa_id": "m024",
+        "mutmut_before": "killed",
+        "mutantqa_before": "killed",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_29",
+        "mutantqa_id": "m025",
+        "mutmut_before": "survived",
+        "mutantqa_before": "survived",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_30",
+        "mutantqa_id": "m027",
+        "mutmut_before": "survived",
+        "mutantqa_before": "survived",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_33",
+        "mutantqa_id": "m029",
+        "mutmut_before": "killed",
+        "mutantqa_before": "killed",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      },
+      {
+        "mutmut_id": "checkout.x_total__mutmut_38",
+        "mutantqa_id": "m031",
+        "mutmut_before": "survived",
+        "mutantqa_before": "survived",
+        "agree_before": true,
+        "mutmut_after": "killed",
+        "mutantqa_after": "killed",
+        "agree_after": true
+      }
+    ]
+  },
+  "checkout_cosmic_ray_oracle": {
+    "Baseline_3": {
+      "ok": true,
+      "wall_s": 28.3718,
+      "total": 91,
+      "killed": 72,
+      "survived": 19,
+      "incompetent": 0,
+      "score_pct": 79.12,
+      "coverage": {
+        "ok": true,
+        "line_pct": 87.5,
+        "branch_pct": 75.0,
+        "covered_lines": 7,
+        "total_lines": 8,
+        "covered_branches": 3,
+        "total_branches": 4
+      }
+    },
+    "MutantQA_anneal": {
+      "ok": true,
+      "wall_s": 28.1657,
+      "total": 91,
+      "killed": 84,
+      "survived": 7,
+      "incompetent": 0,
+      "score_pct": 92.31,
+      "coverage": {
+        "ok": true,
+        "line_pct": 87.5,
+        "branch_pct": 75.0,
+        "covered_lines": 7,
+        "total_lines": 8,
+        "covered_branches": 3,
+        "total_branches": 4
+      }
+    },
+    "MutantQA_no_share": {
+      "ok": true,
+      "wall_s": 28.8473,
+      "total": 91,
+      "killed": 84,
+      "survived": 7,
+      "incompetent": 0,
+      "score_pct": 92.31,
+      "coverage": {
+        "ok": true,
+        "line_pct": 87.5,
+        "branch_pct": 75.0,
+        "covered_lines": 7,
+        "total_lines": 8,
+        "covered_branches": 3,
+        "total_branches": 4
+      }
+    },
+    "MutantQA_ops_all": {
+      "ok": true,
+      "wall_s": 30.1322,
+      "total": 91,
+      "killed": 83,
+      "survived": 8,
+      "incompetent": 0,
+      "score_pct": 91.21,
+      "coverage": {
+        "ok": true,
+        "line_pct": 87.5,
+        "branch_pct": 75.0,
+        "covered_lines": 7,
+        "total_lines": 8,
+        "covered_branches": 3,
+        "total_branches": 4
+      }
+    },
+    "MutantQA_sup_novel": {
+      "ok": true,
+      "wall_s": 28.8636,
+      "total": 91,
+      "killed": 84,
+      "survived": 7,
+      "incompetent": 0,
+      "score_pct": 92.31,
+      "coverage": {
+        "ok": true,
+        "line_pct": 87.5,
+        "branch_pct": 75.0,
+        "covered_lines": 7,
+        "total_lines": 8,
+        "covered_branches": 3,
+        "total_branches": 4
+      }
+    },
+    "Random10": {
+      "ok": true,
+      "wall_s": 29.0062,
+      "total": 91,
+      "killed": 74,
+      "survived": 17,
+      "incompetent": 0,
+      "score_pct": 81.32,
+      "coverage": {
+        "ok": true,
+        "line_pct": 87.5,
+        "branch_pct": 75.0,
+        "covered_lines": 7,
+        "total_lines": 8,
+        "covered_branches": 3,
+        "total_branches": 4
+      }
+    },
+    "Matched": {
+      "ok": true,
+      "wall_s": 28.8654,
+      "total": 91,
+      "killed": 74,
+      "survived": 17,
+      "incompetent": 0,
+      "score_pct": 81.32,
+      "coverage": {
+        "ok": true,
+        "line_pct": 87.5,
+        "branch_pct": 75.0,
+        "covered_lines": 7,
+        "total_lines": 8,
+        "covered_branches": 3,
+        "total_branches": 4
+      }
+    },
+    "Hypothesis_10": {
+      "ok": true,
+      "wall_s": 29.4628,
+      "total": 91,
+      "killed": 78,
+      "survived": 13,
+      "incompetent": 0,
+      "score_pct": 85.71,
+      "coverage": {
+        "ok": true,
+        "line_pct": 100.0,
+        "branch_pct": 100.0,
+        "covered_lines": 8,
+        "total_lines": 8,
+        "covered_branches": 4,
+        "total_branches": 4
+      }
+    },
+    "Hypothesis_50": {
+      "ok": true,
+      "wall_s": 28.2682,
+      "total": 91,
+      "killed": 79,
+      "survived": 12,
+      "incompetent": 0,
+      "score_pct": 86.81,
+      "coverage": {
+        "ok": true,
+        "line_pct": 100.0,
+        "branch_pct": 100.0,
+        "covered_lines": 8,
+        "total_lines": 8,
+        "covered_branches": 4,
+        "total_branches": 4
+      }
+    }
+  },
+  "quixbugs_cosmic_ray_oracle": {
+    "is_valid_parenthesization": {
+      "cosmic_ray_mutants": 31,
+      "arms": {
+        "MutantQA_anneal": {
+          "ok": true,
+          "wall_s": 2.6535,
+          "total": 31,
+          "killed": 26,
+          "survived": 5,
+          "incompetent": 0,
+          "score_pct": 83.87,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 10,
+            "total_lines": 10,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "MutantQA_no_share": {
+          "ok": true,
+          "wall_s": 2.5394,
+          "total": 31,
+          "killed": 28,
+          "survived": 3,
+          "incompetent": 0,
+          "score_pct": 90.32,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 10,
+            "total_lines": 10,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "MutantQA_ops_all": {
+          "ok": true,
+          "wall_s": 2.6393,
+          "total": 31,
+          "killed": 26,
+          "survived": 5,
+          "incompetent": 0,
+          "score_pct": 83.87,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 10,
+            "total_lines": 10,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "Random10": {
+          "ok": true,
+          "wall_s": 2.6395,
+          "total": 31,
+          "killed": 9,
+          "survived": 22,
+          "incompetent": 0,
+          "score_pct": 29.03,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 10,
+            "total_lines": 10,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "Matched": {
+          "ok": true,
+          "wall_s": 2.5542,
+          "total": 31,
+          "killed": 8,
+          "survived": 23,
+          "incompetent": 0,
+          "score_pct": 25.81,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 10,
+            "total_lines": 10,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "Hypothesis_10": {
+          "ok": true,
+          "wall_s": 2.5749,
+          "total": 31,
+          "killed": 19,
+          "survived": 12,
+          "incompetent": 0,
+          "score_pct": 61.29,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 10,
+            "total_lines": 10,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "Hypothesis_50": {
+          "ok": true,
+          "wall_s": 2.6859,
+          "total": 31,
+          "killed": 27,
+          "survived": 4,
+          "incompetent": 0,
+          "score_pct": 87.1,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 10,
+            "total_lines": 10,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "Pynguin_0.48": {
+          "ok": true,
+          "wall_s": 14.868,
+          "total": 31,
+          "killed": 12,
+          "survived": 19,
+          "incompetent": 0,
+          "score_pct": 38.71,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 10,
+            "total_lines": 10,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        }
+      }
+    },
+    "max_sublist_sum": {
+      "cosmic_ray_mutants": 18,
+      "arms": {
+        "MutantQA_anneal": {
+          "ok": true,
+          "wall_s": 1.9393,
+          "total": 18,
+          "killed": 18,
+          "survived": 0,
+          "incompetent": 0,
+          "score_pct": 100.0,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "MutantQA_no_share": {
+          "ok": true,
+          "wall_s": 1.8733,
+          "total": 18,
+          "killed": 18,
+          "survived": 0,
+          "incompetent": 0,
+          "score_pct": 100.0,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "MutantQA_ops_all": {
+          "ok": true,
+          "wall_s": 1.8659,
+          "total": 18,
+          "killed": 18,
+          "survived": 0,
+          "incompetent": 0,
+          "score_pct": 100.0,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "Random10": {
+          "ok": true,
+          "wall_s": 1.9481,
+          "total": 18,
+          "killed": 17,
+          "survived": 1,
+          "incompetent": 0,
+          "score_pct": 94.44,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "Matched": {
+          "ok": true,
+          "wall_s": 1.9361,
+          "total": 18,
+          "killed": 13,
+          "survived": 5,
+          "incompetent": 0,
+          "score_pct": 72.22,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "Hypothesis_10": {
+          "ok": true,
+          "wall_s": 1.936,
+          "total": 18,
+          "killed": 18,
+          "survived": 0,
+          "incompetent": 0,
+          "score_pct": 100.0,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "Hypothesis_50": {
+          "ok": true,
+          "wall_s": 2.9393,
+          "total": 18,
+          "killed": 18,
+          "survived": 0,
+          "incompetent": 0,
+          "score_pct": 100.0,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "Pynguin_0.48": {
+          "ok": true,
+          "wall_s": 9.1857,
+          "total": 18,
+          "killed": 13,
+          "survived": 5,
+          "incompetent": 0,
+          "score_pct": 72.22,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        }
+      }
+    },
+    "find_first_in_sorted": {
+      "cosmic_ray_mutants": 97,
+      "arms": {
+        "MutantQA_anneal": {
+          "ok": true,
+          "wall_s": 31.7048,
+          "total": 97,
+          "killed": 83,
+          "survived": 14,
+          "incompetent": 0,
+          "score_pct": 85.57,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 12,
+            "total_lines": 12,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "MutantQA_no_share": {
+          "ok": true,
+          "wall_s": 45.668,
+          "total": 97,
+          "killed": 91,
+          "survived": 6,
+          "incompetent": 0,
+          "score_pct": 93.81,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 12,
+            "total_lines": 12,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "MutantQA_ops_all": {
+          "ok": true,
+          "wall_s": 33.6051,
+          "total": 97,
+          "killed": 81,
+          "survived": 16,
+          "incompetent": 0,
+          "score_pct": 83.51,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 12,
+            "total_lines": 12,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "Random10": {
+          "ok": true,
+          "wall_s": 51.5253,
+          "total": 97,
+          "killed": 76,
+          "survived": 21,
+          "incompetent": 0,
+          "score_pct": 78.35,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 12,
+            "total_lines": 12,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "Matched": {
+          "ok": true,
+          "wall_s": 47.4766,
+          "total": 97,
+          "killed": 54,
+          "survived": 43,
+          "incompetent": 0,
+          "score_pct": 55.67,
+          "coverage": {
+            "ok": true,
+            "line_pct": 91.67,
+            "branch_pct": 83.33,
+            "covered_lines": 11,
+            "total_lines": 12,
+            "covered_branches": 5,
+            "total_branches": 6
+          }
+        },
+        "Hypothesis_10": {
+          "ok": true,
+          "wall_s": 45.4842,
+          "total": 97,
+          "killed": 84,
+          "survived": 13,
+          "incompetent": 0,
+          "score_pct": 86.6,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 12,
+            "total_lines": 12,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        },
+        "Hypothesis_50": {
+          "ok": true,
+          "wall_s": 47.6513,
+          "total": 97,
+          "killed": 91,
+          "survived": 6,
+          "incompetent": 0,
+          "score_pct": 93.81,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 12,
+            "total_lines": 12,
+            "covered_branches": 6,
+            "total_branches": 6
+          }
+        }
+      }
+    },
+    "quicksort": {
+      "cosmic_ray_mutants": 44,
+      "arms": {
+        "MutantQA_anneal": {
+          "ok": true,
+          "wall_s": 3.2232,
+          "total": 44,
+          "killed": 43,
+          "survived": 1,
+          "incompetent": 0,
+          "score_pct": 97.73,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "MutantQA_no_share": {
+          "ok": true,
+          "wall_s": 3.4082,
+          "total": 44,
+          "killed": 43,
+          "survived": 1,
+          "incompetent": 0,
+          "score_pct": 97.73,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "MutantQA_ops_all": {
+          "ok": true,
+          "wall_s": 3.2708,
+          "total": 44,
+          "killed": 43,
+          "survived": 1,
+          "incompetent": 0,
+          "score_pct": 97.73,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "Random10": {
+          "ok": true,
+          "wall_s": 3.3418,
+          "total": 44,
+          "killed": 43,
+          "survived": 1,
+          "incompetent": 0,
+          "score_pct": 97.73,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "Matched": {
+          "ok": true,
+          "wall_s": 3.2125,
+          "total": 44,
+          "killed": 26,
+          "survived": 18,
+          "incompetent": 0,
+          "score_pct": 59.09,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "Hypothesis_10": {
+          "ok": true,
+          "wall_s": 3.3255,
+          "total": 44,
+          "killed": 43,
+          "survived": 1,
+          "incompetent": 0,
+          "score_pct": 97.73,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "Hypothesis_50": {
+          "ok": true,
+          "wall_s": 3.4244,
+          "total": 44,
+          "killed": 43,
+          "survived": 1,
+          "incompetent": 0,
+          "score_pct": 97.73,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        },
+        "Pynguin_0.48": {
+          "ok": true,
+          "wall_s": 21.0364,
+          "total": 44,
+          "killed": 24,
+          "survived": 20,
+          "incompetent": 0,
+          "score_pct": 54.55,
+          "coverage": {
+            "ok": true,
+            "line_pct": 100.0,
+            "branch_pct": 100.0,
+            "covered_lines": 8,
+            "total_lines": 8,
+            "covered_branches": 2,
+            "total_branches": 2
+          }
+        }
+      }
+    }
+  }
+}

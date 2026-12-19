@@ -1,0 +1,6313 @@
+{
+  "track": "T3A_bugsinpy_dev_8",
+  "python": "3.12.16 (main, Nov 17 2026, 23:02:19) [GCC 13.3.0]",
+  "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+  "bugsinpy_sha": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+  "revisions": {
+    "B1": "0c225981a5e7bf9ee3c33e126b1e19f834c9e383",
+    "CURRENT": "0473a803e3ec859b6d35e9d6555602f11396a16e"
+  },
+  "adapter_sha256": "b8b17fe36fc3f2f906dc294c50899a138f3a3c04ad80ddb3b4fcfa81247fa5d0",
+  "summary": {
+    "MutantQA_CUR_anneal": {
+      "trials": 24,
+      "trial_hits": 13,
+      "unique_defects": 6,
+      "total_defects": 8,
+      "unique_defect_list": [
+        "tqdm#2:format_meter",
+        "youtube-dl#11:str_to_int",
+        "youtube-dl#13:urljoin",
+        "youtube-dl#27:parse_dfxp_time_expr",
+        "youtube-dl#29:unified_strdate",
+        "youtube-dl#33:parse_iso8601"
+      ],
+      "median_wall_s": 2.66,
+      "p95_wall_s": 26.2866,
+      "total_cases": 103,
+      "total_supplemental": 0
+    },
+    "MutantQA_CUR_no_share": {
+      "trials": 24,
+      "trial_hits": 14,
+      "unique_defects": 6,
+      "total_defects": 8,
+      "unique_defect_list": [
+        "tqdm#2:format_meter",
+        "youtube-dl#11:str_to_int",
+        "youtube-dl#13:urljoin",
+        "youtube-dl#27:parse_dfxp_time_expr",
+        "youtube-dl#29:unified_strdate",
+        "youtube-dl#33:parse_iso8601"
+      ],
+      "median_wall_s": 1.9386,
+      "p95_wall_s": 17.262,
+      "total_cases": 315,
+      "total_supplemental": 0
+    },
+    "MutantQA_CUR_sup_novel": {
+      "trials": 24,
+      "trial_hits": 16,
+      "unique_defects": 7,
+      "total_defects": 8,
+      "unique_defect_list": [
+        "tqdm#2:format_meter",
+        "youtube-dl#11:str_to_int",
+        "youtube-dl#13:urljoin",
+        "youtube-dl#27:parse_dfxp_time_expr",
+        "youtube-dl#29:unified_strdate",
+        "youtube-dl#33:parse_iso8601",
+        "youtube-dl#35:unified_strdate"
+      ],
+      "median_wall_s": 2.5588,
+      "p95_wall_s": 26.7037,
+      "total_cases": 108,
+      "total_supplemental": 5
+    },
+    "MutantQA_CUR_sup_novel_noshare": {
+      "trials": 24,
+      "trial_hits": 17,
+      "unique_defects": 7,
+      "total_defects": 8,
+      "unique_defect_list": [
+        "tqdm#2:format_meter",
+        "youtube-dl#11:str_to_int",
+        "youtube-dl#13:urljoin",
+        "youtube-dl#27:parse_dfxp_time_expr",
+        "youtube-dl#29:unified_strdate",
+        "youtube-dl#33:parse_iso8601",
+        "youtube-dl#35:unified_strdate"
+      ],
+      "median_wall_s": 1.8771,
+      "p95_wall_s": 17.4056,
+      "total_cases": 320,
+      "total_supplemental": 5
+    },
+    "MutantQA_CUR_sup_random": {
+      "trials": 24,
+      "trial_hits": 13,
+      "unique_defects": 6,
+      "total_defects": 8,
+      "unique_defect_list": [
+        "tqdm#2:format_meter",
+        "youtube-dl#11:str_to_int",
+        "youtube-dl#13:urljoin",
+        "youtube-dl#27:parse_dfxp_time_expr",
+        "youtube-dl#29:unified_strdate",
+        "youtube-dl#33:parse_iso8601"
+      ],
+      "median_wall_s": 2.5445,
+      "p95_wall_s": 27.1721,
+      "total_cases": 115,
+      "total_supplemental": 12
+    },
+    "MutantQA_CUR_ops_all": {
+      "trials": 24,
+      "trial_hits": 14,
+      "unique_defects": 7,
+      "total_defects": 8,
+      "unique_defect_list": [
+        "tqdm#2:format_meter",
+        "youtube-dl#11:str_to_int",
+        "youtube-dl#13:urljoin",
+        "youtube-dl#27:parse_dfxp_time_expr",
+        "youtube-dl#29:unified_strdate",
+        "youtube-dl#33:parse_iso8601",
+        "youtube-dl#35:unified_strdate"
+      ],
+      "median_wall_s": 3.2564,
+      "p95_wall_s": 34.1414,
+      "total_cases": 107,
+      "total_supplemental": 0
+    },
+    "Random10": {
+      "trials": 24,
+      "trial_hits": 18,
+      "unique_defects": 7,
+      "total_defects": 8,
+      "unique_defect_list": [
+        "tqdm#2:format_meter",
+        "youtube-dl#11:str_to_int",
+        "youtube-dl#13:urljoin",
+        "youtube-dl#27:parse_dfxp_time_expr",
+        "youtube-dl#29:unified_strdate",
+        "youtube-dl#33:parse_iso8601",
+        "youtube-dl#35:unified_strdate"
+      ],
+      "median_wall_s": 0.0001,
+      "p95_wall_s": 0.0002,
+      "total_cases": 240,
+      "total_supplemental": 0
+    },
+    "Matched": {
+      "trials": 24,
+      "trial_hits": 10,
+      "unique_defects": 4,
+      "total_defects": 8,
+      "unique_defect_list": [
+        "tqdm#2:format_meter",
+        "youtube-dl#27:parse_dfxp_time_expr",
+        "youtube-dl#33:parse_iso8601",
+        "youtube-dl#35:unified_strdate"
+      ],
+      "median_wall_s": 0.0001,
+      "p95_wall_s": 0.0002,
+      "total_cases": 103,
+      "total_supplemental": 0
+    },
+    "Hypothesis_10": {
+      "trials": 24,
+      "trial_hits": 17,
+      "unique_defects": 6,
+      "total_defects": 8,
+      "unique_defect_list": [
+        "tqdm#2:format_meter",
+        "youtube-dl#11:str_to_int",
+        "youtube-dl#27:parse_dfxp_time_expr",
+        "youtube-dl#29:unified_strdate",
+        "youtube-dl#33:parse_iso8601",
+        "youtube-dl#35:unified_strdate"
+      ],
+      "median_wall_s": 0.0311,
+      "p95_wall_s": 0.1129,
+      "total_cases": 240,
+      "total_supplemental": 0
+    },
+    "Hypothesis_50": {
+      "trials": 24,
+      "trial_hits": 20,
+      "unique_defects": 7,
+      "total_defects": 8,
+      "unique_defect_list": [
+        "tqdm#2:format_meter",
+        "youtube-dl#11:str_to_int",
+        "youtube-dl#13:urljoin",
+        "youtube-dl#27:parse_dfxp_time_expr",
+        "youtube-dl#29:unified_strdate",
+        "youtube-dl#33:parse_iso8601",
+        "youtube-dl#35:unified_strdate"
+      ],
+      "median_wall_s": 0.1485,
+      "p95_wall_s": 0.2109,
+      "total_cases": 1146,
+      "total_supplemental": 0
+    }
+  },
+  "jaccard_trials": {
+    "MutantQA_CUR_anneal": {
+      "MutantQA_CUR_anneal": 1.0,
+      "MutantQA_CUR_no_share": 0.9286,
+      "MutantQA_CUR_sup_novel": 0.8125,
+      "MutantQA_CUR_sup_novel_noshare": 0.7647,
+      "MutantQA_CUR_sup_random": 1.0,
+      "MutantQA_CUR_ops_all": 0.9286,
+      "Random10": 0.6316,
+      "Matched": 0.4375,
+      "Hypothesis_10": 0.6667,
+      "Hypothesis_50": 0.65
+    },
+    "MutantQA_CUR_no_share": {
+      "MutantQA_CUR_anneal": 0.9286,
+      "MutantQA_CUR_no_share": 1.0,
+      "MutantQA_CUR_sup_novel": 0.7647,
+      "MutantQA_CUR_sup_novel_noshare": 0.8235,
+      "MutantQA_CUR_sup_random": 0.9286,
+      "MutantQA_CUR_ops_all": 0.8667,
+      "Random10": 0.6,
+      "Matched": 0.4118,
+      "Hypothesis_10": 0.6316,
+      "Hypothesis_50": 0.619
+    },
+    "MutantQA_CUR_sup_novel": {
+      "MutantQA_CUR_anneal": 0.8125,
+      "MutantQA_CUR_no_share": 0.7647,
+      "MutantQA_CUR_sup_novel": 1.0,
+      "MutantQA_CUR_sup_novel_noshare": 0.9412,
+      "MutantQA_CUR_sup_random": 0.8125,
+      "MutantQA_CUR_ops_all": 0.875,
+      "Random10": 0.7895,
+      "Matched": 0.625,
+      "Hypothesis_10": 0.8333,
+      "Hypothesis_50": 0.8
+    },
+    "MutantQA_CUR_sup_novel_noshare": {
+      "MutantQA_CUR_anneal": 0.7647,
+      "MutantQA_CUR_no_share": 0.8235,
+      "MutantQA_CUR_sup_novel": 0.9412,
+      "MutantQA_CUR_sup_novel_noshare": 1.0,
+      "MutantQA_CUR_sup_random": 0.7647,
+      "MutantQA_CUR_ops_all": 0.8235,
+      "Random10": 0.75,
+      "Matched": 0.5882,
+      "Hypothesis_10": 0.7895,
+      "Hypothesis_50": 0.7619
+    },
+    "MutantQA_CUR_sup_random": {
+      "MutantQA_CUR_anneal": 1.0,
+      "MutantQA_CUR_no_share": 0.9286,
+      "MutantQA_CUR_sup_novel": 0.8125,
+      "MutantQA_CUR_sup_novel_noshare": 0.7647,
+      "MutantQA_CUR_sup_random": 1.0,
+      "MutantQA_CUR_ops_all": 0.9286,
+      "Random10": 0.6316,
+      "Matched": 0.4375,
+      "Hypothesis_10": 0.6667,
+      "Hypothesis_50": 0.65
+    },
+    "MutantQA_CUR_ops_all": {
+      "MutantQA_CUR_anneal": 0.9286,
+      "MutantQA_CUR_no_share": 0.8667,
+      "MutantQA_CUR_sup_novel": 0.875,
+      "MutantQA_CUR_sup_novel_noshare": 0.8235,
+      "MutantQA_CUR_sup_random": 0.9286,
+      "MutantQA_CUR_ops_all": 1.0,
+      "Random10": 0.6842,
+      "Matched": 0.5,
+      "Hypothesis_10": 0.7222,
+      "Hypothesis_50": 0.7
+    },
+    "Random10": {
+      "MutantQA_CUR_anneal": 0.6316,
+      "MutantQA_CUR_no_share": 0.6,
+      "MutantQA_CUR_sup_novel": 0.7895,
+      "MutantQA_CUR_sup_novel_noshare": 0.75,
+      "MutantQA_CUR_sup_random": 0.6316,
+      "MutantQA_CUR_ops_all": 0.6842,
+      "Random10": 1.0,
+      "Matched": 0.5556,
+      "Hypothesis_10": 0.8421,
+      "Hypothesis_50": 0.9
+    },
+    "Matched": {
+      "MutantQA_CUR_anneal": 0.4375,
+      "MutantQA_CUR_no_share": 0.4118,
+      "MutantQA_CUR_sup_novel": 0.625,
+      "MutantQA_CUR_sup_novel_noshare": 0.5882,
+      "MutantQA_CUR_sup_random": 0.4375,
+      "MutantQA_CUR_ops_all": 0.5,
+      "Random10": 0.5556,
+      "Matched": 1.0,
+      "Hypothesis_10": 0.5882,
+      "Hypothesis_50": 0.5
+    },
+    "Hypothesis_10": {
+      "MutantQA_CUR_anneal": 0.6667,
+      "MutantQA_CUR_no_share": 0.6316,
+      "MutantQA_CUR_sup_novel": 0.8333,
+      "MutantQA_CUR_sup_novel_noshare": 0.7895,
+      "MutantQA_CUR_sup_random": 0.6667,
+      "MutantQA_CUR_ops_all": 0.7222,
+      "Random10": 0.8421,
+      "Matched": 0.5882,
+      "Hypothesis_10": 1.0,
+      "Hypothesis_50": 0.85
+    },
+    "Hypothesis_50": {
+      "MutantQA_CUR_anneal": 0.65,
+      "MutantQA_CUR_no_share": 0.619,
+      "MutantQA_CUR_sup_novel": 0.8,
+      "MutantQA_CUR_sup_novel_noshare": 0.7619,
+      "MutantQA_CUR_sup_random": 0.65,
+      "MutantQA_CUR_ops_all": 0.7,
+      "Random10": 0.9,
+      "Matched": 0.5,
+      "Hypothesis_10": 0.85,
+      "Hypothesis_50": 1.0
+    }
+  },
+  "locality_control_tqdm9": [
+    {
+      "arm": "resampling_random",
+      "seed": 42,
+      "hit": false,
+      "cases_count": 5,
+      "wall_s": 1.3206,
+      "killed_after": 13,
+      "mutants": 21
+    },
+    {
+      "arm": "resampling_random",
+      "seed": 43,
+      "hit": true,
+      "cases_count": 4,
+      "wall_s": 1.2652,
+      "killed_after": 13,
+      "mutants": 21
+    },
+    {
+      "arm": "resampling_random",
+      "seed": 44,
+      "hit": false,
+      "cases_count": 6,
+      "wall_s": 1.2828,
+      "killed_after": 12,
+      "mutants": 21
+    },
+    {
+      "arm": "resampling_anneal",
+      "seed": 42,
+      "hit": false,
+      "cases_count": 5,
+      "wall_s": 1.2954,
+      "killed_after": 13,
+      "mutants": 21
+    },
+    {
+      "arm": "resampling_anneal",
+      "seed": 43,
+      "hit": false,
+      "cases_count": 5,
+      "wall_s": 1.3845,
+      "killed_after": 13,
+      "mutants": 21
+    },
+    {
+      "arm": "resampling_anneal",
+      "seed": 44,
+      "hit": false,
+      "cases_count": 6,
+      "wall_s": 1.4151,
+      "killed_after": 12,
+      "mutants": 21
+    },
+    {
+      "arm": "resampling_genetic",
+      "seed": 42,
+      "hit": false,
+      "cases_count": 6,
+      "wall_s": 1.4713,
+      "killed_after": 12,
+      "mutants": 21
+    },
+    {
+      "arm": "resampling_genetic",
+      "seed": 43,
+      "hit": false,
+      "cases_count": 5,
+      "wall_s": 1.3555,
+      "killed_after": 13,
+      "mutants": 21
+    },
+    {
+      "arm": "resampling_genetic",
+      "seed": 44,
+      "hit": false,
+      "cases_count": 6,
+      "wall_s": 1.3878,
+      "killed_after": 12,
+      "mutants": 21
+    },
+    {
+      "arm": "local_random",
+      "seed": 42,
+      "hit": false,
+      "cases_count": 5,
+      "wall_s": 1.2781,
+      "killed_after": 13,
+      "mutants": 21
+    },
+    {
+      "arm": "local_random",
+      "seed": 43,
+      "hit": true,
+      "cases_count": 4,
+      "wall_s": 1.3748,
+      "killed_after": 13,
+      "mutants": 21
+    },
+    {
+      "arm": "local_random",
+      "seed": 44,
+      "hit": false,
+      "cases_count": 6,
+      "wall_s": 1.3368,
+      "killed_after": 12,
+      "mutants": 21
+    },
+    {
+      "arm": "local_anneal",
+      "seed": 42,
+      "hit": true,
+      "cases_count": 8,
+      "wall_s": 1.2978,
+      "killed_after": 18,
+      "mutants": 21
+    },
+    {
+      "arm": "local_anneal",
+      "seed": 43,
+      "hit": false,
+      "cases_count": 6,
+      "wall_s": 1.345,
+      "killed_after": 16,
+      "mutants": 21
+    },
+    {
+      "arm": "local_anneal",
+      "seed": 44,
+      "hit": false,
+      "cases_count": 7,
+      "wall_s": 1.3118,
+      "killed_after": 17,
+      "mutants": 21
+    },
+    {
+      "arm": "local_genetic",
+      "seed": 42,
+      "hit": true,
+      "cases_count": 6,
+      "wall_s": 1.3154,
+      "killed_after": 16,
+      "mutants": 21
+    },
+    {
+      "arm": "local_genetic",
+      "seed": 43,
+      "hit": true,
+      "cases_count": 6,
+      "wall_s": 1.3618,
+      "killed_after": 16,
+      "mutants": 21
+    },
+    {
+      "arm": "local_genetic",
+      "seed": 44,
+      "hit": true,
+      "cases_count": 6,
+      "wall_s": 1.3701,
+      "killed_after": 16,
+      "mutants": 21
+    }
+  ],
+  "rows": [
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.3402,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": false,
+      "cases_count": 12,
+      "unique_cases": 12,
+      "supplemental_count": 0,
+      "wall_s": 1.343,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.3374,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": false,
+      "cases_count": 12,
+      "unique_cases": 12,
+      "supplemental_count": 0,
+      "wall_s": 1.2795,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 7,
+      "unique_cases": 7,
+      "supplemental_count": 1,
+      "wall_s": 1.2933,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.3987,
+      "mutants": 22,
+      "killed_after": 13,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 42,
+      "arm": "Random10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 42,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.1129,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "hit": false,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.0875,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 1.2689,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": false,
+      "cases_count": 12,
+      "unique_cases": 12,
+      "supplemental_count": 0,
+      "wall_s": 1.3123,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": false,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 1.3139,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": false,
+      "cases_count": 12,
+      "unique_cases": 12,
+      "supplemental_count": 0,
+      "wall_s": 1.3528,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 1,
+      "wall_s": 1.2948,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": false,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 1.2538,
+      "mutants": 22,
+      "killed_after": 13,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 43,
+      "arm": "Random10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 43,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0184,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "hit": false,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.0893,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.244,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": false,
+      "cases_count": 12,
+      "unique_cases": 12,
+      "supplemental_count": 0,
+      "wall_s": 1.2474,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.2883,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": false,
+      "cases_count": 12,
+      "unique_cases": 12,
+      "supplemental_count": 0,
+      "wall_s": 1.2135,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 7,
+      "unique_cases": 7,
+      "supplemental_count": 1,
+      "wall_s": 1.3761,
+      "mutants": 21,
+      "killed_after": 12,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 1.3343,
+      "mutants": 22,
+      "killed_after": 13,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 44,
+      "arm": "Random10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 44,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0228,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 9,
+      "task": "tqdm#9:format_sizeof",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "hit": false,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.085,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.188,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.97,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.1282,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.0216,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.2036,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.1641,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 42,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            619176
+          ],
+          "fixed": [
+            "value",
+            619176
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 42,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0256,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0
+          ],
+          "fixed": [
+            "value",
+            0
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1369,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0
+          ],
+          "fixed": [
+            "value",
+            0
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.1767,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": [
+        {
+          "args": [
+            787124
+          ],
+          "fixed": [
+            "value",
+            787124
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.9411,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": [
+        {
+          "args": [
+            787124
+          ],
+          "fixed": [
+            "value",
+            787124
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.2382,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": [
+        {
+          "args": [
+            787124
+          ],
+          "fixed": [
+            "value",
+            787124
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.9839,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": [
+        {
+          "args": [
+            787124
+          ],
+          "fixed": [
+            "value",
+            787124
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.1137,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": [
+        {
+          "args": [
+            787124
+          ],
+          "fixed": [
+            "value",
+            787124
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.1368,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": [
+        {
+          "args": [
+            787124
+          ],
+          "fixed": [
+            "value",
+            787124
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 43,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            475203
+          ],
+          "fixed": [
+            "value",
+            475203
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 43,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0216,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0
+          ],
+          "fixed": [
+            "value",
+            0
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1044,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0
+          ],
+          "fixed": [
+            "value",
+            0
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.238,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.9826,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.1931,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.9669,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.125,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 1.166,
+      "mutants": 1,
+      "killed_after": 1,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 44,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            185247
+          ],
+          "fixed": [
+            "value",
+            185247
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 44,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 1,
+      "unique_cases": 1,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0221,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0
+          ],
+          "fixed": [
+            "value",
+            0
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 11,
+      "task": "youtube-dl#11:str_to_int",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1023,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0
+          ],
+          "fixed": [
+            "value",
+            0
+          ],
+          "buggy": [
+            "exception",
+            "TypeError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.1615,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": false,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 1.5504,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.958,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": false,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 1.5541,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.1201,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.4094,
+      "mutants": 7,
+      "killed_after": 7,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 42,
+      "arm": "Random10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 42,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0329,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 32,
+      "unique_cases": 32,
+      "supplemental_count": 0,
+      "wall_s": 0.0433,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            null,
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.0844,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "",
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.4378,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "",
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.9978,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "",
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.5001,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "",
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.0052,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "",
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 2.33,
+      "mutants": 7,
+      "killed_after": 7,
+      "example_hit": [
+        {
+          "args": [
+            "",
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 43,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            null,
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 43,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0253,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 32,
+      "unique_cases": 32,
+      "supplemental_count": 0,
+      "wall_s": 0.0311,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "",
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.0172,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": false,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 1.4268,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 1.96,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": false,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 1.521,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.166,
+      "mutants": 5,
+      "killed_after": 5,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.5677,
+      "mutants": 7,
+      "killed_after": 7,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 44,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            null,
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 44,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0297,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 13,
+      "task": "youtube-dl#13:urljoin",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 32,
+      "unique_cases": 32,
+      "supplemental_count": 0,
+      "wall_s": 0.0287,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            null,
+            "ftp://example.net"
+          ],
+          "fixed": [
+            "value",
+            "ftp://example.net"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 5.1282,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 17,
+      "unique_cases": 17,
+      "supplemental_count": 0,
+      "wall_s": 3.4226,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "07:43:45:50"
+          ],
+          "fixed": [
+            "value",
+            27825.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.9927,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 17,
+      "unique_cases": 17,
+      "supplemental_count": 0,
+      "wall_s": 3.2005,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "07:43:45:50"
+          ],
+          "fixed": [
+            "value",
+            27825.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.6235,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.8029,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 42,
+      "arm": "Random10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 42,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0262,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "hit": false,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1478,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.7905,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "00:12:43:50"
+          ],
+          "fixed": [
+            "value",
+            763.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 17,
+      "unique_cases": 17,
+      "supplemental_count": 0,
+      "wall_s": 3.1743,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "00:12:43:50"
+          ],
+          "fixed": [
+            "value",
+            763.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.6263,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "00:12:43:50"
+          ],
+          "fixed": [
+            "value",
+            763.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 17,
+      "unique_cases": 17,
+      "supplemental_count": 0,
+      "wall_s": 3.0757,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "00:12:43:50"
+          ],
+          "fixed": [
+            "value",
+            763.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.3826,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "00:12:43:50"
+          ],
+          "fixed": [
+            "value",
+            763.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.5577,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "00:12:43:50"
+          ],
+          "fixed": [
+            "value",
+            763.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 43,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "12:24:47:50"
+          ],
+          "fixed": [
+            "value",
+            44687.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 43,
+      "arm": "Matched",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "12:24:47:50"
+          ],
+          "fixed": [
+            "value",
+            44687.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0294,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "09:30:46:50"
+          ],
+          "fixed": [
+            "value",
+            34246.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1805,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "00:00:00:50"
+          ],
+          "fixed": [
+            "value",
+            0.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.753,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "05:53:30:50"
+          ],
+          "fixed": [
+            "value",
+            21210.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 17,
+      "unique_cases": 17,
+      "supplemental_count": 0,
+      "wall_s": 3.2397,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "05:53:30:50"
+          ],
+          "fixed": [
+            "value",
+            21210.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.8224,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "05:53:30:50"
+          ],
+          "fixed": [
+            "value",
+            21210.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 17,
+      "unique_cases": 17,
+      "supplemental_count": 0,
+      "wall_s": 3.2208,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "05:53:30:50"
+          ],
+          "fixed": [
+            "value",
+            21210.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.6894,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "05:53:30:50"
+          ],
+          "fixed": [
+            "value",
+            21210.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.9117,
+      "mutants": 17,
+      "killed_after": 17,
+      "example_hit": [
+        {
+          "args": [
+            "05:53:30:50"
+          ],
+          "fixed": [
+            "value",
+            21210.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 44,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "21:21:38:50"
+          ],
+          "fixed": [
+            "value",
+            76898.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 44,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0311,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "02:05:06:50"
+          ],
+          "fixed": [
+            "value",
+            7506.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 27,
+      "task": "youtube-dl#27:parse_dfxp_time_expr",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1479,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "00:00:00:50"
+          ],
+          "fixed": [
+            "value",
+            0.5
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.8952,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 2.2093,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.8212,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 2.1574,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 1,
+      "wall_s": 2.9122,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 3.8408,
+      "mutants": 12,
+      "killed_after": 8,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 42,
+      "arm": "Random10",
+      "hit": false,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 42,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0323,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1508,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.7836,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 2.1367,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.7357,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 1.9957,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 1,
+      "wall_s": 2.6347,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 3.7296,
+      "mutants": 12,
+      "killed_after": 8,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 43,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 43,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0311,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1682,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.8107,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 2.1493,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 2.8973,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 2.0875,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 1,
+      "wall_s": 2.8003,
+      "mutants": 8,
+      "killed_after": 5,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 3.8672,
+      "mutants": 12,
+      "killed_after": 8,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 44,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 44,
+      "arm": "Matched",
+      "hit": false,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0298,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 29,
+      "task": "youtube-dl#29:unified_strdate",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1476,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "unknown"
+          ],
+          "fixed": [
+            "value",
+            null
+          ],
+          "buggy": [
+            "value",
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 4.7784,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2016-01-07T03:04:25.501Z"
+          ],
+          "fixed": [
+            "value",
+            1452135865
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 13,
+      "unique_cases": 13,
+      "supplemental_count": 0,
+      "wall_s": 2.7295,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2016-01-07T03:04:25.501Z"
+          ],
+          "fixed": [
+            "value",
+            1452135865
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 3.8898,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2016-01-07T03:04:25.501Z"
+          ],
+          "fixed": [
+            "value",
+            1452135865
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 13,
+      "unique_cases": 13,
+      "supplemental_count": 0,
+      "wall_s": 2.6492,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2016-01-07T03:04:25.501Z"
+          ],
+          "fixed": [
+            "value",
+            1452135865
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 3.9041,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2016-01-07T03:04:25.501Z"
+          ],
+          "fixed": [
+            "value",
+            1452135865
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 5,
+      "unique_cases": 5,
+      "supplemental_count": 0,
+      "wall_s": 3.9152,
+      "mutants": 14,
+      "killed_after": 14,
+      "example_hit": [
+        {
+          "args": [
+            "2016-01-07T03:04:25.501Z"
+          ],
+          "fixed": [
+            "value",
+            1452135865
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 42,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "1996-11-24T17:05:37.501Z"
+          ],
+          "fixed": [
+            "value",
+            848855137
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 42,
+      "arm": "Matched",
+      "hit": true,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "1996-11-24T17:05:37.501Z"
+          ],
+          "fixed": [
+            "value",
+            848855137
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.032,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "1997-09-03T00:30:11.501+01:00"
+          ],
+          "fixed": [
+            "value",
+            873243011
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.2093,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "1997-09-03T00:30:11.501+01:00"
+          ],
+          "fixed": [
+            "value",
+            873243011
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 3.7017,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2017-11-13T15:36:40.1234-0500"
+          ],
+          "fixed": [
+            "value",
+            1510605400
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 13,
+      "unique_cases": 13,
+      "supplemental_count": 0,
+      "wall_s": 2.5085,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2017-11-13T15:36:40.1234-0500"
+          ],
+          "fixed": [
+            "value",
+            1510605400
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.0427,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2017-11-13T15:36:40.1234-0500"
+          ],
+          "fixed": [
+            "value",
+            1510605400
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 13,
+      "unique_cases": 13,
+      "supplemental_count": 0,
+      "wall_s": 2.6923,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2017-11-13T15:36:40.1234-0500"
+          ],
+          "fixed": [
+            "value",
+            1510605400
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 3.9916,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2017-11-13T15:36:40.1234-0500"
+          ],
+          "fixed": [
+            "value",
+            1510605400
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 4.2369,
+      "mutants": 14,
+      "killed_after": 14,
+      "example_hit": [
+        {
+          "args": [
+            "2017-11-13T15:36:40.1234-0500"
+          ],
+          "fixed": [
+            "value",
+            1510605400
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 43,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0002,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "1992-05-23T04:29:23.1234-0500"
+          ],
+          "fixed": [
+            "value",
+            706613363
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 43,
+      "arm": "Matched",
+      "hit": true,
+      "cases_count": 4,
+      "unique_cases": 4,
+      "supplemental_count": 0,
+      "wall_s": 0.0002,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "1992-05-23T04:29:23.1234-0500"
+          ],
+          "fixed": [
+            "value",
+            706613363
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0448,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "2021-09-17T12:37:53.501Z"
+          ],
+          "fixed": [
+            "value",
+            1631882273
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1565,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "2021-09-17T12:37:53.501Z"
+          ],
+          "fixed": [
+            "value",
+            1631882273
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 7,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 3.9905,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2020-08-08T19:09:58.501Z"
+          ],
+          "fixed": [
+            "value",
+            1596913798
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 13,
+      "unique_cases": 13,
+      "supplemental_count": 0,
+      "wall_s": 2.8172,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2020-08-08T19:09:58.501Z"
+          ],
+          "fixed": [
+            "value",
+            1596913798
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 7,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 4.0704,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2020-08-08T19:09:58.501Z"
+          ],
+          "fixed": [
+            "value",
+            1596913798
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 13,
+      "unique_cases": 13,
+      "supplemental_count": 0,
+      "wall_s": 2.8423,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2020-08-08T19:09:58.501Z"
+          ],
+          "fixed": [
+            "value",
+            1596913798
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 7,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 3.8637,
+      "mutants": 13,
+      "killed_after": 13,
+      "example_hit": [
+        {
+          "args": [
+            "2020-08-08T19:09:58.501Z"
+          ],
+          "fixed": [
+            "value",
+            1596913798
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 7,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 4.2639,
+      "mutants": 14,
+      "killed_after": 14,
+      "example_hit": [
+        {
+          "args": [
+            "2020-08-08T19:09:58.501Z"
+          ],
+          "fixed": [
+            "value",
+            1596913798
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 44,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "2000-09-23T09:44:40.501-0500"
+          ],
+          "fixed": [
+            "value",
+            969720280
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 44,
+      "arm": "Matched",
+      "hit": true,
+      "cases_count": 7,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "2000-09-23T09:44:40.501-0500"
+          ],
+          "fixed": [
+            "value",
+            969720280
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.031,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "2007-03-01T00:30:41.501Z"
+          ],
+          "fixed": [
+            "value",
+            1172709041
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 33,
+      "task": "youtube-dl#33:parse_iso8601",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1743,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "2007-03-01T00:30:41.501Z"
+          ],
+          "fixed": [
+            "value",
+            1172709041
+          ],
+          "buggy": [
+            "exception",
+            "ValueError"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 2.5363,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.7406,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 2.3819,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": [
+        {
+          "args": [
+            "10/10/2006 05:18:54 +0100"
+          ],
+          "fixed": [
+            "value",
+            "20061010"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 1.6841,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": [
+        {
+          "args": [
+            "10/10/2006 05:18:54 +0100"
+          ],
+          "fixed": [
+            "value",
+            "20061010"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 2.3772,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 2.7831,
+      "mutants": 7,
+      "killed_after": 3,
+      "example_hit": [
+        {
+          "args": [
+            "26/01/1996 20:36:59"
+          ],
+          "fixed": [
+            "value",
+            "19960126"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 42,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "24/11/1996 17:05:37"
+          ],
+          "fixed": [
+            "value",
+            "19961124"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 42,
+      "arm": "Matched",
+      "hit": true,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "24/11/1996 17:05:37"
+          ],
+          "fixed": [
+            "value",
+            "19961124"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0317,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "03/09/1997 00:30:11"
+          ],
+          "fixed": [
+            "value",
+            "19970903"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1522,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "03/09/1997 00:30:11"
+          ],
+          "fixed": [
+            "value",
+            "19970903"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 2.2144,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.6743,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 2.2953,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": [
+        {
+          "args": [
+            "17/05/1998 15:46:48 +0100"
+          ],
+          "fixed": [
+            "value",
+            "19980517"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 1.6707,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": [
+        {
+          "args": [
+            "17/05/1998 15:46:48 +0100"
+          ],
+          "fixed": [
+            "value",
+            "19980517"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 2.4543,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 2.6585,
+      "mutants": 7,
+      "killed_after": 3,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 43,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0002,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "20/08/1996 15:38:01 +0100"
+          ],
+          "fixed": [
+            "value",
+            "19960820"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 43,
+      "arm": "Matched",
+      "hit": true,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 0.0002,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "20/08/1996 15:38:01 +0100"
+          ],
+          "fixed": [
+            "value",
+            "19960820"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0321,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "12/06/2013 08:52:34 +0100"
+          ],
+          "fixed": [
+            "value",
+            "20130612"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1491,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "12/06/2013 08:52:34 +0100"
+          ],
+          "fixed": [
+            "value",
+            "20130612"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 2.2306,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": false,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 1.7091,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 2.3279,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": [
+        {
+          "args": [
+            "26/04/1999 11:14:23 +0100"
+          ],
+          "fixed": [
+            "value",
+            "19990426"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 1.7586,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": [
+        {
+          "args": [
+            "26/04/1999 11:14:23 +0100"
+          ],
+          "fixed": [
+            "value",
+            "19990426"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 1,
+      "wall_s": 2.3277,
+      "mutants": 5,
+      "killed_after": 2,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": false,
+      "cases_count": 3,
+      "unique_cases": 3,
+      "supplemental_count": 0,
+      "wall_s": 2.5901,
+      "mutants": 7,
+      "killed_after": 3,
+      "example_hit": []
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 44,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "10/04/2014 00:14:07 +0100"
+          ],
+          "fixed": [
+            "value",
+            "20140410"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 44,
+      "arm": "Matched",
+      "hit": true,
+      "cases_count": 2,
+      "unique_cases": 2,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "10/04/2014 00:14:07 +0100"
+          ],
+          "fixed": [
+            "value",
+            "20140410"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0371,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "03/12/1990 04:40:58"
+          ],
+          "fixed": [
+            "value",
+            "19901203"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "youtube-dl",
+      "bug_id": 35,
+      "task": "youtube-dl#35:unified_strdate",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.1807,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            "13/04/2003 19:10:39 +0100"
+          ],
+          "fixed": [
+            "value",
+            "20030413"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 42,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 9,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 26.2866,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            145,
+            274,
+            404,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 145/274 [06:44<05:59,  2.79s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 42,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 51,
+      "unique_cases": 51,
+      "supplemental_count": 0,
+      "wall_s": 17.262,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            53,
+            337,
+            115,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 16%|\u2588\u258c        | 53/337 [01:55<10:16,  2.17s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 1,
+      "wall_s": 27.09,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            145,
+            274,
+            404,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 145/274 [06:44<05:59,  2.79s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 52,
+      "unique_cases": 52,
+      "supplemental_count": 1,
+      "wall_s": 17.4056,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            53,
+            337,
+            115,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 16%|\u2588\u258c        | 53/337 [01:55<10:16,  2.17s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 42,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 1,
+      "wall_s": 27.1721,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            145,
+            274,
+            404,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 145/274 [06:44<05:59,  2.79s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 42,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 8,
+      "unique_cases": 8,
+      "supplemental_count": 0,
+      "wall_s": 35.756,
+      "mutants": 119,
+      "killed_after": 64,
+      "example_hit": [
+        {
+          "args": [
+            180,
+            340,
+            300,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 180/340 [05:00<04:26,  1.67s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 42,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            28,
+            126,
+            72,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 22%|\u2588\u2588\u258f       | 28/126 [01:12<04:12,  2.57s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 42,
+      "arm": "Matched",
+      "hit": true,
+      "cases_count": 9,
+      "unique_cases": 9,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            28,
+            126,
+            72,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 22%|\u2588\u2588\u258f       | 28/126 [01:12<04:12,  2.57s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 42,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.1243,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0,
+            1,
+            1,
+            null
+          ],
+          "fixed": [
+            "value",
+            "  0%|          | 0/1 [00:01<?, ?it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 42,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.2109,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0,
+            1,
+            1,
+            null
+          ],
+          "fixed": [
+            "value",
+            "  0%|          | 0/1 [00:01<?, ?it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 43,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 7,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 26.8432,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            60,
+            79,
+            101,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 60/79 [01:41<00:31,  1.68s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 43,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 17.2439,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            53,
+            449,
+            17,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 12%|\u2588\u258f        | 53/449 [00:17<02:07,  3.12it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 7,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 26.7037,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            60,
+            79,
+            101,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 60/79 [01:41<00:31,  1.68s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 16.9637,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            53,
+            449,
+            17,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 12%|\u2588\u258f        | 53/449 [00:17<02:07,  3.12it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 43,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 8,
+      "unique_cases": 8,
+      "supplemental_count": 1,
+      "wall_s": 28.7638,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            60,
+            79,
+            101,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 60/79 [01:41<00:31,  1.68s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 43,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 6,
+      "unique_cases": 6,
+      "supplemental_count": 0,
+      "wall_s": 33.725,
+      "mutants": 119,
+      "killed_after": 62,
+      "example_hit": [
+        {
+          "args": [
+            19,
+            22,
+            451,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 19/22 [07:31<01:11, 23.74s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 43,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            236,
+            492,
+            190,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 48%|\u2588\u2588\u2588\u2588\u258a     | 236/492 [03:10<03:26,  1.24it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 43,
+      "arm": "Matched",
+      "hit": true,
+      "cases_count": 7,
+      "unique_cases": 7,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            236,
+            492,
+            190,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 48%|\u2588\u2588\u2588\u2588\u258a     | 236/492 [03:10<03:26,  1.24it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 43,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.047,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0,
+            1,
+            1,
+            null
+          ],
+          "fixed": [
+            "value",
+            "  0%|          | 0/1 [00:01<?, ?it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 43,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.24,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0,
+            1,
+            1,
+            null
+          ],
+          "fixed": [
+            "value",
+            "  0%|          | 0/1 [00:01<?, ?it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 44,
+      "arm": "MutantQA_CUR_anneal",
+      "hit": true,
+      "cases_count": 8,
+      "unique_cases": 8,
+      "supplemental_count": 0,
+      "wall_s": 25.8952,
+      "mutants": 95,
+      "killed_after": 49,
+      "example_hit": [
+        {
+          "args": [
+            363,
+            383,
+            154,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 363/383 [02:34<00:08,  2.36it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 44,
+      "arm": "MutantQA_CUR_no_share",
+      "hit": true,
+      "cases_count": 49,
+      "unique_cases": 49,
+      "supplemental_count": 0,
+      "wall_s": 17.384,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            203,
+            218,
+            435,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 203/218 [07:15<00:32,  2.14s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel",
+      "hit": true,
+      "cases_count": 9,
+      "unique_cases": 9,
+      "supplemental_count": 1,
+      "wall_s": 26.4135,
+      "mutants": 95,
+      "killed_after": 49,
+      "example_hit": [
+        {
+          "args": [
+            363,
+            383,
+            154,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 363/383 [02:34<00:08,  2.36it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_novel_noshare",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 1,
+      "wall_s": 20.0209,
+      "mutants": 95,
+      "killed_after": 51,
+      "example_hit": [
+        {
+          "args": [
+            203,
+            218,
+            435,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 203/218 [07:15<00:32,  2.14s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 44,
+      "arm": "MutantQA_CUR_sup_random",
+      "hit": true,
+      "cases_count": 9,
+      "unique_cases": 9,
+      "supplemental_count": 1,
+      "wall_s": 26.3037,
+      "mutants": 95,
+      "killed_after": 49,
+      "example_hit": [
+        {
+          "args": [
+            363,
+            383,
+            154,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 363/383 [02:34<00:08,  2.36it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 44,
+      "arm": "MutantQA_CUR_ops_all",
+      "hit": true,
+      "cases_count": 8,
+      "unique_cases": 8,
+      "supplemental_count": 0,
+      "wall_s": 34.1414,
+      "mutants": 119,
+      "killed_after": 65,
+      "example_hit": [
+        {
+          "args": [
+            5,
+            38,
+            28,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 13%|\u2588\u258e        | 5/38 [00:28<03:04,  5.60s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 44,
+      "arm": "Random10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            133,
+            210,
+            278,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 63%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 133/210 [04:38<02:40,  2.09s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 44,
+      "arm": "Matched",
+      "hit": true,
+      "cases_count": 8,
+      "unique_cases": 8,
+      "supplemental_count": 0,
+      "wall_s": 0.0001,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            133,
+            210,
+            278,
+            null
+          ],
+          "fixed": [
+            "value",
+            " 63%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 133/210 [04:38<02:40,  2.09s/it]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 44,
+      "arm": "Hypothesis_10",
+      "hit": true,
+      "cases_count": 10,
+      "unique_cases": 10,
+      "supplemental_count": 0,
+      "wall_s": 0.081,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0,
+            1,
+            1,
+            null
+          ],
+          "fixed": [
+            "value",
+            "  0%|          | 0/1 [00:01<?, ?it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "project": "tqdm",
+      "bug_id": 2,
+      "task": "tqdm#2:format_meter",
+      "seed": 44,
+      "arm": "Hypothesis_50",
+      "hit": true,
+      "cases_count": 50,
+      "unique_cases": 50,
+      "supplemental_count": 0,
+      "wall_s": 0.204,
+      "mutants": null,
+      "killed_after": null,
+      "example_hit": [
+        {
+          "args": [
+            0,
+            1,
+            1,
+            null
+          ],
+          "fixed": [
+            "value",
+            "  0%|          | 0/1 [00:01<?, ?it/s]"
+          ],
+          "buggy": [
+            "value",
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}

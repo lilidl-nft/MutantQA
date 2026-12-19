@@ -22,6 +22,10 @@ For runnable examples and agent prompts, see [Agent workflows](agent-workflows.m
 - [Design principles](mintlify/design-principles.mdx) explains what the evidence can establish and where judgment matters.
 - [Architecture decision records](mintlify/architecture-decisions.mdx) tracks design trade-offs, implementation and human review.
 
+## Evaluation reports
+
+- [2026-12-18 independent evaluation (es)](reports/2026-12-18-evaluation/README.md) · [English manifest](reports/2026-12-18-evaluation/RESULTS.md) · [Protocol](reports/2026-12-18-evaluation/protocol.md) — covers Tracks 1–5 (`checkout.py`, 12 `QuixBugs`, `BugsInPy` dev & held-out, `mutmut`/`Cosmic Ray` hidden oracle, and live `deepseek-reasoner` agentic comparison), raw JSON outputs, charts, and scripts backing proposed ADR-015 through ADR-017.
+
 ## Runtime estimates
 
 The checkout example has 32 mutants. With two workers and no separate test suite, all three profiles cover the entire function. The search budget changes how long the agent can spend on each survivor.
