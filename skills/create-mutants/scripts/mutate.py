@@ -27,6 +27,7 @@ import argparse
 import ast
 from decimal import Decimal
 import hashlib
+import io
 import json
 import math
 import operator
@@ -131,7 +132,8 @@ class Text:
 
     def __init__(self, source):
         self.source = source
-        self.lines = source.splitlines(keepends=True)
+        # str.splitlines also breaks at form feeds and U+2028, where Python's parser does not.
+        self.lines = list(io.StringIO(source, newline=""))
         self.starts = [0]
         for line in self.lines:
             self.starts.append(self.starts[-1] + len(line))
@@ -392,6 +394,38 @@ def apply(source, mutant):
     return source[:start] + mutant["replacement"] + source[end:]
 
 
+def mark_valid(source, mutants):
+    """Set each mutant's "valid" flag: does the statement around it still parse?
+
+    Replacements can break syntax only. Parsing one statement instead of the file keeps
+    the cost of a large file proportional to its size.
+    """
+    text = Text(source)
+    statements = sorted((text.span(n) for n in ast.walk(ast.parse(source)) if isinstance(n, ast.stmt)),
+                        key=lambda s: (s[0], -s[1]))
+    around, following = [], 0
+    for m in sorted(mutants, key=lambda m: m["span"]):
+        start, end = m["span"]
+        while following < len(statements) and statements[following][0] <= start:
+            around.append(statements[following])
+            following += 1
+        while around and around[-1][1] < end:
+            around.pop()
+        # A decorator of a top-level function belongs to no statement's span.
+        low, high = around[-1] if around else (0, len(source))
+        code = source[low:start] + m["replacement"] + source[end:high]
+        indent = source[source.rfind("\n", 0, low) + 1:low].rpartition("\f")[2]
+        if code.startswith("elif"):
+            code = code[2:]
+        if indent.isspace():
+            code = "if 1:\n" + indent + code
+        try:
+            ast.parse(code)
+            m["valid"] = True
+        except SyntaxError:
+            m["valid"] = False
+
+
 class Runtime:
     """Switches one mutant on and records reach, infection and distance for it."""
 
@@ -594,12 +628,7 @@ def main():
         mutants, _, _ = build(source, a.function, operators=wanted)
     except SyntaxError as exc:
         fail(f"subject is not valid Python: {exc}")
-    for m in mutants:
-        try:
-            compile(apply(source, m), str(a.subject), "exec", dont_inherit=True)
-            m["valid"] = True
-        except SyntaxError:
-            m["valid"] = False
+    mark_valid(source, mutants)
     if a.emit:
         try:
             a.emit.mkdir(parents=True, exist_ok=False)
