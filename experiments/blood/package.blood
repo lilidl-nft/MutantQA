@@ -1,0 +1,5 @@
+Package {
+    name: "mutantqa"
+    version: "0.0.1"
+    entry: "mutantqa.main"
+}

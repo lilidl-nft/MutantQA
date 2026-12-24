@@ -1,0 +1,112 @@
+/// CPython's `random.Random` for integer seeds, so a seed gives the same search in both versions.
+namespace mutantqa
+
+pub struct PythonRandom {
+    priv state: Vec<u32>
+    priv at: u64
+}
+
+@overflow(wrap)
+pub fn PythonRandom.new(seed: i64) -> PythonRandom {
+    let size: u64 = (if seed < 0 { -seed } else { seed }).to_u64()
+    let key: Vec<u32> = [(size & 4294967295).to_u32()]
+    if size >> 32 != 0 { key.push((size >> 32).to_u32()) }
+    let s: Vec<u32> = Vec.filled(624, 0)
+    s[0] = 19650218
+    for i in 1..624u64 { s[i] = 1812433253 * (s[i - 1] ^ (s[i - 1] >> 30)) + i.to_u32() }
+    let i: u64 = 1
+    let j: u64 = 0
+    for _ in 0..624u64 {
+        s[i] = (s[i] ^ ((s[i - 1] ^ (s[i - 1] >> 30)) * 1664525)) + key[j] + j.to_u32()
+        i += 1
+        j += 1
+        if i == 624 {
+            s[0] = s[623]
+            i = 1
+        }
+        if j == key.len() { j = 0 }
+    }
+    for _ in 0..623u64 {
+        s[i] = (s[i] ^ ((s[i - 1] ^ (s[i - 1] >> 30)) * 1566083941)) - i.to_u32()
+        i += 1
+        if i == 624 {
+            s[0] = s[623]
+            i = 1
+        }
+    }
+    s[0] = 2147483648
+    PythonRandom { state: s, at: 624 }
+}
+
+priv fn PythonRandom.next(mut r: PythonRandom) -> u32 {
+    if r.at == 624 {
+        for i in 0..624u64 {
+            let y = (r.state[i] & 2147483648) | (r.state[(i + 1) % 624] & 2147483647)
+            let mixed = r.state[(i + 397) % 624] ^ (y >> 1)
+            r.state[i] = if y & 1 == 1 { mixed ^ 2567483615 } else { mixed }
+        }
+        r.at = 0
+    }
+    let y = r.state[r.at]
+    r.at += 1
+    y = y ^ (y >> 11)
+    y = y ^ ((y << 7) & 2636928640)
+    y = y ^ ((y << 15) & 4022730752)
+    y ^ (y >> 18)
+}
+
+/// `random()`
+pub fn PythonRandom.unit(mut r: PythonRandom) -> f64 {
+    let a = (r.next() >> 5).to_f64()
+    let b = (r.next() >> 6).to_f64()
+    (a * 67108864.0 + b) / 9007199254740992.0
+}
+
+/// `_randbelow(n)`, which `choice`, `shuffle` and `sample` use.
+pub fn PythonRandom.below(mut r: PythonRandom, n: u64) -> u64 {
+    let bits = 64 - n.leading_zeros().to_u32()
+    while true {
+        let x = (r.next() >> (32 - bits)).to_u64()
+        if x < n { return x }
+    }
+    0
+}
+
+pub fn PythonRandom.shuffle(mut r: PythonRandom, mut xs: Vec<u64>) {
+    let i = xs.len()
+    while i > 1 {
+        i -= 1
+        let j = r.below(i + 1)
+        let x = xs[i]
+        xs[i] = xs[j]
+        xs[j] = x
+    }
+}
+
+/// `sample(range(n), 3)`, or all of it when there are fewer.
+pub fn PythonRandom.three(mut r: PythonRandom, n: u64) -> Vec<u64> {
+    let k = std.num.min(n, 3)
+    let out: Vec<u64> = []
+    if n <= 21 {
+        let pool: Vec<u64> = [i for i in 0..n]
+        for i in 0..k {
+            let j = r.below(n - i)
+            out.push(pool[j])
+            pool[j] = pool[n - i - 1]
+        }
+    } else {
+        for _ in 0..k {
+            let j = r.below(n)
+            while out.contains(j) { j = r.below(n) }
+            out.push(j)
+        }
+    }
+    out
+}
+
+test "same numbers as CPython" {
+    let r = PythonRandom.new(42)
+    assert r.unit() == 0.6394267984578837
+    assert r.unit() == 0.025010755222666936
+    assert r.below(100) == 35
+}

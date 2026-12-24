@@ -1,0 +1,238 @@
+/// Writes JSON exactly as Python's `json.dumps` does, with `indent=2` or on one line.
+namespace mutantqa
+
+pub struct JsonWriter {
+    pub out: std.bytes.Bytes
+    priv depth: u64
+    priv first: bool
+    priv keyed: bool
+    priv pretty: bool
+}
+
+pub fn JsonWriter.new(pretty: bool) -> JsonWriter {
+    JsonWriter { out: std.bytes.Bytes.with_capacity(4096), depth: 0, first: true, keyed: false, pretty }
+}
+
+priv fn JsonWriter.indent(mut w: JsonWriter) {
+    w.out.push_byte('\n')
+    for _ in 0..w.depth { w.out.push_str("  ") }
+}
+
+/// Places the comma and line break that go before a key or a list item.
+priv fn JsonWriter.before(mut w: JsonWriter) {
+    if w.keyed {
+        w.keyed = false
+        return
+    }
+    if w.depth == 0 { return }
+    if !w.first { w.out.push_str(if w.pretty { "," } else { ", " }) }
+    w.first = false
+    if w.pretty { w.indent() }
+}
+
+pub fn JsonWriter.open(mut w: JsonWriter, bracket: u8) {
+    w.before()
+    w.out.push_byte(bracket)
+    w.depth += 1
+    w.first = true
+}
+
+pub fn JsonWriter.close(mut w: JsonWriter, bracket: u8) {
+    w.depth -= 1
+    if !w.first && w.pretty { w.indent() }
+    w.out.push_byte(bracket)
+    w.first = false
+}
+
+pub fn JsonWriter.key(mut w: JsonWriter, name: str) {
+    w.before()
+    push_json_bytes(mut w.out, name)
+    w.out.push_str(": ")
+    w.keyed = true
+}
+
+pub fn JsonWriter.text(mut w: JsonWriter, value: [u8]) {
+    w.before()
+    push_json_bytes(mut w.out, value)
+}
+
+/// Writes text that is already JSON, such as `null`, `true` or a number.
+pub fn JsonWriter.raw(mut w: JsonWriter, value: str) {
+    w.before()
+    w.out.push_str(value)
+}
+
+pub fn JsonWriter.number(mut w: JsonWriter, value: u64) {
+    w.before()
+    w.out.push_u64(value)
+}
+
+pub fn JsonWriter.names(mut w: JsonWriter, values: Vec<str>) {
+    w.open('[')
+    for v in values { w.text(v) }
+    w.close(']')
+}
+
+/// Echoes a parsed value, keeping member order.
+pub fn JsonWriter.value(mut w: JsonWriter, v: std.json.Value) {
+    match v {
+        .Null => w.raw("null"),
+        .Bool(b) => w.raw(if b { "true" } else { "false" }),
+        .Str(s) => w.text(s),
+        .Number(_) => w.raw(python_number(std.json.Value.encode(v))),
+        .List(items) => {
+            w.open('[')
+            for i in 0..items.len() { w.value(items[i]) }
+            w.close(']')
+        },
+        .Object { keys, values } => {
+            w.open('{')
+            for i in 0..keys.len() {
+                w.key(keys[i])
+                w.value(values[i])
+            }
+            w.close('}')
+        },
+    }
+}
+
+/// Python reads a JSON number and prints it again: floats take their shortest form.
+priv fn python_number(text: str) -> str {
+    if text == "-0" { return "0" }
+    if !text.contains(".") && !text.contains("e") && !text.contains("E") { return text.clone() }
+    let x = std.num.parse_f64(text) ?? return text.clone()
+    float_repr(x)
+}
+
+priv const HEX: str = "0123456789abcdef"
+
+priv fn push_unit(mut out: std.bytes.Bytes, unit: u32) {
+    out.push_str("\\u")
+    let shift: u32 = 16
+    while shift > 0 {
+        shift -= 4
+        out.push_byte(HEX.byte(((unit >> shift) & 15).to_u64()))
+    }
+}
+
+/// Quotes UTF-8 text as `ensure_ascii=True` does: everything outside space..tilde is escaped.
+pub fn push_json_bytes(mut out: std.bytes.Bytes, s: [u8]) {
+    out.push_byte('"')
+    let i: u64 = 0
+    while i < s.len() {
+        let c = s[i]
+        if c >= 32 && c < 127 && c != '"' && c != '\\' {
+            let from = i
+            while i < s.len() && s[i] >= 32 && s[i] < 127 && s[i] != '"' && s[i] != '\\' { i += 1 }
+            out.push_bytes(s[from..i])
+        } else if c < 128 {
+            i += 1
+            match c {
+                '"' => out.push_str("\\\""),
+                '\\' => out.push_str("\\\\"),
+                '\n' => out.push_str("\\n"),
+                '\r' => out.push_str("\\r"),
+                '\t' => out.push_str("\\t"),
+                8 => out.push_str("\\b"),
+                12 => out.push_str("\\f"),
+                _ => push_unit(mut out, c.to_u32()),
+            }
+        } else {
+            let width: u64 = if c >= 240 { 4 } else if c >= 224 { 3 } else { 2 }
+            let code: u32 = c.to_u32() & (if width == 4 { 7u32 } else if width == 3 { 15u32 } else { 31u32 })
+            for k in 1..width { code = (code << 6) | (s[i + k].to_u32() & 63) }
+            i += width
+            if code >= 65536 {
+                push_unit(mut out, 55296 + ((code - 65536) >> 10))
+                push_unit(mut out, 56320 + ((code - 65536) & 1023))
+            } else {
+                push_unit(mut out, code)
+            }
+        }
+    }
+    out.push_byte('"')
+}
+
+/// Python's `repr` of a finite float: shortest digits, with an exponent below 1e-4 or from 1e16.
+pub fn float_repr(x: f64) -> str {
+    let text = ""
+    std.text.push_f64_shortest(mut text, x)
+    let negative = text.starts_with("-")
+    let digits = ""
+    let point: i64 = 0
+    let seen_point = false
+    let exponent: i64 = 0
+    let i: u64 = if negative { 1 } else { 0 }
+    while i < text.len() {
+        let c = text.byte(i)
+        if c == '.' {
+            seen_point = true
+        } else if c == 'e' || c == 'E' {
+            let from = if text.byte(i + 1) == '+' { i + 2 } else { i + 1 }
+            exponent = std.num.parse_i64(text[from..text.len()]) ?? 0
+            break
+        } else {
+            digits.push_byte(c)
+            if !seen_point { point += 1 }
+        }
+        i += 1
+    }
+    point += exponent
+    // `point` digits come before the decimal point. Drop zeros at both ends.
+    let lead: u64 = 0
+    while lead < digits.len() && digits.byte(lead) == '0' { lead += 1 }
+    let tail = digits.len()
+    while tail > lead && digits.byte(tail - 1) == '0' { tail -= 1 }
+    let out = if negative { "-" } else { "" }
+    if lead == tail {
+        out.push("0.0")
+        return out
+    }
+    point -= lead.to_i64()
+    let sig = digits[lead..tail].clone()
+    let n = sig.len().to_i64()
+    if point > 16 || point < -3 {
+        out.push(sig[0..1])
+        if n > 1 {
+            out.push(".")
+            out.push(sig[1..sig.len()])
+        }
+        let e = point - 1
+        out.push(if e < 0 { "e-" } else { "e+" })
+        let size = if e < 0 { -e } else { e }
+        if size < 10 { out.push("0") }
+        out.push_i64(size)
+    } else if point <= 0 {
+        out.push("0.")
+        for _ in 0..(-point).to_u64() { out.push("0") }
+        out.push(sig)
+    } else if point >= n {
+        out.push(sig)
+        for _ in 0..(point - n).to_u64() { out.push("0") }
+        out.push(".0")
+    } else {
+        out.push(sig[0..point.to_u64()])
+        out.push(".")
+        out.push(sig[point.to_u64()..sig.len()])
+    }
+    out
+}
+
+test "float repr follows Python" {
+    assert float_repr(1.0) == "1.0"
+    assert float_repr(0.1) == "0.1"
+    assert float_repr(-0.5) == "-0.5"
+    assert float_repr(0.0001) == "0.0001"
+    assert float_repr(0.00001) == "1e-05"
+    assert float_repr(1e16) == "1e+16"
+    assert float_repr(1234567890123456.0) == "1234567890123456.0"
+    assert float_repr(1.5e300) == "1.5e+300"
+    assert float_repr(57.142857142857146) == "57.142857142857146"
+    assert float_repr(100.0) == "100.0"
+}
+
+test "json text escapes like ensure_ascii" {
+    let out = std.bytes.Bytes.new()
+    push_json_bytes(mut out, "a\"\\\n\té€😀")
+    assert out.to_str()? == "\"a\\\"\\\\\\n\\t\\u00e9\\u20ac\\ud83d\\ude00\""
+}

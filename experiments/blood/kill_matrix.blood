@@ -1,0 +1,252 @@
+/// Reads and checks a kill matrix, and holds sets of tests or mutants as bits.
+namespace mutantqa
+
+/// A set of small numbers.
+pub struct Bits { pub words: Vec<u64> }
+
+pub fn Bits.new(size: u64) -> Bits { Bits { words: Vec.filled(size / 64 + 1, 0) } }
+pub fn Bits.add(mut b: Bits, i: u64) { b.words[i / 64] = b.words[i / 64] | (1u64 << (i % 64)) }
+pub fn Bits.has(b: Bits, i: u64) -> bool { (b.words[i / 64] >> (i % 64)) & 1 == 1 }
+
+pub fn Bits.count(b: Bits) -> u64 {
+    let n: u64 = 0
+    for w in b.words { n += w.popcount() }
+    n
+}
+
+pub fn Bits.join(mut b: Bits, other: Bits) {
+    for i in 0..b.words.len() { b.words[i] = b.words[i] | other.words[i] }
+}
+
+pub fn Bits.same(a: Bits, b: Bits) -> bool { a.words == b.words }
+
+/// How many members of `a` are also in `b`.
+pub fn Bits.shared(a: Bits, b: Bits) -> u64 {
+    let n: u64 = 0
+    for i in 0..a.words.len() { n += (a.words[i] & b.words[i]).popcount() }
+    n
+}
+
+pub struct KillRow {
+    pub name: str
+    pub kills: Bits
+}
+
+pub struct KillMatrix {
+    pub tests: Vec<str>
+    /// Killed and surviving mutants, in file order.
+    pub rows: Vec<KillRow>
+    /// Equivalent and duplicate rows, as they were written.
+    pub excluded: Vec<(str, std.json.Value)>
+    pub incomplete: Vec<(str, str)>
+}
+
+priv fn refuse(message: str) -> ToolError { ToolError { message: message.clone() } }
+
+/// Python's scripts refuse a repeated key anywhere in the file.
+priv fn check_unique(v: std.json.Value) fails { ToolError } {
+    match v {
+        .List(items) => { for i in 0..items.len() { check_unique(items[i])? } },
+        .Object { keys, values } => {
+            let seen: Set<str> = Set.new()
+            for i in 0..keys.len() {
+                if !seen.insert(keys[i].clone()) { fail refuse("Duplicate key: ${keys[i]}") }
+                check_unique(values[i])?
+            }
+        },
+        _ => {},
+    }
+}
+
+priv fn has_text(v: Option<view str>) -> bool {
+    if v is .Some(s) { !s.trim().is_empty() } else { false }
+}
+
+priv fn field_text(row: std.json.Value, name: str) -> Option<str> {
+    let v = row.get_view(name) ?? return .None
+    v.as_str()
+}
+
+/// `after_first` takes the "after" matrix of a full kill-mutants report, as shrink-suite does.
+pub fn read_matrix(path: str, after_first: bool) -> KillMatrix needs { std.sys.Fs } fails { ToolError } {
+    let source = read_source(path)?
+    let whole = std.json.Value.parse_bytes(source) catch { e => fail refuse("cannot read $path: $e") }
+    check_unique(whole)?
+    if after_first {
+        if whole.get_view("after") is .Some(after) {
+            if after.is_object() { return matrix_from(after, false)? }
+        }
+    }
+    matrix_from(whole, !after_first)?
+}
+
+/// `matrix` also takes the test IDs from "baseline" when "tests" is missing.
+priv fn matrix_from(data: std.json.Value, fallback: bool) -> KillMatrix fails { ToolError } {
+    if !data.is_object() { fail refuse("expected a JSON object") }
+    let green = if data.get_view("baseline_ok") is .Some(b) { b.as_bool() == Option.Some(true) } else { false }
+    if !green { fail refuse("baseline_ok must be true: score mutants only against a green baseline") }
+    let tests: Vec<str> = []
+    let index: Map<str, u64> = Map.new()
+    let key = if fallback && !(data.get_view("tests") is .Some(_)) { "baseline" } else { "tests" }
+    if data.get_view(key) is .Some(list) {
+        for i in 0..(if list.is_array() { list.len() } else { 0 }) {
+            let item = list.at_view(i) ?? break
+            let name = item.as_str() ?? ""
+            if name.trim().is_empty() || index.contains(name) {
+                fail refuse("tests must be a nonempty list of unique test IDs")
+            }
+            index.insert(name.clone(), i)
+            tests.push(name)
+        }
+    }
+    if tests.is_empty() { fail refuse("tests must be a nonempty list of unique test IDs") }
+    let m = KillMatrix { tests: [], rows: [], excluded: [], incomplete: [] }
+    let rows = data.get_view("rows") ?? fail refuse("rows must be a nonempty object")
+    match rows {
+        .Object { keys, values } => {
+            if keys.len() == 0 { fail refuse("rows must be a nonempty object") }
+            for i in 0..keys.len() {
+                let name = keys[i].clone()
+                let status = field_text(values[i], "status") ?? ""
+                if status.trim().is_empty() { fail refuse("row needs a status: $name") }
+                let evidence = field_text(values[i], "evidence") ?? ""
+                if (status == "equivalent" || status == "duplicate") && !evidence.trim().is_empty() {
+                    m.excluded.push((name, values[i].clone()))
+                } else if status == "killed" || status == "survived" {
+                    let kills = Bits.new(tests.len())
+                    let list = values[i].get_view("kills") ?? fail refuse("inconsistent row: $name")
+                    if !list.is_array() || (list.len() > 0) != (status == "killed") {
+                        fail refuse("inconsistent row: $name")
+                    }
+                    for k in 0..list.len() {
+                        let item = list.at_view(k) ?? break
+                        let at = index.lookup(item.as_str() ?? "") ?? fail refuse("inconsistent row: $name")
+                        if kills.has(at) { fail refuse("inconsistent row: $name") }
+                        kills.add(at)
+                    }
+                    m.rows.push(KillRow { name, kills })
+                } else {
+                    m.incomplete.push((name, status))
+                }
+            }
+        },
+        _ => fail refuse("rows must be a nonempty object"),
+    }
+    m.tests = tests
+    m
+}
+
+/// The `matrix` command: subsumption between mutants and a diverse selection of them.
+pub fn analyze_matrix(raw: Vec<str>) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { ToolError, std.sys.IoError } {
+    let a = Args.parse(raw, 1, ["budget"])?
+    let budget = a.integer("budget", 7)?
+    if budget < 1 { fail refuse("budget must be positive") }
+    let m = read_matrix(a.positional[0], false)?
+    let n = m.rows.len()
+    let order: Vec<u64> = [i for i in 0..n]
+    order.sort_by { x, y => m.rows[x].name.cmp(m.rows[y].name) }
+    let survived: Vec<str> = []
+    // Mutants with the same kill set form a group, represented by the first name.
+    let groups: Vec<Vec<str>> = []
+    let reps: Vec<u64> = []
+    let sizes: Vec<u64> = []
+    let group_of: Map<Vec<u64>, u64> = Map.new()
+    for i in order {
+        let row = m.rows[i]
+        let size = row.kills.count()
+        if size == 0 {
+            survived.push(row.name.clone())
+        } else if group_of.lookup(row.kills.words) is .Some(g) {
+            groups[g].push(row.name.clone())
+        } else {
+            group_of.insert(row.kills.words.clone(), reps.len())
+            groups.push([row.name.clone()])
+            reps.push(i)
+            sizes.push(size)
+        }
+    }
+    let w = JsonWriter.new(true)
+    w.open('{')
+    w.key("killed")
+    w.number(n - survived.len())
+    w.key("survived")
+    w.names(survived)
+    w.key("score_pct")
+    if n == 0 {
+        w.raw("null")
+    } else {
+        w.raw(float_repr((100 * (n - survived.len())).to_f64() / n.to_f64()))
+    }
+    w.key("same_kill_sets")
+    w.open('[')
+    for g in groups { w.names(g) }
+    w.close(']')
+    w.key("strictly_subsumes")
+    w.open('{')
+    let covered: Vec<bool> = Vec.filled(reps.len(), false)
+    for x in 0..reps.len() {
+        w.key(m.rows[reps[x]].name)
+        w.open('[')
+        for y in 0..reps.len() {
+            if sizes[x] < sizes[y] && m.rows[reps[x]].kills.shared(m.rows[reps[y]].kills) == sizes[x] {
+                w.text(m.rows[reps[y]].name)
+                covered[y] = true
+            }
+        }
+        w.close(']')
+    }
+    w.close('}')
+    w.key("minimal_representatives")
+    w.open('[')
+    for x in 0..reps.len() { if !covered[x] { w.text(m.rows[reps[x]].name) } }
+    w.close(']')
+    w.key("diversity_selection")
+    w.open('[')
+    // Each step takes the mutant whose nearest chosen neighbor is farthest away.
+    let nearest: Vec<f64> = Vec.filled(reps.len(), 1.0)
+    let chosen: Vec<bool> = Vec.filled(reps.len(), false)
+    for _ in 0..std.num.min(budget.to_u64(), reps.len()) {
+        let roots_left = false
+        for x in 0..reps.len() { if !covered[x] && !chosen[x] { roots_left = true } }
+        let best: Option<u64> = .None
+        for x in 0..reps.len() {
+            if chosen[x] || (roots_left && covered[x]) { continue }
+            let better = if best is .Some(b) {
+                nearest[x] > nearest[b] || (nearest[x] == nearest[b] && sizes[x] < sizes[b])
+            } else {
+                true
+            }
+            if better { best = .Some(x) }
+        }
+        let pick = best ?? break
+        chosen[pick] = true
+        w.text(m.rows[reps[pick]].name)
+        for x in 0..reps.len() {
+            let shared = m.rows[reps[x]].kills.shared(m.rows[reps[pick]].kills)
+            let distance = 1.0 - shared.to_f64() / (sizes[x] + sizes[pick] - shared).to_f64()
+            if distance < nearest[x] { nearest[x] = distance }
+        }
+    }
+    w.close(']')
+    let complete = n > 0 && m.incomplete.is_empty()
+    w.key("complete")
+    w.raw(if complete { "true" } else { "false" })
+    w.key("excluded")
+    w.open('{')
+    for e in m.excluded {
+        w.key(e.0)
+        w.value(e.1)
+    }
+    w.close('}')
+    w.key("incomplete")
+    w.open('{')
+    for e in m.incomplete {
+        w.key(e.0)
+        w.text(e.1)
+    }
+    w.close('}')
+    w.close('}')
+    w.out.push_byte('\n')
+    std.sys.Stdio.write_out(w.out)?
+    if complete { 0 } else { 2 }
+}

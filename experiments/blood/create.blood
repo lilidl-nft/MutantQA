@@ -1,0 +1,157 @@
+/// The `create-mutants` command.
+namespace mutantqa
+
+priv fn parse_operators(spec: str) -> u32 fails { ToolError } {
+    let wanted: u32 = 0
+    for part in spec.split(",") {
+        let name = part.trim()
+        if name.is_empty() { continue }
+        let bit: u32 = 0
+        for shift in 0..9u32 {
+            if std.text.eq_ignore_ascii_case(operator_name(1 << shift), name) { bit = 1 << shift }
+        }
+        if std.text.eq_ignore_ascii_case("all", name) { bit = ALL_OPERATORS }
+        if std.text.eq_ignore_ascii_case("core", name) { bit = CORE_OPERATORS }
+        if bit == 0 { fail ToolError { message: "unknown operator in --operators: $name" } }
+        wanted = wanted | bit
+    }
+    if wanted == 0 { fail ToolError { message: "unknown operator in --operators" } }
+    wanted
+}
+
+priv fn is_strippable(c: u8) -> bool { c == ' ' || (c >= 9 && c <= 13) || (c >= 28 && c <= 31) }
+
+/// Writes the line or lines around `start..end`, with `middle` in place of that span.
+priv fn write_line(mut w: JsonWriter, mut line: Vec<u8>, source: [u8], start: u64, end: u64, middle: [u8]) {
+    let from = start
+    while from > 0 && source[from - 1] != '\n' { from -= 1 }
+    let to = std.bytes.find_byte(source, end, source.len(), '\n')
+    line.clear()
+    line.push_bytes(source[from..start])
+    line.push_bytes(middle)
+    line.push_bytes(source[end..to])
+    let a: u64 = 0
+    let b = line.len()
+    while a < b && is_strippable(line[a]) { a += 1 }
+    while b > a && is_strippable(line[b - 1]) { b -= 1 }
+    w.text(line.view_of()[a..b])
+}
+
+pub fn create_mutants(raw: Vec<str>) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { ToolError, std.sys.IoError } {
+    let a = Args.parse(raw, 1, ["function", "emit", "operators"])?
+    let path = a.positional[0]
+    let operators = parse_operators(a.text("operators") ?? "ROR,AOR,CRP,NEG,MCR,LOR")?
+    let source = read_source(path)?
+    let t = Tree.new()
+    let root = t.parse(source) catch {
+        SyntaxBad { at, message } => {
+            let line: u64 = 1
+            for i in 0..std.num.min(at, source.len()) { if source[i] == '\n' { line += 1 } }
+            fail ToolError { message: "subject is not valid Python: $message (line $line)" }
+        },
+    }
+    let function = a.text("function")
+    let mutants = find_mutants(t, root, source, function, operators)
+    // Each mutant is parsed again, so `valid` is checked and not assumed. A change inside one
+    // statement can't break another, so only the smallest one is parsed, below an `if` that
+    // makes its indentation legal.
+    let check = Tree.new()
+    let changed: Vec<u8> = Vec.with_capacity(source.len() + 64)
+    let valid: Vec<bool> = Vec.with_capacity(mutants.len())
+    let counts: Vec<u64> = Vec.filled(9, 0)
+    let order: Vec<u32> = []
+    let emit = a.text("emit")
+    if emit is .Some(folder) {
+        if std.sys.Fs.exists(folder)? { fail ToolError { message: "--emit needs a new folder: $folder exists" } }
+        std.sys.Fs.make_dir_all(folder) catch { e => fail ToolError { message: "--emit needs a new folder: $e" } }
+    }
+    let name = file_name(path)
+    let dot = std.text.rfind(name, ".") ?? 0
+    let suffix = if dot > 0 { name[dot..name.len()].clone() } else { ".py" }
+    for i in 0..mutants.len() {
+        let m = mutants[i]
+        changed.clear()
+        if m.from < source.len() && is_space(source[m.from]) { changed.push_str("if 1:\n") }
+        m.append_to(source, m.from, m.to, mut changed)
+        changed.push('\n')
+        valid.push(try { let _ = check.parse(changed)?; true } catch { SyntaxBad { .. } => false })
+        if emit is .Some(folder) {
+            changed.clear()
+            m.append_to(source, 0, source.len(), mut changed)
+            std.sys.Fs.write(std.path.join(folder, "${mutant_id(i)}$suffix"), changed)?
+        }
+        let bit = mutants[i].operator
+        let slot = bit.trailing_zeros().to_u64()
+        if counts[slot] == 0 { order.push(bit) }
+        counts[slot] += 1
+    }
+    let w = JsonWriter.new(true)
+    w.open('{')
+    w.key("status")
+    w.text("CREATED")
+    w.key("subject")
+    w.text(name)
+    w.key("function")
+    if function is .Some(f) { w.text(f) } else { w.raw("null") }
+    w.key("sha256")
+    let digest = std.crypto.sha256(source)
+    w.text(std.enc.hex_32(digest))
+    w.key("count")
+    w.number(mutants.len())
+    w.key("by_operator")
+    w.open('{')
+    for bit in order {
+        w.key(operator_name(bit))
+        w.number(counts[bit.trailing_zeros().to_u64()])
+    }
+    w.close('}')
+    w.key("emitted")
+    if emit is .Some(folder) { w.text(folder) } else { w.raw("null") }
+    w.key("mutants")
+    w.open('[')
+    let line: Vec<u8> = []
+    let bytes: [u8] = source
+    for i in 0..mutants.len() {
+        let m = mutants[i]
+        w.open('{')
+        w.key("id")
+        w.text(mutant_id(i))
+        w.key("operator")
+        w.text(operator_name(m.operator))
+        w.key("line")
+        w.number(m.line)
+        w.key("column")
+        w.number(m.column)
+        w.key("scope")
+        w.text(m.scope)
+        w.key("original")
+        w.text(bytes[m.node_start..m.node_end])
+        w.key("mutated")
+        line.clear()
+        line.push_bytes(bytes[m.node_start..m.start])
+        line.push_str(m.replacement)
+        line.push_bytes(bytes[m.end..m.node_end])
+        w.text(line)
+        w.key("source_line")
+        write_line(mut w, mut line, bytes, m.start, m.end, bytes[m.start..m.end])
+        w.key("mutated_line")
+        write_line(mut w, mut line, bytes, m.start, m.end, m.replacement)
+        w.key("valid")
+        w.raw(if valid[i] { "true" } else { "false" })
+        w.close('}')
+    }
+    w.close(']')
+    w.close('}')
+    w.out.push_byte('\n')
+    std.sys.Stdio.write_out(w.out)?
+    0
+}
+
+/// `m001`, `m002` and so on.
+priv fn mutant_id(i: u64) -> str {
+    let n = "${i + 1}"
+    let out = "m"
+    for _ in n.len()..3 { out.push("0") }
+    out.push(n)
+    out
+}

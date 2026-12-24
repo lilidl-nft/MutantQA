@@ -1,0 +1,409 @@
+/// Tokenizes Python source: names, numbers, strings (nested f-strings too), operators and layout.
+namespace mutantqa
+
+/// Where Python source stops making sense, as a byte offset.
+pub struct SyntaxBad {
+    pub at: u64
+    pub message: str
+}
+
+@derive(Copy, Eq)
+pub enum Tok { Name, Number, Text, Op, Newline, Indent, Dedent, End }
+
+/// `code` is a keyword (`KW_*`), an operator (`OP_*`), a number class (`NUM_*`) or string flags.
+@derive(Copy)
+pub struct Token {
+    pub kind: Tok
+    pub code: u32
+    pub start: u32
+    pub end: u32
+}
+
+pub const NUM_INT: u32 = 0
+pub const NUM_FLOAT: u32 = 1
+pub const NUM_IMAGINARY: u32 = 2
+/// An f-string whose fields hold `await`, `yield` or `:=`.
+pub const TEXT_IMPURE: u32 = 1
+
+pub const KW_AND: u32 = 1
+pub const KW_OR: u32 = 2
+pub const KW_NOT: u32 = 3
+pub const KW_IN: u32 = 4
+pub const KW_IS: u32 = 5
+pub const KW_IF: u32 = 6
+pub const KW_ELSE: u32 = 7
+pub const KW_ELIF: u32 = 8
+pub const KW_FOR: u32 = 9
+pub const KW_WHILE: u32 = 10
+pub const KW_LAMBDA: u32 = 11
+pub const KW_TRUE: u32 = 12
+pub const KW_FALSE: u32 = 13
+pub const KW_NONE: u32 = 14
+pub const KW_DEF: u32 = 15
+pub const KW_CLASS: u32 = 16
+pub const KW_RETURN: u32 = 17
+pub const KW_RAISE: u32 = 18
+pub const KW_FROM: u32 = 19
+pub const KW_IMPORT: u32 = 20
+pub const KW_TRY: u32 = 21
+pub const KW_EXCEPT: u32 = 22
+pub const KW_FINALLY: u32 = 23
+pub const KW_WITH: u32 = 24
+pub const KW_AS: u32 = 25
+pub const KW_ASYNC: u32 = 26
+pub const KW_AWAIT: u32 = 27
+pub const KW_YIELD: u32 = 28
+pub const KW_PASS: u32 = 29
+pub const KW_BREAK: u32 = 30
+pub const KW_CONTINUE: u32 = 31
+pub const KW_GLOBAL: u32 = 32
+pub const KW_NONLOCAL: u32 = 33
+pub const KW_DEL: u32 = 34
+pub const KW_ASSERT: u32 = 35
+/// Codes from here on are ordinary names that some statements give a meaning.
+pub const SOFT: u32 = 100
+pub const KW_MATCH: u32 = 100
+pub const KW_CASE: u32 = 101
+pub const KW_TYPE: u32 = 102
+pub const DUNDER_NAME: u32 = 103
+
+priv fn keyword(s: [u8]) -> u32 {
+    if s.len() > 8 || s.len() < 2 { return 0 }
+    if s == b"if" { return KW_IF }
+    if s == b"in" { return KW_IN }
+    if s == b"is" { return KW_IS }
+    if s == b"or" { return KW_OR }
+    if s == b"as" { return KW_AS }
+    if s == b"and" { return KW_AND }
+    if s == b"not" { return KW_NOT }
+    if s == b"for" { return KW_FOR }
+    if s == b"def" { return KW_DEF }
+    if s == b"try" { return KW_TRY }
+    if s == b"del" { return KW_DEL }
+    if s == b"else" { return KW_ELSE }
+    if s == b"elif" { return KW_ELIF }
+    if s == b"True" { return KW_TRUE }
+    if s == b"None" { return KW_NONE }
+    if s == b"from" { return KW_FROM }
+    if s == b"with" { return KW_WITH }
+    if s == b"pass" { return KW_PASS }
+    if s == b"case" { return KW_CASE }
+    if s == b"type" { return KW_TYPE }
+    if s == b"while" { return KW_WHILE }
+    if s == b"False" { return KW_FALSE }
+    if s == b"class" { return KW_CLASS }
+    if s == b"raise" { return KW_RAISE }
+    if s == b"async" { return KW_ASYNC }
+    if s == b"await" { return KW_AWAIT }
+    if s == b"yield" { return KW_YIELD }
+    if s == b"break" { return KW_BREAK }
+    if s == b"match" { return KW_MATCH }
+    if s == b"lambda" { return KW_LAMBDA }
+    if s == b"return" { return KW_RETURN }
+    if s == b"import" { return KW_IMPORT }
+    if s == b"except" { return KW_EXCEPT }
+    if s == b"global" { return KW_GLOBAL }
+    if s == b"assert" { return KW_ASSERT }
+    if s == b"finally" { return KW_FINALLY }
+    if s == b"continue" { return KW_CONTINUE }
+    if s == b"nonlocal" { return KW_NONLOCAL }
+    if s == b"__name__" { return DUNDER_NAME }
+    0
+}
+
+/// An operator's bytes, first byte lowest, so `op("//")` is a cheap comparison.
+pub fn op(s: str) -> u32 {
+    let code: u32 = 0
+    let i = s.len()
+    while i > 0 {
+        i -= 1
+        code = (code << 8) | s.byte(i).to_u32()
+    }
+    code
+}
+
+priv fn is_name_start(c: u8) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c >= 128
+}
+
+priv fn is_digit(c: u8) -> bool { c >= '0' && c <= '9' }
+
+priv fn peek(s: [u8], i: u64) -> u8 { if i < s.len() { s[i] } else { 0 } }
+
+priv fn bad(at: u64, message: str) -> SyntaxBad { SyntaxBad { at, message: message.clone() } }
+
+/// If a string literal starts at `i`, returns where its quote is and whether it has fields.
+priv fn string_prefix(s: [u8], i: u64) -> Option<(u64, bool)> {
+    let j = i
+    let formatted = false
+    while j < i + 3 {
+        let c = peek(s, j)
+        if c == '"' || c == '\'' { return .Some((j, formatted)) }
+        match c | 32 {
+            'f' | 't' => formatted = true,
+            'r' | 'b' | 'u' => {},
+            _ => return .None,
+        }
+        j += 1
+    }
+    .None
+}
+
+/// Skips the literal whose quote is at `at`. Returns its end and whether a field is impure.
+priv fn scan_string(s: [u8], at: u64, formatted: bool) -> (u64, bool) fails { SyntaxBad } {
+    let quote = s[at]
+    let triple = peek(s, at + 1) == quote && peek(s, at + 2) == quote
+    let i = if triple { at + 3 } else { at + 1 }
+    let impure = false
+    while i < s.len() {
+        let c = s[i]
+        if c == quote && (!triple || (peek(s, i + 1) == quote && peek(s, i + 2) == quote)) {
+            return (if triple { i + 3 } else { i + 1 }, impure)
+        }
+        if c == '\\' {
+            // `\{` in an f-string is a backslash and then a field; `\N{name}` is not a field.
+            if formatted && peek(s, i + 1) == '{' {
+                i += 1
+            } else if formatted && peek(s, i + 1) == 'N' && peek(s, i + 2) == '{' {
+                while i < s.len() && s[i] != '}' { i += 1 }
+                i += 1
+            } else {
+                i += 2
+            }
+        } else if c == '\n' && !triple {
+            fail bad(at, "unterminated string literal")
+        } else if formatted && c == '{' && peek(s, i + 1) == '{' {
+            i += 2
+        } else if formatted && c == '{' {
+            let (next, found) = scan_field(s, i + 1)?
+            i = next
+            impure = impure || found
+        } else {
+            i += 1
+        }
+    }
+    fail bad(at, "unterminated string literal")
+}
+
+/// Skips an f-string field, starting after `{`. Returns the offset after its `}`.
+priv fn scan_field(s: [u8], from: u64) -> (u64, bool) fails { SyntaxBad } {
+    let i = from
+    let depth: u64 = 0
+    let impure = false
+    let spec = false
+    while i < s.len() {
+        let c = s[i]
+        if spec {
+            if c == '}' { return (i + 1, impure) }
+            if c == '{' {
+                let (next, found) = scan_field(s, i + 1)?
+                i = next
+                impure = impure || found
+            } else {
+                i += 1
+            }
+            continue
+        }
+        if string_prefix(s, i) is .Some((quote, formatted)) {
+            let (next, found) = scan_string(s, quote, formatted)?
+            i = next
+            impure = impure || found
+        } else if is_name_start(c) {
+            let begin = i
+            while i < s.len() && (is_name_start(s[i]) || is_digit(s[i])) { i += 1 }
+            let word = keyword(s[begin..i])
+            if word == KW_AWAIT || word == KW_YIELD { impure = true }
+        } else if c == '(' || c == '[' || c == '{' {
+            depth += 1
+            i += 1
+        } else if c == '}' && depth == 0 {
+            return (i + 1, impure)
+        } else if c == ')' || c == ']' || c == '}' {
+            if depth == 0 { fail bad(i, "unmatched bracket in f-string") }
+            depth -= 1
+            i += 1
+        } else if c == '#' {
+            while i < s.len() && s[i] != '\n' { i += 1 }
+        } else if c == ':' {
+            if depth == 0 { spec = true } else if peek(s, i + 1) == '=' { impure = true }
+            i += 1
+        } else {
+            i += 1
+        }
+    }
+    fail bad(from, "unterminated f-string field")
+}
+
+priv fn skip_digits(s: [u8], from: u64) -> u64 {
+    let i = from
+    while is_digit(peek(s, i)) || (peek(s, i) == '_' && is_digit(peek(s, i + 1))) { i += 1 }
+    i
+}
+
+priv fn is_radix_digit(c: u8, radix: u8) -> bool {
+    match radix {
+        'x' => is_digit(c) || ((c | 32) >= 'a' && (c | 32) <= 'f'),
+        'o' => c >= '0' && c <= '7',
+        _ => c == '0' || c == '1',
+    }
+}
+
+priv fn scan_number(s: [u8], at: u64) -> (u64, u32) {
+    let radix = peek(s, at + 1) | 32
+    if s[at] == '0' && (radix == 'x' || radix == 'o' || radix == 'b') {
+        let i = at + 2
+        while is_radix_digit(peek(s, i), radix) || peek(s, i) == '_' { i += 1 }
+        return (i, NUM_INT)
+    }
+    let kind = NUM_INT
+    let i = skip_digits(s, at)
+    if peek(s, i) == '.' {
+        kind = NUM_FLOAT
+        i = skip_digits(s, i + 1)
+    }
+    if (peek(s, i) | 32) == 'e' {
+        let sign = peek(s, i + 1) == '+' || peek(s, i + 1) == '-'
+        let digits = if sign { i + 2 } else { i + 1 }
+        if is_digit(peek(s, digits)) {
+            kind = NUM_FLOAT
+            i = skip_digits(s, digits)
+        }
+    }
+    if (peek(s, i) | 32) == 'j' { return (i + 1, NUM_IMAGINARY) }
+    (i, kind)
+}
+
+priv fn operator_width(s: [u8], i: u64) -> u64 {
+    let a = s[i]
+    let b = peek(s, i + 1)
+    let c = peek(s, i + 2)
+    if (a == '*' || a == '/' || a == '<' || a == '>') && a == b { return if c == '=' { 3 } else { 2 } }
+    if a == '.' && b == '.' && c == '.' { return 3 }
+    if a == '-' && b == '>' { return 2 }
+    if b == '=' {
+        match a {
+            '<' | '>' | '=' | '!' | '+' | '-' | '*' | '/' | '%' | '&' | '|' | '^' | '@' | ':' => return 2,
+            _ => {},
+        }
+    }
+    match a {
+        '(' | ')' | '[' | ']' | '{' | '}' | ',' | ':' | ';' | '.' | '=' | '<' | '>' | '+' | '-' | '*' | '/'
+            | '%' | '&' | '|' | '^' | '~' | '@' => 1,
+        _ => 0,
+    }
+}
+
+/// Splits `s` into tokens. `out` is reused, so checking many mutants doesn't allocate each time.
+pub fn tokenize(s: [u8], mut out: Vec<Token>) fails { SyntaxBad } {
+    out.clear()
+    for i in 0..s.len() { if s[i] == 0 { fail bad(i, "source code cannot contain null bytes") } }
+    let indents: Vec<u64> = [0]
+    let i: u64 = 0
+    let depth: u64 = 0
+    let line_start = true
+    while true {
+        if line_start && depth == 0 {
+            let column: u64 = 0
+            while i < s.len() {
+                match s[i] {
+                    ' ' => column += 1,
+                    '\t' => column = (column / 8 + 1) * 8,
+                    12 => column = 0,
+                    _ => break,
+                }
+                i += 1
+            }
+            let c = peek(s, i)
+            if i < s.len() && (c == '\n' || c == '#') {
+                while i < s.len() && s[i] != '\n' { i += 1 }
+                i += 1
+                continue
+            }
+            if i >= s.len() { break }
+            line_start = false
+            let at = i.to_u32()
+            if column > indents[indents.len() - 1] {
+                indents.push(column)
+                out.push(Token { kind: .Indent, code: 0, start: at, end: at })
+            }
+            while column < indents[indents.len() - 1] {
+                indents.truncate(indents.len() - 1)
+                out.push(Token { kind: .Dedent, code: 0, start: at, end: at })
+            }
+            if column != indents[indents.len() - 1] { fail bad(i, "inconsistent dedent") }
+        }
+        if i >= s.len() { break }
+        let c = s[i]
+        if c == ' ' || c == '\t' || c == 12 {
+            i += 1
+            continue
+        }
+        if c == '#' {
+            while i < s.len() && s[i] != '\n' { i += 1 }
+            continue
+        }
+        if c == '\n' {
+            if depth == 0 {
+                out.push(Token { kind: .Newline, code: 0, start: i.to_u32(), end: i.to_u32() + 1 })
+                line_start = true
+            }
+            i += 1
+            continue
+        }
+        if c == '\\' {
+            if peek(s, i + 1) != '\n' { fail bad(i, "unexpected character after line continuation") }
+            i += 2
+            continue
+        }
+        let start = i.to_u32()
+        if is_name_start(c) || c == '"' || c == '\'' {
+            if string_prefix(s, i) is .Some((quote, formatted)) {
+                let (end, impure) = scan_string(s, quote, formatted)?
+                i = end
+                out.push(Token { kind: .Text, code: if impure { TEXT_IMPURE } else { 0 }, start, end: i.to_u32() })
+                continue
+            }
+            while i < s.len() && (is_name_start(s[i]) || is_digit(s[i])) { i += 1 }
+            out.push(Token { kind: .Name, code: keyword(s[start.to_u64()..i]), start, end: i.to_u32() })
+            continue
+        }
+        if is_digit(c) || (c == '.' && is_digit(peek(s, i + 1))) {
+            let (end, kind) = scan_number(s, i)
+            i = end
+            out.push(Token { kind: .Number, code: kind, start, end: i.to_u32() })
+            continue
+        }
+        let width = operator_width(s, i)
+        if width == 0 { fail bad(i, "invalid character") }
+        if c == '(' || c == '[' || c == '{' {
+            depth += 1
+            if depth > 200 { fail bad(i, "too many nested parentheses") }
+        }
+        if c == ')' || c == ']' || c == '}' {
+            if depth == 0 { fail bad(i, "unmatched bracket") }
+            depth -= 1
+        }
+        let code: u32 = 0
+        for k in 0..width { code = code | (s[i + k].to_u32() << (k.to_u32() * 8)) }
+        i += width
+        out.push(Token { kind: .Op, code, start, end: i.to_u32() })
+    }
+    if depth > 0 { fail bad(s.len(), "a bracket was never closed") }
+    let at = s.len().to_u32()
+    if !line_start { out.push(Token { kind: .Newline, code: 0, start: at, end: at }) }
+    for _ in 1..indents.len() { out.push(Token { kind: .Dedent, code: 0, start: at, end: at }) }
+    out.push(Token { kind: .End, code: 0, start: at, end: at })
+}
+
+test "layout, nested f-strings and numbers" {
+    let toks: Vec<Token> = []
+    tokenize(b"if x:\n  # note\n  y = f\"{a['k']:>{w}} {{}}\"\nz = 1if 0x1F else 2.5e-3j\n", mut toks)?
+    let kinds = ""
+    for t in toks {
+        kinds.push(match t.kind {
+            .Name => "n", .Number => "#", .Text => "s", .Op => "o",
+            .Newline => ";", .Indent => ">", .Dedent => "<", .End => "$",
+        })
+    }
+    assert kinds == "nno;>nos;<no#n#n#;$"
+}

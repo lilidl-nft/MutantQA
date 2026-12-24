@@ -1,0 +1,456 @@
+/// Finds first-order mutants of Python source, in the order and with the text that
+/// skills/create-mutants/scripts/mutate.py gives them.
+namespace mutantqa
+
+pub const ROR: u32 = 1
+pub const AOR: u32 = 2
+pub const CRP: u32 = 4
+pub const NEG: u32 = 8
+pub const MCR: u32 = 16
+pub const LOR: u32 = 32
+pub const AUG: u32 = 64
+pub const ICR: u32 = 128
+pub const BCR: u32 = 256
+pub const CORE_OPERATORS: u32 = 15
+pub const DEFAULT_OPERATORS: u32 = 63
+pub const ALL_OPERATORS: u32 = 511
+
+pub fn operator_name(bit: u32) -> str {
+    match bit {
+        1 => "ROR", 2 => "AOR", 4 => "CRP", 8 => "NEG", 16 => "MCR",
+        32 => "LOR", 64 => "AUG", 128 => "ICR", _ => "BCR",
+    }
+}
+
+/// `node_start..node_end` is the mutated expression; `start..end` is the text that changes in it.
+/// `from..to` holds whole lines: the smallest statement around it that starts its own line.
+pub struct Mutant {
+    pub operator: u32
+    pub line: u64
+    pub column: u64
+    pub scope: str
+    pub node_start: u64
+    pub node_end: u64
+    pub start: u64
+    pub end: u64
+    pub replacement: str
+    pub from: u64
+    pub to: u64
+}
+
+/// Appends `source[from..to]` with the mutant applied.
+pub fn Mutant.append_to(m: Mutant, source: [u8], from: u64, to: u64, mut out: Vec<u8>) {
+    out.push_bytes(source[from..m.start])
+    out.push_str(m.replacement)
+    out.push_bytes(source[m.end..to])
+}
+
+priv struct Finder {
+    out: Vec<Mutant>
+    line_starts: Vec<u64>
+    skipped: Vec<bool>
+    path: str
+    wanted: Option<str>
+    active: bool
+    operators: u32
+    from: u64
+    to: u64
+}
+
+priv const SKIP: str = "mutantqa: skip"
+
+pub fn find_mutants(t: Tree, root: u32, source: [u8], wanted: Option<str>, operators: u32) -> Vec<Mutant> {
+    let f = Finder {
+        out: [], line_starts: [], skipped: [], path: "", wanted: wanted.clone(), active: wanted.is_none(), operators,
+        from: 0, to: source.len(),
+    }
+    loop (from: u64 = 0) {
+        let end = std.bytes.find_byte(source, from, source.len(), '\n')
+        f.line_starts.push(from)
+        f.skipped.push(contains(source[from..end], SKIP))
+        if end >= source.len() { break }
+        continue(end + 1)
+    }
+    f.visit(t, source, root)
+    std.mem.take(mut f.out)
+}
+
+priv fn contains(hay: [u8], needle: [u8]) -> bool {
+    if hay.len() < needle.len() { return false }
+    for i in 0..(hay.len() - needle.len() + 1) {
+        if hay[i] == needle[0] && hay[i..i + needle.len()] == needle { return true }
+    }
+    false
+}
+
+priv fn is_blank(text: [u8]) -> bool {
+    for c in text { if !is_space(c) { return false } }
+    true
+}
+
+/// The index of the line that holds byte `at`.
+priv fn Finder.line_of(f: Finder, at: u64) -> u64 {
+    let low: u64 = 0
+    let high = f.line_starts.len()
+    while high - low > 1 {
+        let middle = (low + high) / 2
+        if f.line_starts[middle] <= at { low = middle } else { high = middle }
+    }
+    low
+}
+
+priv fn Finder.allows(f: Finder, n: Node, bit: u32) -> bool {
+    f.active && f.operators & bit != 0 && !f.skipped[f.line_of(n.start.to_u64())]
+}
+
+priv fn Finder.add(mut f: Finder, n: Node, operator: u32, start: u64, end: u64, move replacement: str) {
+    let node_start = n.start.to_u64()
+    let line = f.line_of(node_start)
+    let column = node_start - f.line_starts[line]
+    let scope = if f.path.is_empty() { "<module>" } else { f.path.clone() }
+    f.out.push(Mutant {
+        operator, line: line + 1, column, scope, node_start, node_end: n.end.to_u64(), start, end, replacement,
+        from: f.from, to: f.to,
+    })
+}
+
+priv fn Finder.visit_all(mut f: Finder, t: Tree, source: [u8], n: Node) {
+    for i in 0..n.count.to_u64() { f.visit(t, source, t.child(n, i)) }
+}
+
+priv fn Finder.visit(mut f: Finder, t: Tree, source: [u8], id: u32) {
+    let n = t.nodes[id.to_u64()]
+    let from = f.from
+    let to = f.to
+    if n.statement {
+        let line = f.line_starts[f.line_of(n.start.to_u64())]
+        if is_blank(source[line..n.start.to_u64()]) {
+            f.from = line
+            f.to = n.end.to_u64()
+        }
+    }
+    f.visit_kind(t, source, n)
+    f.from = from
+    f.to = to
+}
+
+priv fn Finder.visit_kind(mut f: Finder, t: Tree, source: [u8], n: Node) {
+    match n.kind {
+        .Scope => {
+            let path = f.path.clone()
+            let active = f.active
+            if !path.is_empty() { f.path.push(".") }
+            f.path.push(std.text.from_utf8_lossy(source[n.name_start.to_u64()..n.name_end.to_u64()]))
+            if f.wanted is .Some(w) && w == f.path { f.active = true }
+            f.visit_all(t, source, n)
+            f.path = path
+            f.active = active
+        },
+        .Compare => f.compare(t, source, n),
+        .Binary => {
+            let swapped = arithmetic_swap(n.code)
+            if swapped != "" && f.allows(n, AOR) {
+                let gap = gap_after(t, n, 0)
+                if find_symbol(source, gap, n.code, true) is .Some(found) {
+                    f.replace_in_gap(n, AOR, source, gap, found, swapped)
+                }
+            }
+            f.visit_all(t, source, n)
+        },
+        .BoolOp => {
+            if f.allows(n, LOR) && !holds_impure(t, n) { f.swap_logic(t, source, n) }
+            f.visit_all(t, source, n)
+        },
+        .Augmented => f.augmented(t, source, n),
+        .Test => {
+            let question = t.nodes[t.child(n, 0).to_u64()]
+            let simple = question.kind is .Compare && question.count == 2 && is_order(question.code)
+            if !simple && f.allows(question, NEG) {
+                let start = question.start.to_u64()
+                let end = question.end.to_u64()
+                let text = "not ("
+                text.push(std.text.from_utf8_lossy(source[start..end]))
+                text.push(")")
+                f.add(question, NEG, start, end, move text)
+            }
+            f.visit_all(t, source, n)
+        },
+        .Number => if f.allows(n, CRP) { f.shift_number(n, n, source) },
+        .True => if f.allows(n, BCR) { f.add(n, BCR, n.start.to_u64(), n.end.to_u64(), "False") },
+        .False => if f.allows(n, BCR) { f.add(n, BCR, n.start.to_u64(), n.end.to_u64(), "True") },
+        .Name => {},
+        .Other | .Impure => f.visit_all(t, source, n),
+    }
+}
+
+/// Whether the operator is one of `<`, `<=`, `>`, `>=`, `==` and `!=`.
+priv fn is_order(code: u32) -> bool {
+    code == OP_LESS || code == OP_GREATER || (code >> 8 == 61 && code != KW_IN && code != KW_IS)
+}
+
+priv fn Finder.compare(mut f: Finder, t: Tree, source: [u8], n: Node) {
+    for i in 0..n.count.to_u64() {
+        let operand = t.nodes[t.child(n, i).to_u64()]
+        if operand.kind is .Name && operand.code == DUNDER_NAME { return }
+    }
+    if n.count != 2 { return f.visit_all(t, source, n) }
+    let gap = gap_after(t, n, 0)
+    if !is_order(n.code) {
+        let bit = if n.code == KW_IN || n.code == CMP_NOT_IN { MCR } else { ICR }
+        if f.allows(n, bit) {
+            let swapped = if n.code == KW_IN { "not in" } else if n.code == CMP_NOT_IN { "in" }
+                else if n.code == KW_IS { "is not" } else { "is" }
+            if find_words(source, gap, n.code) is .Some(found) {
+                f.replace_in_gap(n, bit, source, gap, found, swapped)
+            }
+        }
+        return f.visit_all(t, source, n)
+    }
+    if f.allows(n, ROR) {
+        if find_symbol(source, gap, n.code, true) is .Some(found) {
+            for swapped in order_swaps(n.code) { f.replace_in_gap(n, ROR, source, gap, found, swapped) }
+        }
+    }
+    let left = t.nodes[t.child(n, 0).to_u64()]
+    let right = t.nodes[t.child(n, 1).to_u64()]
+    // Numbers next to the operator belong to the comparison: both sides come before nested mutants.
+    let direct = f.allows(n, CRP)
+    if direct && left.kind is .Number { f.shift_number(n, left, source) }
+    if direct && right.kind is .Number { f.shift_number(n, right, source) }
+    if !(direct && left.kind is .Number) { f.visit(t, source, t.child(n, 0)) }
+    if !(direct && right.kind is .Number) { f.visit(t, source, t.child(n, 1)) }
+}
+
+priv fn order_swaps(code: u32) -> Vec<str> {
+    if code == OP_LESS { return ["<=", ">="] }
+    if code == OP_GREATER { return [">=", "<="] }
+    match code & 255 {
+        '<' => ["<", ">"],
+        '>' => [">", "<"],
+        '=' => ["!="],
+        _ => ["=="],
+    }
+}
+
+priv fn arithmetic_swap(code: u32) -> str {
+    if code == OP_PLUS { return "-" }
+    if code == OP_MINUS { return "+" }
+    if code == OP_STAR { return "/" }
+    if code == OP_SLASH || code == OP_FLOOR { return "*" }
+    if code == OP_PERCENT { return "//" }
+    ""
+}
+
+priv fn Finder.augmented(mut f: Finder, t: Tree, source: [u8], n: Node) {
+    let target = t.nodes[t.child(n, 0).to_u64()]
+    let plain = if n.code >= 65536 { n.code & 65535 } else { n.code & 255 }
+    let swapped = arithmetic_swap(plain)
+    if swapped != "" && target.kind is .Name && f.allows(n, AUG) {
+        let gap = gap_after(t, n, 0)
+        if find_symbol(source, gap, n.code, false) is .Some(found) {
+            f.replace_in_gap(n, AUG, source, gap, found, "$swapped=")
+        }
+    }
+    f.visit_all(t, source, n)
+}
+
+priv fn Finder.swap_logic(mut f: Finder, t: Tree, source: [u8], n: Node) {
+    let text: Vec<u8> = []
+    let cursor = n.start.to_u64()
+    for i in 0..(n.count.to_u64() - 1) {
+        let found = find_words(source, gap_after(t, n, i), n.code) ?? return
+        text.push_bytes(source[cursor..found.0])
+        text.push_str(if n.code == KW_AND { "or" } else { "and" })
+        cursor = found.1
+    }
+    text.push_bytes(source[cursor..n.end.to_u64()])
+    f.add(n, LOR, n.start.to_u64(), n.end.to_u64(), std.text.from_utf8_lossy(text))
+}
+
+/// The text between child `i` and the next one: the operator, with any parentheses and comments.
+priv fn gap_after(t: Tree, n: Node, i: u64) -> (u64, u64) {
+    let left = t.nodes[t.child(n, i).to_u64()]
+    let right = t.nodes[t.child(n, i + 1).to_u64()]
+    (left.end.to_u64(), right.start.to_u64())
+}
+
+priv fn Finder.replace_in_gap(
+    mut f: Finder, n: Node, bit: u32, source: [u8], gap: (u64, u64), found: (u64, u64), swapped: str,
+) {
+    let text = std.text.from_utf8_lossy(source[gap.0..found.0])
+    text.push(swapped)
+    text.push(std.text.from_utf8_lossy(source[found.1..gap.1]))
+    f.add(n, bit, gap.0, gap.1, move text)
+}
+
+/// Finds an operator outside comments. With `whole`, `/` doesn't match the start of `//`.
+priv fn find_symbol(source: [u8], gap: (u64, u64), code: u32, whole: bool) -> Option<(u64, u64)> {
+    let width: u64 = if code >= 65536 { 3 } else if code >= 256 { 2 } else { 1 }
+    let i = gap.0
+    while i + width <= gap.1 {
+        if source[i] == '#' {
+            i = std.bytes.find_byte(source, i, gap.1, '\n')
+            continue
+        }
+        let same = true
+        for k in 0..width { if source[i + k].to_u32() != (code >> (k.to_u32() * 8)) & 255 { same = false } }
+        if same && whole && i + width < gap.1 {
+            let after = source[i + width]
+            if after == '=' || after == '/' || after == '*' { same = false }
+        }
+        if same { return .Some((i, i + width)) }
+        i += 1
+    }
+    .None
+}
+
+priv fn is_space(c: u8) -> bool { c == ' ' || (c >= 9 && c <= 13) }
+
+/// Finds a word operator outside comments. Comments may also split `not in` and `is not`.
+priv fn find_words(source: [u8], gap: (u64, u64), code: u32) -> Option<(u64, u64)> {
+    let first = if code == KW_AND { "and" } else if code == KW_OR { "or" } else if code == KW_IN { "in" }
+        else if code == CMP_NOT_IN { "not" } else { "is" }
+    let second = if code == CMP_NOT_IN { "in" } else if code == CMP_IS_NOT { "not" } else { "" }
+    let i = gap.0
+    while i < gap.1 {
+        if source[i] == '#' {
+            i = std.bytes.find_byte(source, i, gap.1, '\n')
+            continue
+        }
+        if starts_at(source, i, gap.1, first) {
+            if second == "" { return .Some((i, i + first.len())) }
+            let j = i + first.len()
+            while j < gap.1 && (is_space(source[j]) || source[j] == '#') {
+                j = if source[j] == '#' { std.bytes.find_byte(source, j, gap.1, '\n') } else { j + 1 }
+            }
+            if starts_at(source, j, gap.1, second) { return .Some((i, j + second.len())) }
+            return .None
+        }
+        i += 1
+    }
+    .None
+}
+
+priv fn starts_at(source: [u8], i: u64, end: u64, word: str) -> bool {
+    let w: [u8] = word
+    i + w.len() <= end && source[i..i + w.len()] == w
+}
+
+/// Whether swapping `and` and `or` could move an `await`, a `yield` or a `:=`.
+priv fn holds_impure(t: Tree, n: Node) -> bool {
+    if n.kind is .Impure { return true }
+    for i in 0..n.count.to_u64() {
+        if holds_impure(t, t.nodes[t.child(n, i).to_u64()]) { return true }
+    }
+    false
+}
+
+// Numbers ---------------------------------------------------------------
+
+/// Adds the `c + 1` and `c - 1` mutants of the number `at`, described as part of `n`.
+priv fn Finder.shift_number(mut f: Finder, n: Node, at: Node, source: [u8]) {
+    let start = at.start.to_u64()
+    let end = at.end.to_u64()
+    let digits: Vec<u8> = []
+    for c in source[start..end] { if c != '_' { digits.push(c) } }
+    let (more, less) = if at.code == NUM_INT {
+        shift_integer(digits)
+    } else if at.code == NUM_FLOAT {
+        let x = parse_float(digits) ?? return
+        (float_repr(x + 1.0), float_repr(x - 1.0))
+    } else {
+        return
+    }
+    f.add(n, CRP, start, end, move more)
+    f.add(n, CRP, start, end, move less)
+}
+
+/// `None` for a literal that Python reads as infinity.
+priv fn parse_float(digits: [u8]) -> Option<f64> {
+    // "1." and ".5" are floats in Python only.
+    let text = if digits[0] == '.' { "0" } else { "" }
+    for i in 0..digits.len() {
+        text.push_byte(digits[i])
+        if digits[i] == '.' && !is_digit(peek(digits, i + 1)) { text.push("0") }
+    }
+    let x = std.num.parse_f64(text) ?? return .None
+    if std.f64.is_finite(x) { .Some(x) } else { .None }
+}
+
+/// Decimal text of `n + 1` and `n - 1` for a literal of any size and radix.
+priv fn shift_integer(digits: [u8]) -> (str, str) {
+    let radix: u64 = 10
+    let from: u64 = 0
+    if digits.len() > 2 && digits[0] == '0' {
+        match digits[1] | 32 {
+            'x' => radix = 16,
+            'o' => radix = 8,
+            'b' => radix = 2,
+            _ => {},
+        }
+        if radix != 10 { from = 2 }
+    }
+    // Limbs in base 1e9, lowest first.
+    let limbs: Vec<u64> = [0]
+    for i in from..digits.len() {
+        let c = digits[i]
+        let carry: u64 = (if c <= '9' { c - '0' } else { (c | 32) - 'a' + 10 }).to_u64()
+        for limb in mut limbs {
+            let x = limb * radix + carry
+            limb = x % 1_000_000_000
+            carry = x / 1_000_000_000
+        }
+        if carry > 0 { limbs.push(carry) }
+    }
+    if limbs.len() == 1 {
+        let n = limbs[0].to_i64()
+        return ("${n + 1}", "${n - 1}")
+    }
+    let more = limbs.clone()
+    let i: u64 = 0
+    while i < more.len() && more[i] == 999_999_999 {
+        more[i] = 0
+        i += 1
+    }
+    if i == more.len() { more.push(1) } else { more[i] += 1 }
+    i = 0
+    while limbs[i] == 0 {
+        limbs[i] = 999_999_999
+        i += 1
+    }
+    limbs[i] -= 1
+    (limbs_text(more), limbs_text(limbs))
+}
+
+priv fn limbs_text(limbs: Vec<u64>) -> str {
+    let top = limbs.len() - 1
+    while top > 0 && limbs[top] == 0 { top -= 1 }
+    let out = "${limbs[top]}"
+    while top > 0 {
+        top -= 1
+        let part = "${limbs[top]}"
+        for _ in part.len()..9 { out.push("0") }
+        out.push(part)
+    }
+    out
+}
+
+test "integers of any size" {
+    let a = shift_integer(b"0")
+    assert a.0 == "1" && a.1 == "-1"
+    let b = shift_integer(b"0xFFFFFFFFFFFFFFFFFFFF")
+    assert b.0 == "1208925819614629174706176" && b.1 == "1208925819614629174706174"
+    let c = shift_integer(b"1000000000000000000")
+    assert c.0 == "1000000000000000001" && c.1 == "999999999999999999"
+}
+
+test "mutants of the shipping rule" {
+    let source: [u8] = b"def shipping(cents):\n    if type(cents) is not int or cents < 0:\n        raise ValueError(\"x\")\n    return 0 if cents >= 5000 else 500\n"
+    let t = Tree.new()
+    let root = t.parse(source)?
+    let found = find_mutants(t, root, source, .None, DEFAULT_OPERATORS)
+    let names = ""
+    for m in found { names.push("${operator_name(m.operator)}:${m.replacement.trim()} ") }
+    assert found.len() == 14
+    assert names.starts_with("NEG:not (type(cents) is not int or cents < 0) LOR:type(cents) is not int and cents < 0 ROR:<= ROR:>= CRP:1 CRP:-1 ")
+}

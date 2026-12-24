@@ -1,0 +1,69 @@
+/// Command-line arguments, read the way the Python scripts read theirs.
+namespace mutantqa
+
+/// A bad command line or bad input. Prints as a JSON error and exits with 3.
+pub struct ToolError { pub message: str }
+
+pub struct Args {
+    pub positional: Vec<str>
+    priv options: Map<str, str>
+}
+
+pub fn Args.parse(raw: Vec<str>, from: u64, known: Vec<str>) -> Args fails { ToolError } {
+    let a = Args { positional: [], options: Map.new() }
+    let i = from
+    while i < raw.len() {
+        let word = raw[i].clone()
+        i += 1
+        if !word.starts_with("--") {
+            a.positional.push(word)
+            continue
+        }
+        let equals = word.find("=") ?? word.len()
+        let name = word[2..equals].clone()
+        if !known.contains(name) { fail ToolError { message: "unrecognized arguments: $word" } }
+        if equals < word.len() {
+            a.options.insert(name, word[equals + 1..word.len()].clone())
+        } else {
+            if i >= raw.len() { fail ToolError { message: "argument --$name: expected one argument" } }
+            a.options.insert(name, raw[i].clone())
+            i += 1
+        }
+    }
+    if a.positional.len() != 1 { fail ToolError { message: "expected exactly one file" } }
+    a
+}
+
+pub fn Args.text(a: Args, name: str) -> Option<str> { a.options.get_cloned(name) }
+
+pub fn Args.integer(a: Args, name: str, fallback: i64) -> i64 fails { ToolError } {
+    let text = a.text(name) ?? return fallback
+    std.num.parse_i64(text) catch {
+        _ => fail ToolError { message: "argument --$name: invalid int value: '$text'" },
+    }
+}
+
+/// Reads a file as Python's text mode does: no byte order mark, every line ending as `\n`.
+pub fn read_source(path: str) -> Vec<u8> needs { std.sys.Fs } fails { ToolError } {
+    let raw = std.sys.Fs.read(path) catch { e => fail ToolError { message: "cannot read $path: $e" } }
+    if !raw.view_of().is_valid_utf8() { fail ToolError { message: "cannot read $path: not valid UTF-8" } }
+    let bom = raw.len() >= 3 && raw[0] == 239 && raw[1] == 187 && raw[2] == 191
+    let out: Vec<u8> = Vec.with_capacity(raw.len())
+    let i: u64 = if bom { 3 } else { 0 }
+    while i < raw.len() {
+        let c = raw[i]
+        i += 1
+        if c == '\r' {
+            if i < raw.len() && raw[i] == '\n' { i += 1 }
+            out.push('\n')
+        } else {
+            out.push(c)
+        }
+    }
+    out
+}
+
+pub fn file_name(path: str) -> str {
+    let slash = std.text.rfind(path, "/") ?? return path.clone()
+    path[slash + 1..path.len()].clone()
+}

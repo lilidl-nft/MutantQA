@@ -1,0 +1,1071 @@
+/// Parses Python into a flat syntax tree that keeps what mutation needs: operators, spans, and
+/// children in the order that `ast.NodeTransformer` visits them. It accepts some programs that
+/// Python's compiler refuses, such as `return` outside a function.
+namespace mutantqa
+
+@derive(Copy, Eq)
+pub enum Kind {
+    Other, Name, Number, True, False, Compare, Binary, BoolOp, Augmented,
+    /// `if`, `elif`, `while` and conditional expressions: the first child is the test.
+    Test,
+    /// Functions and classes open a scope, named by `name_start..name_end`.
+    Scope,
+    /// `await`, `yield`, `:=`, or an f-string that contains one.
+    Impure,
+}
+
+/// `start..end` is the node; `outer_start..outer_end` adds the parentheses around it.
+@derive(Copy)
+pub struct Node {
+    pub kind: Kind
+    pub code: u32
+    pub start: u32
+    pub end: u32
+    pub outer_start: u32
+    pub outer_end: u32
+    pub first: u32
+    pub count: u32
+    pub name_start: u32
+    pub name_end: u32
+    pub statement: bool = false
+}
+
+pub struct Tree {
+    pub tokens: Vec<Token>
+    pub nodes: Vec<Node>
+    pub kids: Vec<u32>
+    priv at: u64
+    /// Children waiting for their parent. `late` holds those that Python visits second.
+    priv stack: Vec<u32>
+    priv late: Vec<u32>
+}
+
+pub fn Tree.new() -> Tree {
+    Tree { tokens: [], nodes: [], kids: [], at: 0, stack: [], late: [] }
+}
+
+pub fn Tree.child(t: Tree, n: Node, i: u64) -> u32 { t.kids[n.first.to_u64() + i] }
+
+/// Parses a module and returns its root. Reuses the tree's storage.
+pub fn Tree.parse(mut t: Tree, source: [u8]) -> u32 fails { SyntaxBad } {
+    tokenize(source, mut t.tokens)?
+    t.nodes.clear()
+    t.kids.clear()
+    t.stack.clear()
+    t.late.clear()
+    t.at = 0
+    while !(t.tokens[t.at].kind is .End) { t.statement()? }
+    t.finish(.Other, 0, 0, 0)
+}
+
+// Tokens ----------------------------------------------------------------
+
+const OP_LPAREN: u32 = 40
+const OP_RPAREN: u32 = 41
+const OP_STAR: u32 = 42
+const OP_PLUS: u32 = 43
+const OP_COMMA: u32 = 44
+const OP_MINUS: u32 = 45
+const OP_DOT: u32 = 46
+const OP_SLASH: u32 = 47
+const OP_COLON: u32 = 58
+const OP_SEMICOLON: u32 = 59
+const OP_LESS: u32 = 60
+const OP_ASSIGN: u32 = 61
+const OP_GREATER: u32 = 62
+const OP_AT: u32 = 64
+const OP_LBRACKET: u32 = 91
+const OP_RBRACKET: u32 = 93
+const OP_LBRACE: u32 = 123
+const OP_RBRACE: u32 = 125
+const OP_TILDE: u32 = 126
+const OP_PERCENT: u32 = 37
+const OP_AMP: u32 = 38
+const OP_CARET: u32 = 94
+const OP_PIPE: u32 = 124
+/// `**`, `//`, `:=`, `->` and `...` as `op` codes them.
+const OP_POWER: u32 = 10794
+const OP_FLOOR: u32 = 12079
+const OP_WALRUS: u32 = 15674
+const OP_ARROW: u32 = 15917
+const OP_ELLIPSIS: u32 = 3026478
+const OP_SHL: u32 = 15420
+const OP_SHR: u32 = 15934
+/// Codes for the two comparison operators that take two words.
+pub const CMP_NOT_IN: u32 = 200
+pub const CMP_IS_NOT: u32 = 201
+
+priv fn Tree.is_op(t: Tree, code: u32) -> bool {
+    let k = t.tokens[t.at]
+    k.kind is .Op && k.code == code
+}
+
+priv fn Tree.is_word(t: Tree, code: u32) -> bool {
+    let k = t.tokens[t.at]
+    k.kind is .Name && k.code == code
+}
+
+priv fn Tree.next_is_op(t: Tree, code: u32) -> bool {
+    if t.at + 1 >= t.tokens.len() { return false }
+    let k = t.tokens[t.at + 1]
+    k.kind is .Op && k.code == code
+}
+
+priv fn Tree.eat_op(mut t: Tree, code: u32) -> bool {
+    if !t.is_op(code) { return false }
+    t.at += 1
+    true
+}
+
+priv fn Tree.eat_word(mut t: Tree, code: u32) -> bool {
+    if !t.is_word(code) { return false }
+    t.at += 1
+    true
+}
+
+priv fn Tree.error(t: Tree) -> SyntaxBad {
+    SyntaxBad { at: t.tokens[t.at].start.to_u64(), message: "invalid syntax" }
+}
+
+priv fn Tree.need_op(mut t: Tree, code: u32) fails { SyntaxBad } {
+    if !t.eat_op(code) { fail t.error() }
+}
+
+priv fn Tree.need_word(mut t: Tree, code: u32) fails { SyntaxBad } {
+    if !t.eat_word(code) { fail t.error() }
+}
+
+/// An identifier: a name that is not a hard keyword.
+priv fn Tree.is_identifier(t: Tree) -> bool {
+    let k = t.tokens[t.at]
+    k.kind is .Name && (k.code == 0 || k.code >= SOFT)
+}
+
+priv fn Tree.identifier(mut t: Tree) -> Token fails { SyntaxBad } {
+    if !t.is_identifier() { fail t.error() }
+    t.at += 1
+    t.tokens[t.at - 1]
+}
+
+priv fn Tree.here(t: Tree) -> u32 { t.tokens[t.at].start }
+priv fn Tree.before(t: Tree) -> u32 { t.tokens[t.at - 1].end }
+
+// Nodes -----------------------------------------------------------------
+
+/// Makes a node of the children pushed since `mark`.
+priv fn Tree.finish(mut t: Tree, kind: Kind, code: u32, mark: u64, start: u32) -> u32 {
+    let first = t.kids.len().to_u32()
+    for i in mark..t.stack.len() {
+        let kid = t.stack[i]
+        t.kids.push(kid)
+    }
+    let count = (t.stack.len() - mark).to_u32()
+    t.stack.truncate(mark)
+    let end = if t.at > 0 { t.before() } else { 0 }
+    t.nodes.push(Node {
+        kind, code, start, end, outer_start: start, outer_end: end, first, count, name_start: 0, name_end: 0,
+    })
+    (t.nodes.len() - 1).to_u32()
+}
+
+priv fn Tree.push(mut t: Tree, node: u32) { t.stack.push(node) }
+
+priv fn Tree.push_statement(mut t: Tree, node: u32) {
+    t.nodes[node.to_u64()].statement = true
+    t.stack.push(node)
+}
+
+/// Moves the children waiting in `late` since `mark` behind the ones in `stack`.
+priv fn Tree.settle(mut t: Tree, mark: u64) {
+    for i in mark..t.late.len() {
+        let kid = t.late[i]
+        t.stack.push(kid)
+    }
+    t.late.truncate(mark)
+}
+
+priv fn Tree.outer(t: Tree, node: u32) -> u32 { t.nodes[node.to_u64()].outer_start }
+
+// Expressions -----------------------------------------------------------
+
+/// `target := value`, or an expression.
+priv fn Tree.named(mut t: Tree) -> u32 fails { SyntaxBad } {
+    if t.is_identifier() && t.next_is_op(OP_WALRUS) {
+        let start = t.here()
+        let mark = t.stack.len()
+        let target = t.atom()?
+        t.push(target)
+        t.at += 1
+        let value = t.expression()?
+        t.push(value)
+        return t.finish(.Impure, 0, mark, start)
+    }
+    t.expression()?
+}
+
+priv fn Tree.expression(mut t: Tree) -> u32 fails { SyntaxBad } {
+    if t.is_word(KW_LAMBDA) { return t.lambda()? }
+    let start = t.here()
+    let body = t.disjunction()?
+    if !t.eat_word(KW_IF) { return body }
+    let mark = t.stack.len()
+    let question = t.disjunction()?
+    t.push(question)
+    t.push(body)
+    t.need_word(KW_ELSE)?
+    let other = t.expression()?
+    t.push(other)
+    t.finish(.Test, 0, mark, start)
+}
+
+priv fn Tree.lambda(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    t.at += 1
+    t.parameters(OP_COLON, false)?
+    let body = t.expression()?
+    t.push(body)
+    t.finish(.Other, 0, mark, start)
+}
+
+/// Parameters up to and including `close`. Python visits keyword-only defaults first.
+priv fn Tree.parameters(mut t: Tree, close: u32, annotated: bool) fails { SyntaxBad } {
+    let mark = t.late.len()
+    let keyword_only = false
+    while !t.eat_op(close) {
+        if t.eat_op(OP_SLASH) {
+            // The marker for positional-only parameters.
+        } else {
+            let double = t.eat_op(OP_POWER)
+            let star = !double && t.eat_op(OP_STAR)
+            if star { keyword_only = true }
+            if !star || t.is_identifier() {
+                let _ = t.identifier()?
+                if annotated && t.eat_op(OP_COLON) {
+                    let _ = t.eat_op(OP_STAR)
+                    let _ = t.expression()?
+                }
+                if t.eat_op(OP_ASSIGN) {
+                    let value = t.expression()?
+                    if keyword_only { t.push(value) } else { t.late.push(value) }
+                }
+            }
+        }
+        if !t.eat_op(OP_COMMA) {
+            t.need_op(close)?
+            break
+        }
+    }
+    t.settle(mark)
+}
+
+priv fn Tree.disjunction(mut t: Tree) -> u32 fails { SyntaxBad } { t.logical(KW_OR)? }
+
+priv fn Tree.logical(mut t: Tree, word: u32) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let first = if word == KW_OR { t.logical(KW_AND)? } else { t.inversion()? }
+    if !t.is_word(word) { return first }
+    let mark = t.stack.len()
+    t.push(first)
+    while t.eat_word(word) {
+        let next = if word == KW_OR { t.logical(KW_AND)? } else { t.inversion()? }
+        t.push(next)
+    }
+    t.finish(.BoolOp, word, mark, start)
+}
+
+priv fn Tree.inversion(mut t: Tree) -> u32 fails { SyntaxBad } {
+    if !t.is_word(KW_NOT) { return t.comparison()? }
+    let start = t.here()
+    let mark = t.stack.len()
+    t.at += 1
+    let value = t.inversion()?
+    t.push(value)
+    t.finish(.Other, 0, mark, start)
+}
+
+/// Reads a comparison operator, or returns 0.
+priv fn Tree.comparator(mut t: Tree) -> u32 {
+    let k = t.tokens[t.at]
+    if k.kind is .Op {
+        // <, >, ==, <=, >=, !=
+        if k.code == OP_LESS || k.code == OP_GREATER || k.code == 15677 || k.code == 15676
+            || k.code == 15678 || k.code == 15649
+        {
+            t.at += 1
+            return k.code
+        }
+        return 0
+    }
+    if t.eat_word(KW_IN) { return KW_IN }
+    if t.eat_word(KW_IS) { return if t.eat_word(KW_NOT) { CMP_IS_NOT } else { KW_IS } }
+    if t.is_word(KW_NOT) {
+        t.at += 1
+        if t.eat_word(KW_IN) { return CMP_NOT_IN }
+        t.at -= 1
+    }
+    0
+}
+
+priv fn Tree.comparison(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let left = t.binary(1)?
+    let code = t.comparator()
+    if code == 0 { return left }
+    let mark = t.stack.len()
+    t.push(left)
+    let more = code
+    while more != 0 {
+        let right = t.binary(1)?
+        t.push(right)
+        more = t.comparator()
+    }
+    t.finish(.Compare, code, mark, start)
+}
+
+priv fn binding_power(code: u32) -> u32 {
+    if code == OP_PIPE { return 1 }
+    if code == OP_CARET { return 2 }
+    if code == OP_AMP { return 3 }
+    if code == OP_SHL || code == OP_SHR { return 4 }
+    if code == OP_PLUS || code == OP_MINUS { return 5 }
+    if code == OP_STAR || code == OP_SLASH || code == OP_FLOOR || code == OP_PERCENT || code == OP_AT { return 6 }
+    0
+}
+
+priv fn Tree.binary(mut t: Tree, least: u32) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let left = t.factor()?
+    while t.tokens[t.at].kind is .Op {
+        let code = t.tokens[t.at].code
+        let power = binding_power(code)
+        if power == 0 || power < least { break }
+        t.at += 1
+        let mark = t.stack.len()
+        t.push(left)
+        let right = t.binary(power + 1)?
+        t.push(right)
+        left = t.finish(.Binary, code, mark, start)
+    }
+    left
+}
+
+priv fn Tree.factor(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    if t.eat_op(OP_MINUS) || t.eat_op(OP_PLUS) || t.eat_op(OP_TILDE) {
+        let value = t.factor()?
+        t.push(value)
+        return t.finish(.Other, 0, mark, start)
+    }
+    let base = if t.eat_word(KW_AWAIT) {
+        let value = t.primary()?
+        t.push(value)
+        t.finish(.Impure, 0, mark, start)
+    } else {
+        t.primary()?
+    }
+    if !t.eat_op(OP_POWER) { return base }
+    t.push(base)
+    let exponent = t.factor()?
+    t.push(exponent)
+    t.finish(.Binary, OP_POWER, mark, start)
+}
+
+priv fn Tree.primary(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let left = t.atom()?
+    while true {
+        let mark = t.stack.len()
+        if t.eat_op(OP_DOT) {
+            t.push(left)
+            let _ = t.identifier()?
+        } else if t.eat_op(OP_LPAREN) {
+            t.push(left)
+            t.arguments()?
+        } else if t.eat_op(OP_LBRACKET) {
+            t.push(left)
+            t.subscript()?
+        } else {
+            break
+        }
+        left = t.finish(.Other, 0, mark, start)
+    }
+    left
+}
+
+/// Call or class arguments through `)`. Python visits every keyword after the positionals.
+priv fn Tree.arguments(mut t: Tree) fails { SyntaxBad } {
+    let mark = t.late.len()
+    while !t.eat_op(OP_RPAREN) {
+        if t.eat_op(OP_POWER) {
+            let value = t.expression()?
+            t.late.push(value)
+        } else if t.eat_op(OP_STAR) {
+            let value = t.expression()?
+            t.push(value)
+        } else if t.is_identifier() && t.next_is_op(OP_ASSIGN) {
+            t.at += 2
+            let value = t.expression()?
+            t.late.push(value)
+        } else {
+            let value = t.named()?
+            t.push(value)
+            t.generators()?
+        }
+        if !t.eat_op(OP_COMMA) {
+            t.need_op(OP_RPAREN)?
+            break
+        }
+    }
+    t.settle(mark)
+}
+
+priv fn Tree.subscript(mut t: Tree) fails { SyntaxBad } {
+    while !t.eat_op(OP_RBRACKET) {
+        if t.eat_op(OP_STAR) {
+            let value = t.expression()?
+            t.push(value)
+        } else {
+            for part in 0..3u64 {
+                if !t.is_op(OP_COLON) && !t.is_op(OP_COMMA) && !t.is_op(OP_RBRACKET) {
+                    let value = t.named()?
+                    t.push(value)
+                } else if part == 0 && !t.is_op(OP_COLON) {
+                    fail t.error()
+                }
+                if part == 2 || !t.eat_op(OP_COLON) { break }
+            }
+        }
+        if !t.eat_op(OP_COMMA) {
+            t.need_op(OP_RBRACKET)?
+            break
+        }
+    }
+}
+
+/// Pushes the `for` and `if` clauses of a comprehension. Returns whether there were any.
+priv fn Tree.generators(mut t: Tree) -> bool fails { SyntaxBad } {
+    let found = false
+    while t.is_word(KW_FOR) || t.is_word(KW_ASYNC) {
+        found = true
+        let _ = t.eat_word(KW_ASYNC)
+        t.need_word(KW_FOR)?
+        t.targets()?
+        t.need_word(KW_IN)?
+        let source = t.disjunction()?
+        t.push(source)
+        while t.eat_word(KW_IF) {
+            let question = t.disjunction()?
+            t.push(question)
+        }
+    }
+    found
+}
+
+/// Loop and `del` targets, which stop before `in`.
+priv fn Tree.targets(mut t: Tree) fails { SyntaxBad } {
+    while true {
+        let _ = t.eat_op(OP_STAR)
+        let target = t.binary(1)?
+        t.push(target)
+        if !t.eat_op(OP_COMMA) { return }
+        if t.ends_list() || t.is_word(KW_IN) { return }
+    }
+}
+
+priv fn Tree.ends_list(t: Tree) -> bool {
+    let k = t.tokens[t.at]
+    match k.kind {
+        .Newline | .End => true,
+        .Op => k.code == OP_RPAREN || k.code == OP_RBRACKET || k.code == OP_RBRACE || k.code == OP_ASSIGN
+            || k.code == OP_COLON || k.code == OP_SEMICOLON,
+        _ => false,
+    }
+}
+
+priv fn Tree.leaf(mut t: Tree, kind: Kind, code: u32) -> u32 {
+    let start = t.here()
+    t.at += 1
+    t.finish(kind, code, t.stack.len(), start)
+}
+
+priv fn Tree.atom(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let k = t.tokens[t.at]
+    match k.kind {
+        .Number => return t.leaf(.Number, k.code),
+        .Text => {
+            let impure = false
+            while t.tokens[t.at].kind is .Text {
+                if t.tokens[t.at].code == TEXT_IMPURE { impure = true }
+                t.at += 1
+            }
+            return t.finish(if impure { .Impure } else { .Other }, 0, t.stack.len(), k.start)
+        },
+        .Name => {
+            if k.code == 0 || k.code >= SOFT { return t.leaf(.Name, k.code) }
+            if k.code == KW_TRUE { return t.leaf(.True, 0) }
+            if k.code == KW_FALSE { return t.leaf(.False, 0) }
+            if k.code == KW_NONE { return t.leaf(.Other, 0) }
+        },
+        .Op => {
+            if k.code == OP_LPAREN { return t.group()? }
+            if k.code == OP_LBRACKET {
+                let mark = t.stack.len()
+                t.at += 1
+                if !t.is_op(OP_RBRACKET) {
+                    t.items(OP_RBRACKET)?
+                }
+                t.need_op(OP_RBRACKET)?
+                return t.finish(.Other, 0, mark, k.start)
+            }
+            if k.code == OP_LBRACE { return t.braces()? }
+            if k.code == OP_ELLIPSIS { return t.leaf(.Other, 0) }
+        },
+        _ => {},
+    }
+    fail t.error()
+}
+
+/// Items of a list, tuple or set, or a comprehension, up to but not including `close`.
+/// Returns whether a comma or `for` made them more than one plain expression.
+priv fn Tree.items(mut t: Tree, close: u32) -> bool fails { SyntaxBad } {
+    let several = false
+    while !t.is_op(close) {
+        if t.eat_op(OP_STAR) {
+            let value = t.binary(1)?
+            t.push(value)
+            several = true
+        } else {
+            let value = t.named()?
+            t.push(value)
+        }
+        if t.generators()? { return true }
+        if !t.eat_op(OP_COMMA) { return several }
+        several = true
+    }
+    several
+}
+
+/// Parentheses: a tuple, a generator, a `yield`, or just grouping.
+priv fn Tree.group(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    t.at += 1
+    if t.is_word(KW_YIELD) {
+        let value = t.yielded()?
+        t.need_op(OP_RPAREN)?
+        t.widen(value, start)
+        return value
+    }
+    if t.eat_op(OP_RPAREN) { return t.finish(.Other, 0, mark, start) }
+    let several = t.items(OP_RPAREN)?
+    t.need_op(OP_RPAREN)?
+    if several { return t.finish(.Other, 0, mark, start) }
+    let value = t.stack[mark]
+    t.stack.truncate(mark)
+    t.widen(value, start)
+    value
+}
+
+priv fn Tree.widen(mut t: Tree, node: u32, start: u32) {
+    let end = t.before()
+    t.nodes[node.to_u64()].outer_start = start
+    t.nodes[node.to_u64()].outer_end = end
+}
+
+/// Set or dict. Python visits every key of a dict before its values.
+priv fn Tree.braces(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    let late = t.late.len()
+    t.at += 1
+    while !t.eat_op(OP_RBRACE) {
+        if t.eat_op(OP_POWER) {
+            let value = t.binary(1)?
+            t.late.push(value)
+        } else if t.eat_op(OP_STAR) {
+            let value = t.binary(1)?
+            t.push(value)
+        } else {
+            let key = t.named()?
+            t.push(key)
+            if t.eat_op(OP_COLON) {
+                let value = t.expression()?
+                t.late.push(value)
+            }
+            if t.is_word(KW_FOR) || t.is_word(KW_ASYNC) {
+                t.settle(late)
+                let _ = t.generators()?
+            }
+        }
+        if !t.eat_op(OP_COMMA) {
+            t.need_op(OP_RBRACE)?
+            break
+        }
+    }
+    t.settle(late)
+    t.finish(.Other, 0, mark, start)
+}
+
+priv fn Tree.yielded(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    t.need_word(KW_YIELD)?
+    if t.eat_word(KW_FROM) {
+        let value = t.expression()?
+        t.push(value)
+    } else if !t.ends_list() {
+        let value = t.expressions()?
+        t.push(value)
+    }
+    t.finish(.Impure, 0, mark, start)
+}
+
+/// One expression, or a tuple written without parentheses. Accepts `yield`.
+priv fn Tree.expressions(mut t: Tree) -> u32 fails { SyntaxBad } {
+    if t.is_word(KW_YIELD) { return t.yielded()? }
+    let start = t.here()
+    let mark = t.stack.len()
+    let star = t.eat_op(OP_STAR)
+    let first = if star { t.binary(1)? } else { t.named()? }
+    if !star && !t.is_op(OP_COMMA) { return first }
+    t.push(first)
+    while t.eat_op(OP_COMMA) {
+        if t.ends_list() || t.is_assignment() { break }
+        let next = if t.eat_op(OP_STAR) { t.binary(1)? } else { t.named()? }
+        t.push(next)
+    }
+    t.finish(.Other, 0, mark, start)
+}
+
+/// `+=` and the other augmented assignments.
+priv fn Tree.is_assignment(t: Tree) -> bool {
+    let k = t.tokens[t.at]
+    if !(k.kind is .Op) { return false }
+    if k.code >= 65536 { return k.code >> 16 == 61 }
+    if k.code >> 8 != 61 { return false }
+    match k.code & 255 {
+        '+' | '-' | '*' | '/' | '%' | '&' | '|' | '^' | '@' => true,
+        _ => false,
+    }
+}
+
+// Statements ------------------------------------------------------------
+
+/// Parses a statement, or a line of them, and pushes each one.
+priv fn Tree.statement(mut t: Tree) fails { SyntaxBad } {
+    let k = t.tokens[t.at]
+    if k.kind is .Name {
+        let node: Option<u32> = if k.code == KW_IF {
+            .Some(t.conditional()?)
+        } else if k.code == KW_WHILE {
+            .Some(t.while_loop()?)
+        } else if k.code == KW_FOR {
+            .Some(t.for_loop()?)
+        } else if k.code == KW_TRY {
+            .Some(t.try_block()?)
+        } else if k.code == KW_WITH {
+            .Some(t.with_block()?)
+        } else if k.code == KW_DEF || k.code == KW_CLASS {
+            .Some(t.definition(k.start, [])?)
+        } else if t.eat_word(KW_ASYNC) {
+            if t.is_word(KW_DEF) {
+                .Some(t.definition(k.start, [])?)
+            } else if t.is_word(KW_FOR) {
+                .Some(t.for_loop()?)
+            } else {
+                .Some(t.with_block()?)
+            }
+        } else if k.code == KW_MATCH && t.opens_match() {
+            .Some(t.match_block()?)
+        } else {
+            .None
+        }
+        if node is .Some(n) {
+            t.push_statement(n)
+            return
+        }
+    }
+    if t.is_op(OP_AT) {
+        let decorators: Vec<u32> = []
+        while t.eat_op(OP_AT) {
+            decorators.push(t.named()?)
+            if !(t.tokens[t.at].kind is .Newline) { fail t.error() }
+            t.at += 1
+        }
+        let _ = t.eat_word(KW_ASYNC)
+        let n = t.definition(k.start, decorators)?
+        t.push_statement(n)
+        return
+    }
+    while true {
+        let n = t.simple()?
+        t.push_statement(n)
+        let more = t.eat_op(OP_SEMICOLON)
+        if t.tokens[t.at].kind is .Newline {
+            t.at += 1
+            return
+        }
+        if !more { fail t.error() }
+    }
+}
+
+priv fn Tree.block(mut t: Tree) fails { SyntaxBad } {
+    t.need_op(OP_COLON)?
+    if !(t.tokens[t.at].kind is .Newline) { return t.statement()? }
+    t.at += 1
+    if !(t.tokens[t.at].kind is .Indent) { fail t.error() }
+    t.at += 1
+    while !(t.tokens[t.at].kind is .Dedent) {
+        if t.tokens[t.at].kind is .End { fail t.error() }
+        t.statement()?
+    }
+    t.at += 1
+}
+
+/// `if` or `elif`, with the rest of its chain.
+priv fn Tree.conditional(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    t.at += 1
+    let question = t.named()?
+    t.push(question)
+    t.block()?
+    if t.is_word(KW_ELIF) {
+        let rest = t.conditional()?
+        t.push(rest)
+    } else if t.eat_word(KW_ELSE) {
+        t.block()?
+    }
+    t.finish(.Test, 0, mark, start)
+}
+
+priv fn Tree.while_loop(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    t.at += 1
+    let question = t.named()?
+    t.push(question)
+    t.block()?
+    if t.eat_word(KW_ELSE) { t.block()? }
+    t.finish(.Test, 0, mark, start)
+}
+
+priv fn Tree.for_loop(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    t.at += 1
+    t.targets()?
+    t.need_word(KW_IN)?
+    let source = t.expressions()?
+    t.push(source)
+    t.block()?
+    if t.eat_word(KW_ELSE) { t.block()? }
+    t.finish(.Other, 0, mark, start)
+}
+
+priv fn Tree.try_block(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    t.at += 1
+    t.block()?
+    let handled = false
+    while t.eat_word(KW_EXCEPT) {
+        handled = true
+        let _ = t.eat_op(OP_STAR)
+        if !t.is_op(OP_COLON) {
+            let kind = t.expressions()?
+            t.push(kind)
+            if t.eat_word(KW_AS) { let _ = t.identifier()? }
+        }
+        t.block()?
+    }
+    if t.eat_word(KW_ELSE) { t.block()? }
+    if t.eat_word(KW_FINALLY) {
+        handled = true
+        t.block()?
+    }
+    if !handled { fail t.error() }
+    t.finish(.Other, 0, mark, start)
+}
+
+/// The items of a `with`, up to its `:` or `)`.
+priv fn Tree.with_items(mut t: Tree) fails { SyntaxBad } {
+    while true {
+        let context = t.expression()?
+        t.push(context)
+        if t.eat_word(KW_AS) {
+            let target = t.binary(1)?
+            t.push(target)
+        }
+        if !t.eat_op(OP_COMMA) || t.ends_list() { return }
+    }
+}
+
+priv fn Tree.with_block(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    t.need_word(KW_WITH)?
+    let from = t.at
+    let late = t.late.len()
+    // Python first tries the parentheses as a list of items, then as an expression.
+    let listed = t.is_op(OP_LPAREN) && try {
+        t.at += 1
+        t.with_items()?
+        t.need_op(OP_RPAREN)?
+        t.is_op(OP_COLON)
+    } catch {
+        SyntaxBad { .. } => false,
+    }
+    if !listed {
+        t.at = from
+        t.stack.truncate(mark)
+        t.late.truncate(late)
+        t.with_items()?
+    }
+    t.block()?
+    t.finish(.Other, 0, mark, start)
+}
+
+/// `[T: bound = default, *Ts, **P]` after a name.
+priv fn Tree.type_parameters(mut t: Tree, mut out: Vec<u32>) fails { SyntaxBad } {
+    if !t.eat_op(OP_LBRACKET) { return }
+    while !t.eat_op(OP_RBRACKET) {
+        if !t.eat_op(OP_STAR) { let _ = t.eat_op(OP_POWER) }
+        let _ = t.identifier()?
+        if t.eat_op(OP_COLON) { out.push(t.expression()?) }
+        if t.eat_op(OP_ASSIGN) {
+            let _ = t.eat_op(OP_STAR)
+            out.push(t.expression()?)
+        }
+        if !t.eat_op(OP_COMMA) {
+            t.need_op(OP_RBRACKET)?
+            break
+        }
+    }
+}
+
+/// `def` or `class`. Python visits decorators after the body, then `returns`, then type parameters.
+priv fn Tree.definition(mut t: Tree, start: u32, decorators: Vec<u32>) -> u32 fails { SyntaxBad } {
+    let mark = t.stack.len()
+    let class = t.is_word(KW_CLASS)
+    if !class && !t.is_word(KW_DEF) { fail t.error() }
+    t.at += 1
+    let name = t.identifier()?
+    let generics: Vec<u32> = []
+    t.type_parameters(mut generics)?
+    let returns: Option<u32> = .None
+    if class {
+        if t.eat_op(OP_LPAREN) { t.arguments()? }
+    } else {
+        t.need_op(OP_LPAREN)?
+        t.parameters(OP_RPAREN, true)?
+        if t.eat_op(OP_ARROW) { returns = .Some(t.expressions()?) }
+    }
+    t.block()?
+    for d in decorators { t.push(d) }
+    if returns is .Some(r) { t.push(r) }
+    for g in generics { t.push(g) }
+    let node = t.finish(.Scope, 0, mark, start)
+    t.nodes[node.to_u64()].name_start = name.start
+    t.nodes[node.to_u64()].name_end = name.end
+    node
+}
+
+/// `match` is a statement when its line ends in `:` and the block starts with `case`.
+priv fn Tree.opens_match(t: Tree) -> bool {
+    let i = t.at
+    while !(t.tokens[i].kind is .Newline | .End) { i += 1 }
+    if i + 2 >= t.tokens.len() || i < t.at + 2 { return false }
+    let colon = t.tokens[i - 1]
+    let first = t.tokens[i + 2]
+    colon.kind is .Op && colon.code == OP_COLON && t.tokens[i + 1].kind is .Indent
+        && first.kind is .Name && first.code == KW_CASE
+}
+
+priv fn Tree.match_block(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    t.at += 1
+    let subject = t.expressions()?
+    t.push(subject)
+    t.need_op(OP_COLON)?
+    t.at += 2
+    while t.eat_word(KW_CASE) {
+        // Patterns are never mutated, so only their brackets matter here.
+        let depth: u64 = 0
+        let from = t.at
+        while depth > 0 || !(t.is_op(OP_COLON) || t.is_word(KW_IF)) {
+            let k = t.tokens[t.at]
+            if k.kind is .Newline | .End { fail t.error() }
+            if k.kind is .Op {
+                if k.code == OP_LPAREN || k.code == OP_LBRACKET || k.code == OP_LBRACE { depth += 1 }
+                if k.code == OP_RPAREN || k.code == OP_RBRACKET || k.code == OP_RBRACE { depth -= 1 }
+            }
+            t.at += 1
+        }
+        if t.at == from { fail t.error() }
+        if t.eat_word(KW_IF) {
+            let guard = t.named()?
+            t.push(guard)
+        }
+        t.block()?
+    }
+    if !(t.tokens[t.at].kind is .Dedent) { fail t.error() }
+    t.at += 1
+    t.finish(.Other, 0, mark, start)
+}
+
+priv fn Tree.simple(mut t: Tree) -> u32 fails { SyntaxBad } {
+    let start = t.here()
+    let mark = t.stack.len()
+    let k = t.tokens[t.at]
+    if k.kind is .Name && k.code >= KW_RETURN && k.code < SOFT {
+        if t.eat_word(KW_RETURN) {
+            if !t.ends_list() {
+                let value = t.expressions()?
+                t.push(value)
+            }
+            return t.finish(.Other, 0, mark, start)
+        }
+        if t.eat_word(KW_RAISE) {
+            if !t.ends_list() {
+                let value = t.expression()?
+                t.push(value)
+                if t.eat_word(KW_FROM) {
+                    let cause = t.expression()?
+                    t.push(cause)
+                }
+            }
+            return t.finish(.Other, 0, mark, start)
+        }
+        if t.eat_word(KW_ASSERT) {
+            let question = t.expression()?
+            t.push(question)
+            if t.eat_op(OP_COMMA) {
+                let message = t.expression()?
+                t.push(message)
+            }
+            return t.finish(.Other, 0, mark, start)
+        }
+        if t.eat_word(KW_DEL) {
+            t.targets()?
+            return t.finish(.Other, 0, mark, start)
+        }
+        if t.eat_word(KW_IMPORT) {
+            t.imported(true)?
+            while t.eat_op(OP_COMMA) { t.imported(true)? }
+            return t.finish(.Other, 0, mark, start)
+        }
+        if t.eat_word(KW_FROM) {
+            let relative = false
+            while t.eat_op(OP_DOT) || t.eat_op(OP_ELLIPSIS) { relative = true }
+            if !relative || !t.is_word(KW_IMPORT) { t.dotted_name()? }
+            if !t.eat_word(KW_IMPORT) { fail t.error() }
+            if t.eat_op(OP_STAR) { return t.finish(.Other, 0, mark, start) }
+            let wrapped = t.eat_op(OP_LPAREN)
+            t.imported(false)?
+            while t.eat_op(OP_COMMA) {
+                if wrapped && t.is_op(OP_RPAREN) { break }
+                t.imported(false)?
+            }
+            if wrapped { t.need_op(OP_RPAREN)? }
+            return t.finish(.Other, 0, mark, start)
+        }
+        if t.eat_word(KW_GLOBAL) || t.eat_word(KW_NONLOCAL) {
+            let _ = t.identifier()?
+            while t.eat_op(OP_COMMA) { let _ = t.identifier()? }
+            return t.finish(.Other, 0, mark, start)
+        }
+        if t.eat_word(KW_PASS) || t.eat_word(KW_BREAK) || t.eat_word(KW_CONTINUE) {
+            return t.finish(.Other, 0, mark, start)
+        }
+    }
+    if k.code == KW_TYPE && k.kind is .Name && t.opens_type_alias() {
+        t.at += 2
+        let generics: Vec<u32> = []
+        t.type_parameters(mut generics)?
+        for g in generics { t.push(g) }
+        t.need_op(OP_ASSIGN)?
+        let value = t.expression()?
+        t.push(value)
+        return t.finish(.Other, 0, mark, start)
+    }
+    let first = t.expressions()?
+    t.push(first)
+    if t.eat_op(OP_COLON) {
+        let annotation = t.expression()?
+        t.push(annotation)
+        if t.eat_op(OP_ASSIGN) {
+            let value = t.expressions()?
+            t.push(value)
+        }
+        return t.finish(.Other, 0, mark, start)
+    }
+    if t.is_assignment() {
+        let code = t.tokens[t.at].code
+        t.at += 1
+        let value = t.expressions()?
+        t.push(value)
+        return t.finish(.Augmented, code, mark, start)
+    }
+    while t.eat_op(OP_ASSIGN) {
+        let value = t.expressions()?
+        t.push(value)
+    }
+    t.finish(.Other, 0, mark, start)
+}
+
+priv fn Tree.dotted_name(mut t: Tree) fails { SyntaxBad } {
+    let _ = t.identifier()?
+    while t.eat_op(OP_DOT) { let _ = t.identifier()? }
+}
+
+/// One imported name, with its optional `as`.
+priv fn Tree.imported(mut t: Tree, dotted: bool) fails { SyntaxBad } {
+    if dotted { t.dotted_name()? } else { let _ = t.identifier()? }
+    if t.eat_word(KW_AS) { let _ = t.identifier()? }
+}
+
+priv fn Tree.opens_type_alias(t: Tree) -> bool {
+    if t.at + 2 >= t.tokens.len() { return false }
+    let name = t.tokens[t.at + 1]
+    let after = t.tokens[t.at + 2]
+    name.kind is .Name && (name.code == 0 || name.code >= SOFT) && after.kind is .Op
+        && (after.code == OP_ASSIGN || after.code == OP_LBRACKET)
+}
+
+test "operator codes match their constants" {
+    assert op("**") == OP_POWER && op("//") == OP_FLOOR && op(":=") == OP_WALRUS && op("->") == OP_ARROW
+    assert op("...") == OP_ELLIPSIS && op("<<") == OP_SHL && op(">>") == OP_SHR
+    assert op("==") == 15677 && op("<=") == 15676 && op(">=") == 15678 && op("!=") == 15649
+}
+
+test "spans leave out the parentheses, outer spans keep them" {
+    let t = Tree.new()
+    let _ = t.parse(b"x = ((a) + b) * (c)\n")?
+    let found: u64 = 0
+    for n in t.nodes {
+        if n.kind is .Binary && n.code == OP_STAR {
+            found += 1
+            assert n.start == 4 && n.end == 19
+        }
+        if n.kind is .Binary && n.code == OP_PLUS {
+            found += 1
+            assert n.start == 5 && n.end == 12 && n.outer_start == 4 && n.outer_end == 13
+        }
+    }
+    assert found == 2
+}
+
+test "refuses broken code" {
+    let refused: u64 = 0
+    for source in ["x = = 1\n", "if a b:\n  pass\n", "f(1\n", "def f(:\n  pass\n", "a not b\n", "import\n", "import a b\n",
+                   "from . a\n", "from a import b,\n", "from a import ()\n"] {
+        let t = Tree.new()
+        let ok = try { let _ = t.parse(source)?; true } catch { SyntaxBad { .. } => false }
+        if !ok { refused += 1 }
+    }
+    assert refused == 10
+}
