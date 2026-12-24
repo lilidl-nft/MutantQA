@@ -390,6 +390,71 @@ def shrink(x):
                       "def mutate(c,r): return [c[0]+r.choice((-1,1))*r.choice((1,5))]\n")
     dec_res=json.loads(run(hunt,dec_ad,"--search","anneal","--budget","200","--jobs","1","--only","m001",code=0))
     check(dec_res["status"]=="PASS" and dec_res["equivalence_refuted"]==["m001"],"Decimal gap and string EQUIVALENT")
+    # --emit-pytest: a runnable file whose tests pass on the original and kill what the search killed.
+    def run_generated(path):
+        """Run a generated file without pytest, using a minimal stand-in for pytest.raises."""
+        runner=work/"run_generated.py"
+        runner.write_text("""import runpy, sys, types
+class raises:
+    def __init__(self, cls): self.cls = cls
+    def __enter__(self): return self
+    def __exit__(self, kind, exc, tb):
+        assert kind is not None, 'did not raise'
+        self.type = kind
+        return issubclass(kind, self.cls)
+sys.modules['pytest'] = types.SimpleNamespace(raises=raises)
+sys.dont_write_bytecode = True
+tests = {k: v for k, v in runpy.run_path(sys.argv[1]).items() if k.startswith('test_')}
+failed = 0
+for test in tests.values():
+    try: test()
+    except Exception: failed += 1
+print(len(tests), failed)
+""")
+        count,failed=map(int,run(runner,path).split())
+        return count,failed
+    lib=work/"lib"
+    suite=work/"suite"
+    lib.mkdir()
+    suite.mkdir()
+    exported=lib/"exported.py"
+    exported_source=("class RuleError(Exception): pass\nclass Rule:\n    @staticmethod\n    def f(x):\n"
+                     "        if x < 0:\n            raise RuleError('negative')\n        if x == 7:\n            raise ValueError('seven')\n"
+                     "        return x >= 3 if x < 5 else [x, 'a\\nb']\n")
+    exported.write_text(exported_source)
+    export_ad=work/"export_adapter.py"
+    export_ad.write_text("SUBJECT='lib/exported.py'\nFUNCTION='Rule.f'\nTESTS={}\ndef generate(r): return [r.randrange(-3, 10)]\n")
+    target_file=suite/"test_exported.py"
+    exp=json.loads(run(hunt,export_ad,"--search","random","--emit-pytest",target_file))
+    text=target_file.read_text(encoding="utf8")
+    check(exp["pytest_file"]==str(target_file) and "Rule.f(" in text and "caught.type.__name__ == 'RuleError'" in text,"pytest export")
+    count,failed=run_generated(target_file)
+    check(0<count<=len(exp["generated_tests"]) and failed==0,"exported tests must pass on the original")
+    mutant_dir=work/"exported_mutants"
+    run(mutate,exported,"--function","Rule.f","--emit",mutant_dir)
+    for m in mutant_dir.glob("*.py"):
+        exported.write_text(m.read_text())
+        check(run_generated(target_file)[1]>0,f"exported tests missed {m.stem}")
+    exported.write_text(exported_source)
+    run(hunt,export_ad,"--search","random","--emit-pytest",target_file)
+    check(target_file.read_text(encoding="utf8")==text,"export must be repeatable")
+    target_file.write_text("# written by a person\n")
+    error(hunt,export_ad,"--emit-pytest",target_file)
+    check(target_file.read_text()=="# written by a person\n","export overwrote a hand-written file")
+    error(hunt,export_ad,"--emit-pytest",work/"no-such-folder"/"test_x.py")
+    nothing=json.loads(run(hunt,export_ad,"--search","none","--emit-pytest",suite/"test_none.py",code=1))
+    check(nothing["pytest_file"] is None and not (suite/"test_none.py").exists(),"empty export")
+    # Python treats 0 and False as equal, so the exported assertion has to be stricter than ==.
+    falsy=work/"falsy.py"
+    falsy_source="def f(x):\n    return False if x > 0 else 0\n"
+    falsy.write_text(falsy_source)
+    falsy_ad=work/"falsy_adapter.py"
+    falsy_ad.write_text("SUBJECT='falsy.py'\nFUNCTION='f'\nTESTS={}\ndef generate(r): return [r.randrange(-2, 3)]\n")
+    run(hunt,falsy_ad,"--search","random","--operators","ROR","--emit-pytest",suite/"test_falsy.py")
+    check(run_generated(suite/"test_falsy.py")[1]==0,"falsy export on the original")
+    for swapped in (">=","<="):
+        falsy.write_text(falsy_source.replace("x > 0",f"x {swapped} 0"))
+        check(run_generated(suite/"test_falsy.py")[1]>0,"falsy export missed "+swapped)
     ror_only=json.loads(run(mutate,subject,"--operators","ROR"))
     check(ror_only["by_operator"]=={"ROR":2} and [m["id"] for m in ror_only["mutants"]]==["m001","m002"],"--operators subset")
 

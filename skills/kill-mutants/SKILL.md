@@ -15,7 +15,7 @@ description: "Use for mutation testing: run tests against mutants, find survivor
     def generate(rng): return [[rng.randrange(1, 500) for _ in range(rng.randrange(4))]]
     def mutate(case, rng): ...   # a nearby input: small and large local steps
 
-    python <skill>/scripts/hunt.py adapter.py --search anneal --budget 500 --out kill-report.json
+    python <skill>/scripts/hunt.py adapter.py --search anneal --budget 500 --out kill-report.json --emit-pytest test_pricing_mutants.py
 
    The helper needs the sibling create-mutants skill. Mutants run in a bounded worker pool with timeout kill/respawn and dirty-state recycling (`--isolate-process` forces one process per mutant for stateful code). Survivors are hunted with simulated annealing (`anneal`), a genetic algorithm (`genetic`, often stronger on isolated single-witness boundaries when `mutate` makes local steps) or `random` as a control; intra-run witness sharing (`--no-witness-sharing`) and local input caching (`--no-cache`) avoid redundant work. Optional flags enable extra mutation operators (`--operators all`) or bounded additive retention from unsuccessful searches (`--supplemental novel|random`, reported separately under `supplemental_tests`). The energy follows reach, infection and propagation: it falls as inputs approach the point where the mutated expression changes the result. Every killing input becomes a generated test. The helper replays the serialized cases on the original before computing `after`. A failed replay blocks the result. `found_by_search` counts targeted kills. Count new kills by comparing the two matrices, since a single case can kill several mutants.
 3. Read each survivor's `diagnosis`: `not_reached` means no input executed the code, so the generator is too narrow; `not_infected` means the search never made the mutated expression differ; `not_propagated` means it differed but the output hid it. A survivor that resists a larger budget may be equivalent. Compare it with the original:
@@ -36,7 +36,7 @@ description: "Use for mutation testing: run tests against mutants, find survivor
     python <skill>/scripts/matrix.py results.json --budget 2
 
    It groups identical kill sets, reports strict subsumption (A subsumes B when the tests killing A are a proper subset of those killing B), and selects diverse representatives by Jaccard distance.
-5. Turn each `suggested_test` into a real test in the project's framework, with a name that states the rule it protects. Check that the expected value matches the documented behavior, not just the current code: a search can also reveal a bug in the original. Report kills divided by kills plus survivors, raw counts, exclusions and reasons. Never present a targeted sample as proof of full coverage.
+5. For pytest projects, `--emit-pytest FILE` writes the generated tests as a runnable module; no JSON parsing is needed. Run it, then rename each test after the rule it protects and move the ones you edit to another file, because a rerun replaces the generated one. It never overwrites a file it did not generate, and `pytest_file` in the report is null when there was nothing to write. For other frameworks, translate each `suggested_test`. Check that the expected value matches the documented behavior, not just the current code: a search can also reveal a bug in the original. Report kills divided by kills plus survivors, raw counts, exclusions and reasons. Never present a targeted sample as proof of full coverage.
 
 ## Output
 
