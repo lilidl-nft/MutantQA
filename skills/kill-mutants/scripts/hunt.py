@@ -504,6 +504,7 @@ def worker_loop(a):
     clean_env = dict(os.environ)
     clean_cwd = os.getcwd()
     clean_path = list(sys.path)
+    random.Random("text")  # imports hashing modules on first use, which would make a clean worker look dirty
     clean_modules = set(sys.modules)
     for line in sys.stdin:
         line = line.strip()

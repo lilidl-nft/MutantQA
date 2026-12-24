@@ -73,10 +73,17 @@ def load(path):
     return tests, kills, incomplete
 
 
+def union(masks):
+    total = 0
+    for mask in masks:
+        total |= mask
+    return total
+
+
 def greedy(tests, kills, target):
-    chosen, covered = [], set()
+    chosen, covered = [], 0
     while covered != target:
-        best = max(tests, key=lambda t: (len(kills[t] - covered), -tests.index(t)))
+        best = max(tests, key=lambda t: ((kills[t] & ~covered).bit_count(), -tests.index(t)))
         chosen.append(best)
         covered |= kills[best]
     return prune(chosen, kills, target, tests)
@@ -85,22 +92,22 @@ def greedy(tests, kills, target):
 def prune(chosen, kills, target, order, rng=None):
     """Drop tests whose kills are covered by the others, trying the weakest first."""
     chosen = list(dict.fromkeys(chosen))
-    candidates = sorted(chosen, key=lambda t: (len(kills[t]), order.index(t)))
+    candidates = sorted(chosen, key=lambda t: (kills[t].bit_count(), order.index(t)))
     if rng:
         rng.shuffle(candidates)
     for t in candidates:
         rest = [x for x in chosen if x != t]
-        if set().union(*(kills[x] for x in rest)) >= target:
+        if union(kills[x] for x in rest) == target:
             chosen = rest
     return sorted(chosen, key=order.index)
 
 
 def repair(genes, tests, kills, target, rng):
     chosen = [t for t, g in zip(tests, genes) if g]
-    covered = set().union(*(kills[t] for t in chosen))
+    covered = union(kills[t] for t in chosen)
     while covered != target:
-        gain = max(len(kills[t] - covered) for t in tests)
-        best = rng.choice([t for t in tests if len(kills[t] - covered) == gain])
+        gain = max((kills[t] & ~covered).bit_count() for t in tests)
+        best = rng.choice([t for t in tests if (kills[t] & ~covered).bit_count() == gain])
         chosen.append(best)
         covered |= kills[best]
     chosen = prune(chosen, kills, target, tests, rng)
@@ -148,8 +155,12 @@ def main():
         return 2
     if not target:
         fail("no test kills any mutant, so there is nothing to preserve")
-    baseline = greedy(tests, kills, target)
-    keep = evolve(tests, kills, target, a.seed, a.population, a.generations, baseline)
+    # The search joins and compares kill sets constantly, so it uses one bit per mutant.
+    bit = {m: 1 << i for i, m in enumerate(sorted(target))}
+    masks = {t: union(bit[m] for m in kills[t]) for t in tests}
+    everything = union(bit.values())
+    baseline = greedy(tests, masks, everything)
+    keep = evolve(tests, masks, everything, a.seed, a.population, a.generations, baseline)
     if len(baseline) < len(keep):
         keep = baseline
     assert set().union(*(kills[t] for t in keep)) == target
