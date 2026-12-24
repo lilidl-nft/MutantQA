@@ -80,6 +80,8 @@ If the search finds distinguishing inputs, the engine reruns the matrix with the
 | `not_infected` | The expression ran and returned the same value. | Try the boundary and its neighbors. |
 | `not_propagated` | The expression changed but the output stayed the same. | Check whether a later operation masks the difference. |
 
+Add `--emit-pytest test_shipping_mutants.py` to the command to get the generated tests as a pytest file you can run. A rerun replaces that file, so move the tests you edit elsewhere.
+
 Compare each `suggested_test` with an independent requirement. If they disagree, investigate the original implementation. Then run the new test with your project's test runner.
 
 <Card title="Apply the diagnosis to checkout" icon="arrow-right" href="/checkout">
