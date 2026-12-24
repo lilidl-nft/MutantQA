@@ -7,7 +7,7 @@
   "create-mutants": {
     "SKILL.md": "b6e99aa5e311433692777dae46579b292794f152f9664125d40edca2235c8613",
     "agents/openai.yaml": "b526df007a18a2e1f2b77d4ce7641f2adfc273e43d375429a116732ab3cf6e67",
-    "scripts/mutate.py": "2f3b97d762a21ea577ac736159950610a6afd36de406130593559bf018705220"
+    "scripts/mutate.py": "7f87ace44e7997dce11bbf1546937002e64dbb505ee48d74d053cd42be4c50f1"
   },
   "gate-release": {
     "SKILL.md": "0344b469f28360f90cf8176ed01eee610d8f43223f2ab9b52d34f283381816ff",
@@ -23,7 +23,7 @@
     "SKILL.md": "5ea3db0eeb56ed40a390d4fb4b53074d8df5d1498087ea04c71474e159014e7b",
     "agents/openai.yaml": "223f905ea22aec929fd7e58fc399dff414b39062319381e38a71461c0f4bdfe8",
     "scripts/compiler_check.py": "9b3a9ed70c06a0a2d45b79d694904d214c0ef59c223d538b9a0cba7b4d0a4a22",
-    "scripts/hunt.py": "c4a720b08b5c71a19a5acc8e18e3dbac53a40205edbf3351ede21f80656866b0",
+    "scripts/hunt.py": "e676fc83b20c086acb2cd8de68f5fe2cefe9729d1fb707d9fa1a4ca7df867bb0",
     "scripts/matrix.py": "1fb030c56afc802bba6f3d05c3977c5075a2ce406803b3fdfe9e61f89ccdfec3"
   },
   "measure-cost": {
@@ -34,6 +34,6 @@
   "shrink-suite": {
     "SKILL.md": "a444a81f04bab654ab2626e944814d32425c94b117bf4e654c75f3bf2dc480e1",
     "agents/openai.yaml": "0cd0597703211217440b0978b0cb4f37b8edf0374706f268198daf5110fcdf80",
-    "scripts/minimize.py": "77e4452222faaf48a96d472825221b4e3f5a8356d0caec671e21def903d062d3"
+    "scripts/minimize.py": "db3adb4c60a90b9f453262a37278e645dc3347d497b80e43c01ece1bbd0ace86"
   }
 }

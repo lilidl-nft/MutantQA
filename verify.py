@@ -212,6 +212,19 @@ def shrink(x):
     for m in mutants:
         source=(emitted/(m["id"]+".py")).read_text()
         check(m["valid"] and "# + comment" in source and "# >= comment" in source,"comment changed")
+    # A form feed or U+2028 is not a line break for Python's parser, so it must not shift or lose mutants.
+    breaks=work/"breaks.py"
+    breaks.write_text("s = 'a\u2028b'\n\x0c\ndef f(a, b):\n    return a < b + 1\n",encoding="utf8")
+    made=json.loads(run(mutate,breaks))["mutants"]
+    check([(m["operator"],m["line"],m["mutated"],m["valid"]) for m in made]==[
+          ("ROR",4,"a <= b + 1",True),("ROR",4,"a >= b + 1",True),("AOR",4,"b - 1",True),
+          ("CRP",4,"2",True),("CRP",4,"0",True)],"line breaks")
+    # Validity is checked on the statement around a mutant, wherever that statement starts.
+    places=work/"places.py"
+    places.write_text("@cache(size=8)\ndef f(a):\n    if a: x = 1; y = 2\n    elif a > 3:\n        return 4\n"
+                      "    try:\n        z = [5,\n6]\n    except E: z = 7\n\x0cg = 9\n")
+    made=json.loads(run(mutate,places))["mutants"]
+    check(len(made)==21 and all(m["valid"] for m in made),"statement validity")
     subject=work/"fee.py"
     subject.write_text("LIMIT = 10  # mutantqa: skip\n\ndef fee(n):\n    if n >= 100:\n        return 0\n    return n * 2 + 1\n\n"
                        "if __name__ == '__main__':\n    raise SystemExit('never run')\n")
@@ -323,6 +336,15 @@ def shrink(x):
     env_pool=json.loads(run(hunt,env_ad,"--search","none","--jobs","1",code=1))
     env_iso=json.loads(run(hunt,env_ad,"--search","none","--jobs","1","--isolate-process",code=1))
     check(env_pool["before"]==env_iso["before"] and env_pool["killed_before"]<env_pool["mutants"],"dirty env/sys.modules leak")
+    # The hunt's own late imports must not look like a dirty worker: one worker per pass, not one per mutant.
+    pids=work/"pids.txt"
+    pid_ad=work/"pid_adapter.py"
+    pid_ad.write_text("import os\nSUBJECT='fee.py'\nFUNCTION='fee'\nTESTS={'small': lambda f: f(1)==3}\n"
+                      f"with open({str(pids)!r}, 'a') as log: log.write(str(os.getpid())+'\\n')\n"
+                      "def generate(r): return [r.randrange(-10**5, 10**5)]\n")
+    pooled=json.loads(run(hunt,pid_ad,"--jobs","1","--budget","20",code=1))
+    workers=len(set(pids.read_text().split()))
+    check(pooled["mutants"]==12 and workers<=3,f"{workers} processes for one job")
     stuck_one=json.loads(run(hunt,spinner,"--timeout","2","--jobs","1","--search","none",code=2))
     check(any(r["status"]=="timeout" for r in stuck_one["results"])
           and any(r["status"]=="killed" for r in stuck_one["results"])
