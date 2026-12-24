@@ -468,7 +468,8 @@ print(len(tests), failed)
     # start_adapter.py: the draft parses the subject without running it and works unedited.
     start=base/"kill-mutants/scripts/start_adapter.py"
     drafted=work/"drafted.py"
-    drafted.write_text('''from typing import Optional
+    drafted.write_text('''import re
+from typing import Optional
 RATES = {"AR": 0.5, "UY": 0.25}
 def fee(items, country="AR", coupon: Optional[str] = None, express=False):
     """docstring text"""
@@ -490,6 +491,7 @@ class Cart:
     def many(names: list[str]): return len(names) > 2
 def keyword_only(a, *, b): return a + b
 def nothing(): return 1
+def pattern(code): return re.sub("a+", "b", code)
 def opaque(thing): return thing
 raise SystemExit("the subject must not run")
 ''')
@@ -516,6 +518,7 @@ raise SystemExit("the subject must not run")
     check([p["kinds"] for p in draft("outer","draft_outer.py")[0]["parameters"]]==[["text"],["int"]],"use inside a called function")
     check([p["kinds"] for p in draft("Cart.big","draft_big.py")[0]["parameters"]]==[["int"]],"classmethod drops cls")
     check([p["kinds"] for p in draft("Cart.many","draft_many.py")[0]["parameters"]]==[["list"]],"staticmethod")
+    check([p["kinds"] for p in draft("pattern","draft_pattern.py")[0]["parameters"]]==[["text"]],"regex input is text")
     opaque=draft("opaque","draft_opaque.py")[0]
     check(opaque["parameters"][0]["guessed"] and "guess" in opaque["review"][0],"a guess is reported")
     for bad in ("Cart.total","keyword_only","nothing","missing","not a name"):

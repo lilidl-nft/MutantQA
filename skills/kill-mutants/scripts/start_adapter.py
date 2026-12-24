@@ -25,6 +25,8 @@ NAMES = {"int": "int", "float": "float", "bool": "bool", "str": "text", "list": 
 TEXT_METHODS = {"split", "rsplit", "strip", "lstrip", "rstrip", "lower", "upper", "title", "startswith", "endswith",
                 "replace", "partition", "rpartition", "splitlines", "encode", "isdigit", "isalpha", "isalnum",
                 "isspace", "find", "rfind", "casefold", "capitalize", "zfill", "format"}
+REGEX_METHODS = {"match", "search", "fullmatch", "findall", "finditer", "sub", "subn", "split"}
+TEXT_READERS = {"urlparse", "urlsplit", "parse_qs", "parse_qsl", "unquote", "strptime", "loads", "fromisoformat"}
 LIST_METHODS = {"append", "extend", "insert", "sort", "reverse", "remove"}
 DICT_METHODS = {"items", "keys", "values", "get", "setdefault", "update"}
 PLAIN_NUMBERS = (-1, 0, 1, 2, 10)
@@ -215,6 +217,11 @@ class Module:
                             strong |= annotation_kinds(b)[0]
             elif isinstance(node, ast.Call):
                 called = node.func
+                reader = getattr(called, "attr", getattr(called, "id", None))
+                if (reader in TEXT_READERS and node.args and is_param(node.args[0])
+                        or isinstance(called, ast.Attribute) and reader in REGEX_METHODS
+                        and any(map(is_param, node.args))):
+                    strong.add("text")
                 if isinstance(called, ast.Attribute) and is_param(called.value):
                     for methods, kind in ((TEXT_METHODS, "text"), (LIST_METHODS, "list"), (DICT_METHODS, "dict")):
                         if called.attr in methods:
@@ -316,7 +323,6 @@ def draft(module, function, dotted, skip, subject_path):
     if not positional:
         fail(f"{dotted} takes no positional arguments, so there is no input to search")
     numbers, texts = constants(module.related(function))
-    has_numbers = len(numbers) > len(PLAIN_NUMBERS)
     decimals = any(type(n) is float for n in numbers)
     defaults = [None] * (len(positional) - len(args.defaults)) + list(args.defaults)[-len(positional):]
     parameters, review, draws, needed, used_kinds, all_keys = [], [], [], set(), set(), set()
@@ -330,7 +336,7 @@ def draft(module, function, dotted, skip, subject_path):
         item = item or used_item
         guessed = not kinds - {"none"}
         if guessed:
-            kinds.add("text" if texts and not has_numbers else "int")
+            kinds.add("text" if texts else "int")
             review.append(f"{arg.arg}: its kind is a guess, because the source does not show it")
         if arg.annotation is not None and not annotated:
             review.append(f"{arg.arg}: annotation {ast.unparse(arg.annotation)} is not a JSON kind; "
