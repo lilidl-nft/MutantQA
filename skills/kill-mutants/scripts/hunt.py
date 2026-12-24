@@ -8,7 +8,7 @@ The adapter is trusted local Python that defines:
   generate(rng)                  a random input: a list of positional arguments
   mutate(case, rng)              a neighboring input, needed by anneal and genetic search
   crossover(a, b, rng)           optional, mixes two inputs for genetic search
-  EQUIVALENT = {"m032": {"mutated": "return max(result, -1)", "evidence": "why"}}
+  EQUIVALENT = {"m034": {"mutated": "return max(result, -1)", "evidence": "why"}}
                                  optional: survivors you have shown to be equivalent. The
                                  mutated snippet or line guards against IDs that moved.
                                  They are still hunted: a kill refutes the claim.
@@ -943,15 +943,17 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--timeout", type=float, default=20, help="seconds per mutant process")
     p.add_argument("--function", help="restrict mutants to this function or class (default: FUNCTION)")
-    p.add_argument("--operators", help="comma-separated operator subset (default: ROR,AOR,CRP,NEG; opt-in: LOR,AUG,ICR,MCR,BCR or 'all')")
+    p.add_argument("--operators", help="comma-separated operator subset (default: ROR,AOR,CRP,NEG,MCR,LOR; opt-in: AUG,ICR,BCR, or 'all'; 'core' is ROR,AOR,CRP,NEG)")
     p.add_argument("--only", help="comma-separated mutant IDs")
     p.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1), help="mutant processes in parallel")
     p.add_argument("--isolate-process", action="store_true",
                    help="spawn a fresh Python process per mutant instead of using a bounded worker pool")
     p.add_argument("--no-cache", action="store_true",
                    help="disable worker-local canonical input memoization during search")
-    p.add_argument("--no-witness-sharing", action="store_true",
-                   help="hunt each surviving mutant independently without sharing witnesses within the run")
+    p.add_argument("--witness-sharing", "--compact-suite", action="store_true",
+                   help="skip the hunt for survivors that an earlier witness already kills: fewer tests, less diversity")
+    p.add_argument("--no-witness-sharing", dest="witness_sharing", action="store_false",
+                   help="hunt each surviving mutant independently (the default)")
     p.add_argument("--supplemental", choices=("none", "novel", "random"), default="none",
                    help="optionally retain at most one bounded additive case from unsuccessful searches")
     p.add_argument("--supplemental-max-bytes", type=int, default=2048,
@@ -1014,7 +1016,7 @@ def main():
         return [rows_by_id[m["id"]] for m in mutants]
 
     def run_pass(args, generated=None):
-        share = generated is None and args.search != "none" and not args.no_witness_sharing
+        share = generated is None and args.search != "none" and args.witness_sharing
         if args.isolate_process:
             base = spawn(args, "-", generated)
             if not base.get("baseline_ok"):

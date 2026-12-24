@@ -22,10 +22,10 @@ An architecture decision record (ADR) explains a design choice, its cost and whe
 | 009 | Optional pytest and Ruff integration | Proposed | Planned |
 | 010 | Evidence for equivalence | Proposed | Current |
 | 011 | Bounded worker pool with timeout recycling | Accepted | Current |
-| 012 | Intra-run witness sharing and input deduplication | Accepted | Current |
-| 013 | Expanded Python mutation operators | Accepted | Current (opt-in) |
+| 012 | Intra-run witness sharing and input deduplication | Accepted (sharing default superseded by ADR-015) | Current (sharing opt-in) |
+| 013 | Expanded Python mutation operators | Accepted (`MCR`/`LOR` opt-in status superseded by ADR-015) | Current (`AUG`, `ICR`, `BCR` opt-in) |
 | 014 | Bounded additive retention from unsuccessful searches | Accepted | Current (opt-in) |
-| 015 | Default-off witness sharing and promoted `MCR`/`LOR` operators | Proposed | Planned |
+| 015 | Default-off witness sharing and promoted `MCR`/`LOR` operators | Accepted | Current |
 | 016 | Optional Hypothesis strategy bridge and boundary-biased seeding | Proposed | Planned |
 | 017 | Bounded post-kill witness shrinking | Proposed | Planned |
 
@@ -155,7 +155,7 @@ This process governs framework design. Running a skill, fixing a typo or adding 
 
 **Revisit when** paired benchmarks show that witness sharing narrows test diversity on downstream regressions, or when chronological multi-revision benchmarks prove that cross-revision SQLite reuse pays after lookup, validation and miss costs (`E04`).
 
-**Related records and status.** Extends: ADR-004. Related: ADR-001, ADR-006, ADR-011, `skills/kill-mutants/scripts/hunt.py`, `experiment/evidence-reuse` (`E02`, `E04`). Review status: **Accepted** (Human review approved 2026-12-18; verified on `checkout.py`: 9 → 5 generated cases, 4 redundant hunts skipped, 554 input cache hits with identical 29/32 kills; `--no-cache` and `--no-witness-sharing` controls verified in `verify.py`).
+**Related records and status.** Extends: ADR-004. Related: ADR-001, ADR-006, ADR-011, `skills/kill-mutants/scripts/hunt.py`, `experiment/evidence-reuse` (`E02`, `E04`). Review status: **Accepted** (Human review approved 2026-12-18; verified on `checkout.py`: 9 → 5 generated cases, 4 redundant hunts skipped, 554 input cache hits with identical 29/32 kills; `--no-cache` and `--no-witness-sharing` controls verified in `verify.py`). The sharing default is superseded by [ADR-015](#adr-015-default-off-witness-sharing-and-promoted-mcrlor-operators).
 
 ## ADR-013 · Expanded Python mutation operators (opt-in)
 
@@ -171,7 +171,7 @@ Keep collection/list-item deletion out of the global defaults, and preserve defa
 
 **Revisit when** held-out real-fault benchmarks measure which opt-in operator families catch unseen defects with acceptable equivalence noise, justifying promotion to Standard or Deep profiles (ADR-007).
 
-**Related records and status.** Extends: ADR-002. Related: ADR-004, ADR-007, ADR-010, ADR-011, ADR-014, `skills/create-mutants/scripts/mutate.py`, `skills/kill-mutants/scripts/hunt.py`, local selection study (`af74fc7`). Review status: **Accepted** (Human review approved 2026-12-18; implemented strictly opt-in via `--operators` / `all` for `LOR`, `AUG`, `ICR`, `MCR`, `BCR` with short-circuit and emitted/schema parity verified in `verify.py`).
+**Related records and status.** Extends: ADR-002. Related: ADR-004, ADR-007, ADR-010, ADR-011, ADR-014, `skills/create-mutants/scripts/mutate.py`, `skills/kill-mutants/scripts/hunt.py`, local selection study (`af74fc7`). Review status: **Accepted** (Human review approved 2026-12-18; implemented strictly opt-in via `--operators` / `all` for `LOR`, `AUG`, `ICR`, `MCR`, `BCR` with short-circuit and emitted/schema parity verified in `verify.py`). The opt-in status of `MCR` and `LOR` is superseded by [ADR-015](#adr-015-default-off-witness-sharing-and-promoted-mcrlor-operators).
 
 ## ADR-014 · Bounded additive retention from unsuccessful searches
 
@@ -192,7 +192,7 @@ Propose an **opt-in** supplemental-retention mode (preserving the current defaul
 
 ## ADR-015 · Default-off witness sharing and promoted `MCR`/`LOR` operators
 
-**Conflict and relation to ADR-012 and ADR-013.** This proposal conflicts with two accepted defaults and is proposed to partially supersede them once approved:
+**Conflict and relation to ADR-012 and ADR-013.** This proposal conflicts with two accepted defaults and partially supersedes them:
 1. Conflicts with [ADR-012 · Intra-run witness sharing and input deduplication](#adr-012-intra-run-witness-sharing-and-input-deduplication), which enabled intra-run witness sharing by default. ADR-012 explicitly states to revisit when paired benchmarks show that witness sharing narrows test diversity on downstream regressions.
 2. Conflicts with [ADR-013 · Expanded Python mutation operators (opt-in)](#adr-013-expanded-python-mutation-operators-opt-in), which kept `MCR` (`in` ↔ `not in`) and `LOR` (`and` ↔ `or`) strictly opt-in. ADR-013 explicitly states to revisit when held-out real-fault benchmarks measure which opt-in operator families catch unseen defects with acceptable equivalence noise.
 
@@ -210,7 +210,7 @@ Propose two default adjustments while keeping every existing control flag availa
 
 **Revisit when** an operator- or line-diversity-aware witness sharing strategy demonstrates parity with `--no-witness-sharing` on real-defect recall and independent `Cosmic Ray` hidden-oracle scores while keeping suite size compact, or when `LOR`/`MCR` equivalence rates exceed 25% on held-out multi-project panels.
 
-**Related records and status.** Partially supersedes: ADR-012 (witness sharing default) and ADR-013 (`MCR`/`LOR` opt-in status). Related: ADR-002, ADR-004, ADR-007, ADR-011, `skills/create-mutants/scripts/mutate.py`, `skills/kill-mutants/scripts/hunt.py`, `skills/shrink-suite/SKILL.md`. Review status: **Proposed** (Drafted 2026-12-18; awaiting explicit human approval before implementation).
+**Related records and status.** Partially supersedes: ADR-012 (witness sharing default) and ADR-013 (`MCR`/`LOR` opt-in status). Related: ADR-002, ADR-004, ADR-007, ADR-011, `skills/create-mutants/scripts/mutate.py`, `skills/kill-mutants/scripts/hunt.py`, `skills/shrink-suite/SKILL.md`. Review status: **Accepted** (Drafted 2026-12-18; human review approved 2026-12-24 by Lili (`lilidl-nft`) in the MutantQA project thread).
 
 ## ADR-016 · Optional Hypothesis strategy bridge and boundary-biased seeding
 

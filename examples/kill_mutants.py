@@ -41,8 +41,8 @@ def run():
     subject = Path(__file__).resolve().parent / SUBJECT
     created = invoke("create-mutants", "mutate.py", subject)
     annealed, genetic, random_search = hunt("anneal"), hunt("genetic"), hunt("random")
-    require(created["count"] == annealed["mutants"] == 13, "Unexpected mutant count")
-    require(annealed["killed_before"] == 8, "The hand-written tests should kill 8 of 13 mutants")
+    require(created["count"] == annealed["mutants"] == 14, "Unexpected mutant count")
+    require(annealed["killed_before"] == 8, "The hand-written tests should kill 8 of 14 mutants")
     require(annealed["survivors_after"] == [], "Annealing should kill every survivor")
     require(random_search["found_by_search"] < annealed["found_by_search"], "Annealing should beat random search")
     return dict(

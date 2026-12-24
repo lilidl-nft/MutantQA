@@ -13,28 +13,28 @@ keywords:
 
 A checkout module handles bulk discounts, promotional coupons and order validation.<br /> Every existing test passes.
 
-MutantQA introduces 32 deliberate mutations. 12 escape detection.
+MutantQA introduces 34 deliberate mutations. 13 escape detection.
 
-Through guided search and iterative analysis, the agent discovers missing test cases, expands the input domain and produces 7 regression tests that expose 11 previously undetected mutations.
+Through guided search and iterative analysis, the agent discovers missing test cases, expands the input domain and produces 7 regression tests that expose 12 previously undetected mutations.
 
 1 mutant remains. The agent investigates and demonstrates why no valid input can distinguish it from the original implementation.
 
 The result is a stronger test suite, measurable evidence of improvement and an explanation for every surviving mutation.
 
-## From 20 to 31 detections
+## From 21 to 33 detections
 
-A **mutant** is a copy of the code with 1 deliberate change. A test catches it when the test passes on the original and fails on the changed version. In the [checkout example](/checkout), the agent runs both suites against the same 32 mutants.
+A **mutant** is a copy of the code with 1 deliberate change. A test catches it when the test passes on the original and fails on the changed version. In the [checkout example](/checkout), the agent runs both suites against the same 34 mutants.
 
 ```mermaid actions={true}
 flowchart TD
-    A["3 original tests · 32 mutants"] --> B["20 detected"]
-    A --> C["12 survived"]
+    A["3 original tests · 34 mutants"] --> B["21 detected"]
+    A --> C["13 survived"]
     C --> D["9 exposed by guided search"]
-    C --> E["2 exposed by invalid orders"]
+    C --> E["3 exposed by invalid orders"]
     C --> F["1 equivalent mutant"]
     D --> G["7 new regression tests"]
     E --> G
-    B --> H["10 tests · 31 of 32 detected"]
+    B --> H["10 tests · 33 of 34 detected"]
     G --> H
     classDef hit fill:#CCFBF1,stroke:#0D9488,color:#134E4A
     classDef review fill:#FEF3C7,stroke:#D97706,color:#78350F
@@ -44,7 +44,7 @@ flowchart TD
     class G action
 ```
 
-The initial search generates only valid orders. That leaves 2 validation rules untested. The agent expands the generator to include negative subtotals and orders with 0 items, then turns the distinguishing inputs into [regression tests](https://github.com/lilidl-nft/MutantQA/blob/main/examples/agentic/test_checkout.py).
+The initial search generates only valid orders. That leaves 3 validation mutants alive. The agent expands the generator to include negative subtotals and orders with 0 items, then turns the distinguishing inputs into [regression tests](https://github.com/lilidl-nft/MutantQA/blob/main/examples/agentic/test_checkout.py).
 
 Here, 1 test catches 2 mutations that would deny the discount at exactly 10 items.
 
@@ -53,7 +53,7 @@ def test_bulk_discount_starts_at_exactly_ten_items(self):
     self.assertEqual(total(10000, 10), 9000)
 ```
 
-**Why stop at 31?** The last mutant changes `max(result, 0)` to `max(result, -1)`. The checkout rules keep the total nonnegative, so both expressions always return the same amount. [See the proof](/checkout#3-prove-equivalence).
+**Why stop at 33?** The last mutant changes `max(result, 0)` to `max(result, -1)`. The checkout rules keep the total nonnegative, so both expressions always return the same amount. [See the proof](/checkout#3-prove-equivalence).
 
 ## Choose your next task
 
@@ -71,7 +71,7 @@ def test_bulk_discount_starts_at_exactly_ten_items(self):
   </Card>
 
   <Card title="Review a checkout" color="#14B8A6" icon="cart-shopping" href="/checkout">
-    Follow 32 mutants through a review and prove why 1 is equivalent.
+    Follow 34 mutants through a review and prove why 1 is equivalent.
   </Card>
 
   <Card title="Choose a skill" color="#14B8A6" icon="layer-group" href="/skills">
