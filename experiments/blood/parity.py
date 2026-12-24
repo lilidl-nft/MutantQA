@@ -47,8 +47,7 @@ def compare(job):
     for a, b in zip(expected, got["mutants"]):
         for key in FIELDS:
             if a[key] != b[key]:
-                kind = "form feed" if any(c in source for c in "\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029") else "DIFFERS"
-                return f"{kind} at {a['id']} line {b['line']} {key}: {a[key]!r} / {b[key]!r}", path, 0, 0
+                return f"DIFFERS at {a['id']} line {b['line']} {key}: {a[key]!r} / {b[key]!r}", path, 0, 0
     if len(expected) != got["count"]:
         return f"DIFFERS count {len(expected)} / {got['count']}", path, 0, 0
     for i in random.Random(0).sample(range(len(expected)), min(3, len(expected))):
