@@ -10,6 +10,14 @@ Use `kill-mutants` on a pure function to find an input that changes its observab
 
 ## Set up an adapter
 
+Draft one from the function's source, then review it:
+
+```bash
+python skills/kill-mutants/scripts/start_adapter.py examples/shipping.py --function shipping --out adapter.py
+```
+
+The helper parses the code without running it. It infers each argument's kind from annotations, defaults and use, and seeds the inputs with the constants in the code and their neighbors. The source can't show which inputs respect the function's contract, so follow the `review` notes in the JSON before you trust the results, and add your existing tests to `TESTS`.
+
 The runnable adapter in `examples/kill_mutants.py` tells the search which function to test, what your existing tests expect and how to generate inputs. This excerpt follows the same search logic.
 
 ```python

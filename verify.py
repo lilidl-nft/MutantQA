@@ -1,5 +1,5 @@
 """Exercise the installed bundle in a disposable user profile, offline."""
-import json, shutil, subprocess, sys, tempfile
+import importlib.util, json, random, shutil, subprocess, sys, tempfile
 from pathlib import Path
 root=Path(__file__).resolve().parent
 SKILLS=7
@@ -465,6 +465,68 @@ print(len(tests), failed)
     for swapped in (">=","<="):
         falsy.write_text(falsy_source.replace("x > 0",f"x {swapped} 0"))
         check(run_generated(suite/"test_falsy.py")[1]>0,"falsy export missed "+swapped)
+    # start_adapter.py: the draft parses the subject without running it and works unedited.
+    start=base/"kill-mutants/scripts/start_adapter.py"
+    drafted=work/"drafted.py"
+    drafted.write_text('''from typing import Optional
+RATES = {"AR": 0.5, "UY": 0.25}
+def fee(items, country="AR", coupon: Optional[str] = None, express=False):
+    """docstring text"""
+    total = sum(item["price"] for item in items)
+    if coupon == "TEN" and total >= 500:
+        total -= 10
+    return total * RATES.get(country, 1) + (7 if express else 0)
+def limit(n: int) -> "quoted":
+    return n > 41
+def _check(text, size=3):
+    return text.startswith("ab") and size > 1
+def outer(value, count):
+    return _check(value) and count >= 12
+class Cart:
+    def total(self, n): return n
+    @classmethod
+    def big(cls, n): return n > 9
+    @staticmethod
+    def many(names: list[str]): return len(names) > 2
+def keyword_only(a, *, b): return a + b
+def nothing(): return 1
+def opaque(thing): return thing
+raise SystemExit("the subject must not run")
+''')
+    def draft(function,name):
+        out=json.loads(run(start,drafted,"--function",function,"--out",work/name))
+        check(out["status"]=="CREATED" and out["source"]==(work/name).read_text(encoding="utf8"),function)
+        spec=importlib.util.spec_from_file_location(name[:-3],work/name)
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        rng=random.Random(7)
+        for _ in range(300):
+            case=module.generate(rng)
+            for _ in range(5):
+                check(json.loads(json.dumps(case))==case and len(case)==len(out["parameters"]),(function,case))
+                case=module.mutate(case,rng)
+        return out,module
+    fee,fee_module=draft("fee","draft_fee.py")
+    check("hunt.py" in fee["next"] and "test_drafted_mutants.py" in fee["next"],"next command")
+    check([p["kinds"] for p in fee["parameters"]]==[["list"],["text"],["text","none"],["bool"]],fee["parameters"])
+    check({499,500,501,0.25}<=set(fee_module.NUMBERS) and {"TEN","AR"}<=set(fee_module.TEXTS) and "price" in fee_module.KEYS,"constants")
+    check("docstring text" not in fee["source"],"docstring is not an input")
+    limit,limit_module=draft("limit","draft_limit.py")
+    check({41,42}<=set(limit_module.NUMBERS) and "quoted" not in limit["source"],"annotations are not inputs")
+    check([p["kinds"] for p in draft("outer","draft_outer.py")[0]["parameters"]]==[["text"],["int"]],"use inside a called function")
+    check([p["kinds"] for p in draft("Cart.big","draft_big.py")[0]["parameters"]]==[["int"]],"classmethod drops cls")
+    check([p["kinds"] for p in draft("Cart.many","draft_many.py")[0]["parameters"]]==[["list"]],"staticmethod")
+    opaque=draft("opaque","draft_opaque.py")[0]
+    check(opaque["parameters"][0]["guessed"] and "guess" in opaque["review"][0],"a guess is reported")
+    for bad in ("Cart.total","keyword_only","nothing","missing","not a name"):
+        error(start,drafted,"--function",bad,"--out",work/"draft_bad.py")
+    check(not (work/"draft_bad.py").exists(),"a failed draft leaves no file")
+    error(start,drafted,"--function","fee","--out",work/"draft_fee.py")
+    error(start,work/"no-such.py","--function","fee","--out",work/"draft_bad.py")
+    error(start,drafted,"--function","fee","--out",work/"no-such-folder"/"a.py")
+    drafted.write_text(drafted.read_text().replace('raise SystemExit("the subject must not run")\n',""))
+    hunted=json.loads(run(hunt,work/"draft_fee.py","--emit-pytest",suite/"test_draft.py",code=1))
+    check(hunted["found_by_search"]>0 and run_generated(suite/"test_draft.py")[1]==0,"an unedited draft finds tests")
     ror_only=json.loads(run(mutate,subject,"--operators","ROR"))
     check(ror_only["by_operator"]=={"ROR":2} and [m["id"] for m in ror_only["mutants"]]==["m001","m002"],"--operators subset")
 
