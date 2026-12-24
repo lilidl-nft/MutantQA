@@ -8,7 +8,7 @@ description: "Use to generate mutants of Python code: deliberate one-token defec
 **Objective:** Produce small, realistic defects in the code under test so that kill-mutants can measure which ones the tests notice.
 
 1. Pick a narrow scope: one module or one function. Work on a disposable copy or let the helper write mutants into a new folder. Never edit the live source to run a mutant.
-2. Generate the mutants. The helper parses the file with the standard `ast` module and applies four default operators: ROR (`>=` becomes `>` and `<`), AOR (`+` and `-`, `*` and `/`), CRP (each number ±1) and NEG (negate an `if`, `while` or conditional test). Optional operators can be enabled via `--operators` (`LOR` for `and`/`or`, `AUG` for `+=`/`-=`, `ICR`/`MCR` for `is`/`in`, `BCR` for `True`/`False`, or `all`). Comments and formatting outside the changed token are preserved.
+2. Generate the mutants. The helper parses the file with the standard `ast` module and applies six default operators: ROR (`>=` becomes `>` and `<`), AOR (`+` and `-`, `*` and `/`), CRP (each number ±1), NEG (negate an `if`, `while` or conditional test), MCR (`in` and `not in`) and LOR (`and` and `or`). Optional operators can be enabled via `--operators` (`AUG` for `+=`/`-=`, `ICR` for `is`/`is not`, `BCR` for `True`/`False`, or `all`). `--operators core` selects the first four and keeps the mutant IDs of earlier releases. Comments and formatting outside the changed token are preserved.
 
     python <skill>/scripts/mutate.py src/pricing.py --function total --emit mutants/
 

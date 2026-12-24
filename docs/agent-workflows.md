@@ -15,32 +15,33 @@ How to call a skill depends on the client. In Codex, write `$kill-mutants`. In C
 **Step 2: first run.**
 
 ```sh
-python skills/kill-mutants/scripts/hunt.py examples/agentic/kill_checkout.py --out run1.json
+python skills/kill-mutants/scripts/hunt.py examples/agentic/kill_checkout.py --budget 1000 --out run1.json
 ```
 
 ```text
-🧬 breeding 32 mutants of checkout.py; hunting survivors with anneal search
-🧬 20 killed by your tests, 9 more by the search
+🧬 breeding 34 mutants of checkout.py; hunting survivors with anneal search
+🧬 21 killed by existing tests, 9 generated cases, 9 additional mutants killed
 ```
 
-Full coverage, yet 12 of 32 mutants survive the original tests. Annealing finds killing inputs for 9 of them. Among them are `items >= 10` changed to `items > 10`, and the coupon threshold moved to `>= 3001` or `>= 2999`: nobody tested exactly 10 items or exactly $30.
+Full coverage, yet 13 of 34 mutants survive the original tests. Annealing finds killing inputs for 9 of them. Among them are `items >= 10` changed to `items > 10`, and the coupon threshold moved to `>= 3001` or `>= 2999`: nobody tested exactly 10 items or exactly $30.
 
-**Step 3: the agent reads the diagnoses instead of stopping at a score.** Three mutants are still alive:
+**Step 3: the agent reads the diagnoses instead of stopping at a score.** Four mutants are still alive:
 
 | Mutant | Diagnosis | What the agent concludes |
 | --- | --- | --- |
 | `subtotal_cents < 0` changed to `< -1` | `not_infected` | The generator never produces a negative subtotal, so the search cannot reach the difference. The input space is too narrow. |
 | `items < 1` changed to `items < 0` | `not_infected` | Same cause: zero items never appear. |
+| The validation `or` changed to `and` | `not_infected` | Same cause: no order in the input space is invalid. |
 | `max(result, 0)` changed to `max(result, -1)` | `not_propagated` | The expression changes, but the output never does. This needs reasoning, not more search. |
 
 **Step 4: second run with a wider generator.** Rejecting invalid orders is part of the contract, so the agent widens the input space in [kill_checkout_v2.py](../examples/agentic/kill_checkout_v2.py) to include negative subtotals and zero items.
 
 ```text
-🧬 breeding 32 mutants of checkout.py; hunting survivors with anneal search
-🧬 20 killed by your tests, 9 more by the search
+🧬 breeding 34 mutants of checkout.py; hunting survivors with anneal search
+🧬 21 killed by existing tests, 11 generated cases, 12 additional mutants killed
 ```
 
-Now the search kills both validation mutants, for example with `total(-1, 4, 'save5')` raising `ValueError`. After adding the generated tests, 31 of 32 mutants are dead.
+Now the search kills all three validation mutants, for example with `total(-1, 2, None)` raising `ValueError`. After adding the generated tests, 33 of 34 mutants are dead.
 
 **Step 5: the last survivor is equivalent, and the agent proves it.** A survivor is not automatically a bug: first the agent checks whether any input could ever expose it. Validation rejects a negative subtotal, the bulk discount takes at most 10% and the coupon applies only from $30, so `result` is always at least 0. `max(result, 0)` and `max(result, -1)` therefore always return the same value. No test can kill this mutant, because there is no behavior to protect.
 
@@ -50,13 +51,13 @@ kill-mutants already pointed at it. Whenever a full search executes a mutant, ch
 🧬 possible dead code, line 15: return max(result, 0) (no effect)
 ```
 
-The JSON report adds the evidence: the expression changed value in 454 of 500 evaluations, but the output never changed. Lines that no input reaches are reported the same way, as `unreachable`. A hint is not a proof, so the agent still checks the reasoning above before acting on it.
+The JSON report adds the evidence: the expression changed value in 973 of 1000 evaluations, but the output never changed. Lines that no input reaches are reported the same way, as `unreachable`. A hint is not a proof, so the agent still checks the reasoning above before acting on it.
 
 The agent records the proof in [kill_checkout_final.py](../examples/agentic/kill_checkout_final.py):
 
 ```python
 EQUIVALENT = {
-    "m032": {
+    "m034": {
         "mutated": "return max(result, -1)",
         "evidence": "result is never negative. Validation rejects a negative subtotal; ...",
     },
@@ -64,29 +65,29 @@ EQUIVALENT = {
 ```
 
 ```text
-🧬 breeding 32 mutants of checkout.py; hunting survivors with anneal search
-🧬 20 killed by your tests, 9 more by the search
+🧬 breeding 34 mutants of checkout.py; hunting survivors with anneal search
+🧬 21 killed by existing tests, 11 generated cases, 12 additional mutants killed
 🧬 1 marked equivalent
 ```
 
-The run now ends with PASS and exit code 0: 31 mutants killed, one equivalent with written evidence, and a 100% score once equivalents are excluded. Two safeguards keep the claim honest. The `mutated` line must still match, so if someone edits `checkout.py` and the ID points to a different mutant, the run stops and asks for a fresh review. And kill-mutants keeps hunting a claimed mutant: if a future change makes it killable, the report lists it under `equivalence_refuted` instead of hiding a real gap.
+The run now ends with PASS and exit code 0: 33 mutants killed, one equivalent with written evidence, and a 100% score once equivalents are excluded. Two safeguards keep the claim honest. The `mutated` line must still match, so if someone edits `checkout.py` and the ID points to a different mutant, the run stops and asks for a fresh review. And kill-mutants keeps hunting a claimed mutant: if a future change makes it killable, the report lists it under `equivalence_refuted` instead of hiding a real gap.
 
 The equivalent mutant also tells you something about the code: the `max()` call is dead. The agent points it out and leaves the choice to you: remove it, or keep it as a guard against future rules that could push the total below zero.
 
 **Step 6: remove the dead code, so no mutant is left alive.** An equivalent mutant is a symptom: the code says something the behavior never needs. When you approve, the agent deletes the clamp. [checkout_clean.py](../examples/agentic/checkout_clean.py) ends with `return result` instead of `return max(result, 0)`; before proposing it, the agent checked that both versions return the same total on 100,000 random valid orders. With the same tests and search ([kill_checkout_clean.py](../examples/agentic/kill_checkout_clean.py)), there is nothing left to explain:
 
 ```text
-🧬 breeding 30 mutants of checkout_clean.py; hunting survivors with anneal search
-🧬 20 killed by your tests, 9 more by the search
+🧬 breeding 32 mutants of checkout_clean.py; hunting survivors with anneal search
+🧬 21 killed by existing tests, 11 generated cases, 11 additional mutants killed
 ```
 
-30 of 30 mutants killed, no equivalence claims, exit code 0. The general rule: if a survivor is equivalent, first ask whether the code that produced it needs to exist. Keep the claim from step 5 only when the code is a deliberate guard.
+32 of 32 mutants killed, no equivalence claims, exit code 0. The general rule: if a survivor is equivalent, first ask whether the code that produced it needs to exist. Keep the claim from step 5 only when the code is a deliberate guard.
 
-**Step 7: clean, named tests.** Add `--emit-pytest test_checkout_mutants.py` to any run above and kill-mutants writes its generated tests as a pytest file you can run right away, each with a comment naming the change it catches. Search output contains noisy values such as `total(20997, 10, 'SAVE5') == 18398`. The agent keeps the boundary each one proves and rewrites it with round numbers and a name that states the rule. The result is [test_checkout.py](../examples/agentic/test_checkout.py): the three original tests plus seven new ones, such as `test_bulk_discount_starts_at_exactly_ten_items` and `test_coupon_needs_thirty_dollars`. The agent reruns kill-mutants with these tests and confirms they still kill the same 31 mutants.
+**Step 7: clean, named tests.** Add `--emit-pytest test_checkout_mutants.py` to any run above and kill-mutants writes its generated tests as a pytest file you can run right away, each with a comment naming the change it catches. Search output contains noisy values such as `total(16850, 10, 'SAVE5') == 14665`. The agent keeps the boundary each one proves and rewrites it with round numbers and a name that states the rule. The result is [test_checkout.py](../examples/agentic/test_checkout.py): the three original tests plus seven new ones, such as `test_bulk_discount_starts_at_exactly_ten_items` and `test_coupon_needs_thirty_dollars`. The agent reruns kill-mutants with these tests and confirms they still kill the same 33 mutants.
 
-**Step 8, optional: shrink-suite.** With the original and generated tests together, shrink-suite reports that 8 of 12 tests already kill all 31 mutants and that `plain_order` and `bulk_discount` add no extra kills. The agent presents that as information, not as a reason to delete them: they still document the main path.
+**Step 8, optional: shrink-suite.** With the original and generated tests together, shrink-suite reports that 8 of 14 tests already kill all 33 mutants and that `plain_order` and `bulk_discount` add no extra kills. The agent presents that as information, not as a reason to delete them: they still document the main path.
 
-**What you get back:** a short report with the score before and after (20 of 32, then 31 killed and 1 proven equivalent, then 30 of 30 once the dead `max` is removed), the new test file, and the equivalence proof for the case where you prefer to keep the guard.
+**What you get back:** a short report with the score before and after (21 of 34, then 33 killed and 1 proven equivalent, then 32 of 32 once the dead `max` is removed), the new test file, and the equivalence proof for the case where you prefer to keep the guard.
 
 ## 2. Gate a pull request
 

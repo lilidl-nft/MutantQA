@@ -2,7 +2,7 @@
 title: "Run your first mutation test 🧬"
 sidebarTitle: "Quickstart"
 icon: "terminal"
-description: "Run the shipping example with Python 3.11 or later, interpret all 13 mutants and install the seven MutantQA skills for your coding agent."
+description: "Run the shipping example with Python 3.11 or later, interpret all 14 mutants and install the seven MutantQA skills for your coding agent."
 keywords:
   - "Python"
   - "installation"
@@ -41,18 +41,18 @@ At **exactly \$50**, the original charges nothing and the mutant charges \$5. Th
 assert shipping(5000) == 0
 ```
 
-The two original tests catch **8 of 13** mutants. Each strategy gets up to 500 evaluations per survivor. These results apply to the example and depend on the input generator and random seed.
+The two original tests catch **8 of 14** mutants. Each strategy gets up to 500 evaluations per survivor. These results apply to the example and depend on the input generator and random seed.
 
 ```mermaid
 flowchart TD
-    A["13 mutants"] --> B["8 caught by existing tests"]
-    A --> C["5 survivors"]
+    A["14 mutants"] --> B["8 caught by existing tests"]
+    A --> C["6 survivors"]
     C --> D["Random sampling"]
     C --> E["Genetic algorithm"]
     C --> F["Simulated annealing"]
-    D --> G["0 of 5"]
-    E --> H["4 or 5 of 5"]
-    F --> I["5 of 5"]
+    D --> G["1 of 6"]
+    E --> H["3 to 6 of 6"]
+    F --> I["6 of 6"]
     classDef hit fill:#CCFBF1,stroke:#0D9488,color:#134E4A
     classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F
     class B,I hit

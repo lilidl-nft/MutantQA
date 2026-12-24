@@ -3,11 +3,11 @@
 **Code coverage tells you which lines ran. 
 Mutation testing tells you whether your assertions would notice if those lines were wrong.**
 
-**MutantQA** is a set of seven agent skills for search-based mutation testing in pure Python, with no dependencies. It parses your code into an AST(Abstract Syntax Tree) and injects one-token defects: relational, arithmetic, constant and negated-condition mutants. It runs your suite against each one in an isolated process. For every mutant that survives, it does not stop at a score. It hunts for the input that kills it, with **simulated annealing** or a **genetic algorithm** guided by a reach, infect and propagate fitness function. The input that wins becomes a regression test you can paste into your suite.
+**MutantQA** is a set of seven agent skills for search-based mutation testing in pure Python, with no dependencies. It parses your code into an AST(Abstract Syntax Tree) and injects one-token defects: relational, arithmetic, constant, membership, logical and negated-condition mutants. It runs your suite against each one in an isolated process. For every mutant that survives, it does not stop at a score. It hunts for the input that kills it, with **simulated annealing** or a **genetic algorithm** guided by a reach, infect and propagate fitness function. The input that wins becomes a regression test you can paste into your suite.
 
 📄 **[Docs](https://mutantqa.mintlify.app/)**  |  📌 **[Quickstart](https://mutantqa.mintlify.app/quickstart)**  |  🧮 **[Runtime Calculator](https://mutantqa.mintlify.app/profiles)**
 
-In the bundled demo, two hand-written tests kill 8 of 13 mutants. With 500 evaluations per survivor, random sampling kills none of the 5 survivors and annealing kills all 5, rediscovering the exact boundaries `5000`, `0` and `-1` without being told where they are. Try it in under a minute with nothing but Python 3.11 or newer:
+In the bundled demo, two hand-written tests kill 8 of 14 mutants. With 500 evaluations per survivor, random sampling kills 1 of the 6 survivors and annealing kills all 6, rediscovering the exact boundaries `5000`, `0` and `-1` without being told where they are. Try it in under a minute with nothing but Python 3.11 or newer:
 
 ```sh
 git clone https://github.com/lilidl-nft/MutantQA.git
@@ -80,13 +80,13 @@ cd MutantQA
 python examples/kill_mutants.py
 ```
 
-`create-mutants` breeds 13 mutants of the shipping rule. The two hand-written tests kill 8. Then each survivor is hunted with the same budget of 500 evaluations:
+`create-mutants` breeds 14 mutants of the shipping rule. The two hand-written tests kill 8. Then each survivor is hunted with the same budget of 500 evaluations:
 
 | Search | Survivors killed | What it found |
 | --- | ---: | --- |
-| Random sampling | 0 of 5 | Orders between -$10 and $1,000 almost never land on an exact boundary. |
-| Genetic algorithm | 4 or 5 of 5 | A population of orders that evolves toward the boundaries. |
-| **Simulated annealing** | **5 of 5** | `shipping(5000) == 0`, `shipping(0) == 500` and `shipping(-1)` raises `ValueError`. |
+| Random sampling | 1 of 6 | Any negative order exposes one mutant, but orders between -$10 and $1,000 almost never land on an exact boundary. |
+| Genetic algorithm | 3 to 6 of 6 | A population of orders that evolves toward the boundaries. The result varies with the seed; 42, the default, finds all 6. |
+| **Simulated annealing** | **6 of 6** | `shipping(5000) == 0`, `shipping(0) == 500` and `shipping(-1)` raises `ValueError`. |
 
 The search is guided by how close each input comes to making the mutant behave differently: first to reach the mutated line, then to change the value of the mutated expression, and finally to change the output. These numbers describe the example only.
 
@@ -94,7 +94,7 @@ The search is guided by how close each input comes to making the mutant behave d
 
 | Skill | What it does | What you learn |
 | --- | --- | --- |
-| [create-mutants](skills/create-mutants/SKILL.md) | Breeds one-token defects in Python with the standard `ast`(Abstract Syntax Tree) module: relational, arithmetic, constant and negated-condition mutants. | Which realistic mistakes are possible in a function. |
+| [create-mutants](skills/create-mutants/SKILL.md) | Breeds one-token defects in Python with the standard `ast`(Abstract Syntax Tree) module: relational, arithmetic, constant, membership, logical and negated-condition mutants. | Which realistic mistakes are possible in a function. |
 | [kill-mutants](skills/kill-mutants/SKILL.md) | Runs your tests against each mutant in its own process, then hunts survivors with simulated annealing or a genetic algorithm. Analyzes kill matrices, subsumption and equivalence candidates. | Which defects slip through, the input that catches each one and a suggested test. |
 | [shrink-suite](skills/shrink-suite/SKILL.md) | Evolves the smallest subset of tests that still kills every killed mutant. | Which tests are essential and which overlap. |
 | [break-invariants](skills/break-invariants/SKILL.md) | Generates inputs for a rule that should always hold. With a score, anneals toward the documented boundaries. Shrinks failing inputs. | Which edge cases violate the contract and how to reproduce them. |
@@ -108,8 +108,8 @@ Run these commands from the repository root. The examples share the same [shippi
 
 | Example | Command | Expected result |
 | --- | --- | --- |
-| [Kill mutants](examples/kill_mutants.py) | `python examples/kill_mutants.py` | 13 mutants, 8 killed by hand-written tests, all 13 after annealing. Random search kills none of the survivors. Add `--full` for the complete report. |
-| [Shrink suite](examples/shrink_suite.py) | `python examples/shrink_suite.py` | Seven tests (two hand-written, five generated) shrink to four that kill the same 13 mutants. |
+| [Kill mutants](examples/kill_mutants.py) | `python examples/kill_mutants.py` | 14 mutants, 8 killed by hand-written tests, all 14 after annealing. Random search kills 1 of the 6 survivors. Add `--full` for the complete report. |
+| [Shrink suite](examples/shrink_suite.py) | `python examples/shrink_suite.py` | Eight tests (two hand-written, six generated) shrink to four that kill the same 14 mutants. |
 | [Break invariants](examples/break_invariants.py) | `python examples/break_invariants.py` | The real rule passes. In a variant with a strict threshold, random sampling misses the bug and annealing finds exactly 5000. |
 | [Inject faults](examples/inject_faults.py) | `python examples/inject_faults.py` | The first save times out. Two attempts produce exactly one saved quote. |
 | [Measure cost](examples/measure_cost.py) | `python examples/measure_cost.py` | 500 timing samples, median and p95 latency, CPU time and five memory readings. Values vary by machine. |
@@ -144,7 +144,7 @@ For a focused review:
 
 > Use kill-mutants on the pricing module. Hunt the survivors with simulated annealing and turn each killing input into a test.
 
-For complete, reproducible walkthroughs of what an agent does with each skill, including a checkout module where full line coverage still lets 12 of 32 mutants survive, see [Agent workflows](docs/agent-workflows.md).
+For complete, reproducible walkthroughs of what an agent does with each skill, including a checkout module where full line coverage still lets 13 of 34 mutants survive, see [Agent workflows](docs/agent-workflows.md).
 
 Automatic skill discovery depends on the client. The agent reads the project and chooses the appropriate commands. The helpers process local data and trusted adapters. They cannot independently discover how to build every project.
 

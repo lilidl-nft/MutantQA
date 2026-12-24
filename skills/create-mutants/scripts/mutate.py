@@ -5,6 +5,13 @@ Operators:
   AOR  arithmetic operator replacement (+ and -, * and /, // and %)
   CRP  numeric constant replacement (c becomes c + 1 and c - 1)
   NEG  negation of an if, while or conditional-expression test that is not a single comparison
+  MCR  membership replacement (in and not in)
+  LOR  logical operator replacement (and and or)
+Optional, with --operators:
+  AUG  augmented assignment replacement (+= and -=, *= and /=)
+  ICR  identity replacement (is and is not)
+  BCR  boolean constant replacement (True and False)
+--operators core selects ROR, AOR, CRP and NEG, which keeps the mutant IDs of earlier releases.
 
 A line containing "mutantqa: skip" is never mutated. Comparisons with __name__ are skipped,
 so a mutant never runs a script's main block.
@@ -53,15 +60,16 @@ AUG = {
 }
 AUG_FN = {sym: (ifn, pure) for sym, ifn, pure, _ in AUG.values()}
 BOOL_OPS = {ast.And: ("and", "or"), ast.Or: ("or", "and")}
-DEFAULT_OPERATORS = frozenset({"ROR", "AOR", "CRP", "NEG"})
-EXTRA_OPERATORS = frozenset({"LOR", "AUG", "ICR", "MCR", "BCR"})
+CORE_OPERATORS = frozenset({"ROR", "AOR", "CRP", "NEG"})
+DEFAULT_OPERATORS = CORE_OPERATORS | {"MCR", "LOR"}
+EXTRA_OPERATORS = frozenset({"AUG", "ICR", "BCR"})
 ALL_OPERATORS = DEFAULT_OPERATORS | EXTRA_OPERATORS
 SKIP = "mutantqa: skip"
 KEEP = object()
 
 
 def parse_operators(spec):
-    """Parse a comma-separated --operators spec (or 'all') into a frozenset of operator names."""
+    """Parse a comma-separated --operators spec ('core' and 'all' are groups) into a frozenset of operator names."""
     if spec is None:
         return DEFAULT_OPERATORS
     parts = [o.strip().upper() for o in spec.split(",") if o.strip()]
@@ -71,6 +79,8 @@ def parse_operators(spec):
     for part in parts:
         if part == "ALL":
             wanted |= ALL_OPERATORS
+        elif part == "CORE":
+            wanted |= CORE_OPERATORS
         elif part in ALL_OPERATORS:
             wanted.add(part)
         else:
@@ -568,8 +578,9 @@ def main():
     p.add_argument("subject", type=Path)
     p.add_argument("--function", help="only mutate this function or class, for example shipping or Cart.total")
     p.add_argument("--emit", type=Path, help="write each mutant as a standalone file in this new folder")
-    p.add_argument("--operators", default="ROR,AOR,CRP,NEG",
-                   help="comma-separated subset of ROR,AOR,CRP,NEG,LOR,AUG,ICR,MCR,BCR or 'all'")
+    p.add_argument("--operators", default="ROR,AOR,CRP,NEG,MCR,LOR",
+                   help="comma-separated subset of ROR,AOR,CRP,NEG,MCR,LOR,AUG,ICR,BCR, or 'core' "
+                        "(ROR,AOR,CRP,NEG) or 'all'")
     a = p.parse_args()
     try:
         wanted = parse_operators(a.operators)

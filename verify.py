@@ -217,7 +217,7 @@ def shrink(x):
                        "if __name__ == '__main__':\n    raise SystemExit('never run')\n")
     created=json.loads(run(mutate,subject))
     check(created["count"]==12 and created["by_operator"]=={"ROR":2,"CRP":8,"AOR":2},created["by_operator"])
-    # ADR-013: opt-in expanded operators (LOR, AUG, ICR, MCR, BCR) leave defaults unchanged and preserve short-circuiting.
+    # ADR-013 and ADR-015: MCR and LOR are defaults, AUG, ICR and BCR are opt-in, core keeps earlier IDs. Short-circuiting is preserved.
     extra_src=work/"extra_ops.py"
     extra_src.write_text("def check_ops(x, items, flag):\n"
                          "    if x is not None and (x # and comment\n"
@@ -226,7 +226,16 @@ def shrink(x):
                          "        if x in items or flag is True:\n"
                          "            return total\n    return False\n")
     extra_def=json.loads(run(mutate,extra_src))
-    check(not ({"LOR","AUG","ICR","MCR","BCR"} & set(extra_def["by_operator"])),"extra operators must be opt-in")
+    check({"LOR","MCR"} <= set(extra_def["by_operator"]) and not ({"AUG","ICR","BCR"} & set(extra_def["by_operator"])),"default operators")
+    extra_core=json.loads(run(mutate,extra_src,"--operators","core"))
+    extra_named=json.loads(run(mutate,extra_src,"--operators","ROR,AOR,CRP,NEG"))
+    check(extra_core["mutants"]==extra_named["mutants"] and not ({"LOR","MCR"} & set(extra_core["by_operator"])),"core operators")
+    member=work/"member.py"
+    member.write_text("def f(text):\n    return ' -s ' in text\n")
+    member_ad=work/"member_adapter.py"
+    member_ad.write_text("SUBJECT='member.py'\nFUNCTION='f'\nTESTS={'yes': lambda f: f('a -s b')}\ndef generate(r): return ['a']\n")
+    check(json.loads(run(hunt,member_ad))["killed_before"]==1,"membership-only function needs a default mutant")
+    error(hunt,member_ad,"--operators","core")
     extra_emit=work/"extra_emitted"
     extra_all=json.loads(run(mutate,extra_src,"--operators","all","--emit",extra_emit))
     check({"LOR","AUG","ICR","MCR","BCR"} <= set(extra_all["by_operator"]),"missing opt-in operators")
@@ -318,19 +327,19 @@ def shrink(x):
     check(any(r["status"]=="timeout" for r in stuck_one["results"])
           and any(r["status"]=="killed" for r in stuck_one["results"])
           and not any(r["status"]=="error" for r in stuck_one["results"]),"timeout respawn")
-    chk_pool=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42",code=1))
-    chk_par=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","2","--seed","42",code=1))
-    chk_iso=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--isolate-process",code=1))
+    chk_pool=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--witness-sharing",code=1))
+    chk_par=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","2","--seed","42","--compact-suite",code=1))
+    chk_iso=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--witness-sharing","--isolate-process",code=1))
     for k in ("before","after","generated_tests","survivors_after"):
         check(chk_pool[k]==chk_iso[k],f"pool/isolate parity {k}")
     check(chk_pool["before"]==chk_par["before"] and chk_pool["killed_after"]==chk_par["killed_after"]
           and chk_pool["survivors_after"]==chk_par["survivors_after"],"parallel parity")
-    # ADR-012: witness sharing eliminates redundant hunts; local input cache preserves exact search results.
-    chk_noshare=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--no-witness-sharing",code=1))
+    # ADR-012: opt-in witness sharing eliminates redundant hunts; local input cache preserves exact search results.
+    chk_noshare=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42",code=1))
     chk_noshare_par=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","2","--seed","42","--no-witness-sharing",code=1))
     chk_nocache=json.loads(run(hunt,root/"examples/agentic/kill_checkout.py","--jobs","1","--seed","42","--no-witness-sharing","--no-cache",code=1))
     check(chk_noshare["generated_tests"]==chk_noshare_par["generated_tests"]==chk_nocache["generated_tests"],"no-share/cache parity")
-    check(chk_pool["found_by_search"]==5 and chk_noshare["found_by_search"]==9
+    check(chk_pool["found_by_search"]==4 and chk_noshare["found_by_search"]==7
           and chk_pool["killed_after"]==chk_noshare["killed_after"]==29,"witness sharing savings")
     check(sum("killed_by_shared_witness" in r for r in chk_pool["results"])==4,"shared witness skips")
     check(sum(r.get("cache_hits",0) for r in chk_pool["results"])>0
@@ -346,10 +355,11 @@ def shrink(x):
                       "POOL=['07/01/2016','26/01/1996 20:36:59','unknown','05/09/2000']\n"
                       "def generate(r): return [r.choice(POOL)]\n"
                       "def mutate(c,r): return [r.choice(POOL)]\n")
-    sup_base=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30",code=1))
-    sup_nov=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","novel",code=1))
-    sup_rnd=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","random",code=1))
-    sup_cap=json.loads(run(hunt,sup_ad,"--jobs","1","--seed","42","--budget","30","--supplemental","novel",
+    # Core operators leave the datetime branch without a witness, which is the gap retention fills.
+    sup_base=json.loads(run(hunt,sup_ad,"--operators","core","--jobs","1","--seed","42","--budget","30",code=1))
+    sup_nov=json.loads(run(hunt,sup_ad,"--operators","core","--jobs","1","--seed","42","--budget","30","--supplemental","novel",code=1))
+    sup_rnd=json.loads(run(hunt,sup_ad,"--operators","core","--jobs","1","--seed","42","--budget","30","--supplemental","random",code=1))
+    sup_cap=json.loads(run(hunt,sup_ad,"--operators","core","--jobs","1","--seed","42","--budget","30","--supplemental","novel",
                            "--supplemental-max-bytes","8",code=1))
     check("supplemental_tests" not in sup_base,"default hides supplemental_tests")
     check(sup_base["generated_tests"]==sup_nov["generated_tests"]==sup_rnd["generated_tests"],"supplemental RNG invariance")
@@ -525,16 +535,16 @@ print(len(tests), failed)
     agentic=root/"examples"/"agentic"
     subprocess.run(
         [sys.executable,"-B","-m","unittest","-q","test_checkout"],cwd=agentic,check=True,capture_output=True)
-    first=json.loads(run(hunt,agentic/"kill_checkout.py",code=1))
-    check(first["killed_before"]==20 and first["survivors_after"]==["m005","m009","m032"],"agentic first run")
-    second=json.loads(run(hunt,agentic/"kill_checkout_v2.py",code=1))
-    check(second["survivors_after"]==["m032"],"agentic second run")
-    final=json.loads(run(hunt,agentic/"kill_checkout_final.py"))
-    check(final["status"]=="PASS" and [e["id"] for e in final["equivalent"]]==["m032"],"equivalent claim")
-    check(final["after"]["rows"]["m032"]["status"]=="equivalent","equivalent row")
-    clean=json.loads(run(hunt,agentic/"kill_checkout_clean.py"))
-    check(clean["status"]=="PASS" and clean["killed_after"]==clean["mutants"]==30 and not clean["equivalent"],"dead code removed")
-    check([h["id"] for h in final["dead_code_hints"]]==["m032"] and final["dead_code_hints"][0]["kind"]=="no_effect","dead code hint")
+    first=json.loads(run(hunt,agentic/"kill_checkout.py","--budget",1000,code=1))
+    check(first["killed_before"]==21 and first["survivors_after"]==["m002","m006","m010","m034"],"agentic first run")
+    second=json.loads(run(hunt,agentic/"kill_checkout_v2.py","--budget",1000,code=1))
+    check(second["survivors_after"]==["m034"],"agentic second run")
+    final=json.loads(run(hunt,agentic/"kill_checkout_final.py","--budget",1000))
+    check(final["status"]=="PASS" and [e["id"] for e in final["equivalent"]]==["m034"],"equivalent claim")
+    check(final["after"]["rows"]["m034"]["status"]=="equivalent","equivalent row")
+    clean=json.loads(run(hunt,agentic/"kill_checkout_clean.py","--budget",1000))
+    check(clean["status"]=="PASS" and clean["killed_after"]==clean["mutants"]==32 and not clean["equivalent"],"dead code removed")
+    check([h["id"] for h in final["dead_code_hints"]]==["m034"] and final["dead_code_hints"][0]["kind"]=="no_effect","dead code hint")
     (work/"impossible.py").write_text("def f(x):\n    if x > 10 and x < 5:\n        return 7\n    return x\n")
     (work/"impossible_adapter.py").write_text("SUBJECT='impossible.py'\nFUNCTION='f'\nTESTS={'one': lambda f: f(1)==1}\n"
         "def generate(r): return [r.randrange(-100,100)]\ndef mutate(c,r): return [c[0]+r.choice((-1,1))*r.choice((1,10))]\n")
@@ -543,9 +553,9 @@ print(len(tests), failed)
     wrong=work/"wrong_claim.py"
     wrong.write_text(f"import sys\nsys.path.insert(0, {str(agentic)!r})\nfrom kill_checkout_v2 import *\n"
                      f"SUBJECT = {str(agentic/'checkout.py')!r}\n"
-                     "EQUIVALENT = {'m010': {'mutated': 'items > 10', 'evidence': 'a wrong claim'}}\n")
+                     "EQUIVALENT = {'m011': {'mutated': 'items > 10', 'evidence': 'a wrong claim'}}\n")
     refuted=json.loads(run(hunt,wrong,code=1))
-    check(refuted["equivalence_refuted"]==["m010"],"refuted claim")
+    check(refuted["equivalence_refuted"]==["m011"],"refuted claim")
     wrong.write_text(wrong.read_text().replace("'items > 10'","'items > 11'"))
     error(hunt,wrong)
     print("PASS: six runnable examples, the agentic walkthrough and both resource budget outcomes")

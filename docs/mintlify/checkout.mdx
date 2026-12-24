@@ -2,27 +2,27 @@
 title: "How checkout tests went from 20 to 31 detections"
 sidebarTitle: "Checkout walkthrough"
 icon: "cart-shopping"
-description: "Reproduce a checkout review with 32 mutants, expand the generator to include invalid orders and prove why one surviving mutation is equivalent."
+description: "Reproduce a checkout review with 34 mutants, expand the generator to include invalid orders and prove why one surviving mutation is equivalent."
 keywords:
   - "checkout"
   - "equivalence"
   - "regression testing"
 ---
 
-Three tests in the MutantQA checkout example cover a regular order, a bulk discount and a coupon. They all pass, yet 12 of 32 mutants survive. Follow the bulk discount rule from the first search to a named regression test.
+Three tests in the MutantQA checkout example cover a regular order, a bulk discount and a coupon. They all pass, yet 13 of 34 mutants survive. Follow the bulk discount rule from the first search to a named regression test.
 
 ```mermaid
 flowchart TD
-    A["32 checkout mutants"] --> B["20 caught by 3 tests"]
-    A --> C["12 survivors"]
+    A["34 checkout mutants"] --> B["21 caught by 3 tests"]
+    A --> C["13 survivors"]
     C --> D["9 caught after the first search"]
-    C --> E["3 to investigate"]
-    E --> F["2 missing validation cases"]
+    C --> E["4 to investigate"]
+    E --> F["3 missing validation cases"]
     E --> G["1 lower bound with no effect"]
-    F --> H["31 caught by the expanded suite"]
+    F --> H["33 caught by the expanded suite"]
     B --> H
     D --> H
-    G --> I["m032 · proven equivalent"]
+    G --> I["m034 · proven equivalent"]
     classDef strong fill:#CCFBF1,stroke:#0D9488,color:#134E4A
     classDef review fill:#FEF3C7,stroke:#D97706,color:#78350F
     classDef proof fill:#E0E7FF,stroke:#6366F1,color:#312E81
@@ -34,26 +34,27 @@ flowchart TD
 ## 1. Reproduce the first search
 
 ```bash
-python skills/kill-mutants/scripts/hunt.py examples/agentic/kill_checkout.py --jobs 2 --budget 500 --out first.json
+python skills/kill-mutants/scripts/hunt.py examples/agentic/kill_checkout.py --jobs 2 --budget 1000 --out first.json
 ```
 
-Expect exit code `1`. The `survivors_after` field lists three mutants. The first two need inputs the original generator excludes.
+Expect exit code `1`. The `survivors_after` field lists four mutants. The first three need inputs the original generator excludes.
 
 | ID | Change | Case to investigate |
 | --- | --- | --- |
-| `m005` | `subtotal_cents < 0` becomes `subtotal_cents < -1` | A subtotal of negative one cent |
-| `m009` | `items < 1` becomes `items < 0` | An order with zero items |
-| `m032` | `max(result, 0)` becomes `max(result, -1)` | Can the total ever be negative? |
+| `m002` | The validation `or` becomes `and` | Any invalid order |
+| `m006` | `subtotal_cents < 0` becomes `subtotal_cents < -1` | A subtotal of negative one cent |
+| `m010` | `items < 1` becomes `items < 0` | An order with zero items |
+| `m034` | `max(result, 0)` becomes `max(result, -1)` | Can the total ever be negative? |
 
 ## 2. Expand the input domain
 
 The second adapter allows negative subtotals and zero items. Run it against the same checkout code.
 
 ```bash
-python skills/kill-mutants/scripts/hunt.py examples/agentic/kill_checkout_v2.py --jobs 2 --budget 500 --out second.json
+python skills/kill-mutants/scripts/hunt.py examples/agentic/kill_checkout_v2.py --jobs 2 --budget 1000 --out second.json
 ```
 
-Only `m032` survives. Its `not_propagated` diagnosis tells you that the expression changed during the search while the output stayed the same.
+Only `m034` survives. Its `not_propagated` diagnosis tells you that the expression changed during the search while the output stayed the same.
 
 ## 3. Prove equivalence
 
@@ -62,11 +63,11 @@ Checkout rejects negative subtotals. The bulk discount takes at most 10% off. Th
 The final adapter records this reasoning in `EQUIVALENT`. The engine still searches for an input that would disprove the claim.
 
 ```bash
-python skills/kill-mutants/scripts/hunt.py examples/agentic/kill_checkout_final.py --jobs 2 --budget 500 --out final.json
+python skills/kill-mutants/scripts/hunt.py examples/agentic/kill_checkout_final.py --jobs 2 --budget 1000 --out final.json
 ```
 
 <Check>
-  The report lists 31 detections, one equivalent mutant and no unexplained survivors. The score is 31 of 31 after excluding the documented equivalent.
+  The report lists 33 detections, one equivalent mutant and no unexplained survivors. The score is 33 of 33 after excluding the documented equivalent.
 </Check>
 
 ## 4. Preserve the rule in a test
@@ -85,4 +86,4 @@ cd examples/agentic
 python -m unittest test_checkout
 ```
 
-Revisit the proof for `m032` if the coupon or discount rules change. A dead-code hint alone cannot justify removing a guard.
+Revisit the proof for `m034` if the coupon or discount rules change. A dead-code hint alone cannot justify removing a guard.

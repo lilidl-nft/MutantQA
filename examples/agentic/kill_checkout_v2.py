@@ -1,6 +1,6 @@
 """Second draft of the adapter, after reading the first run's diagnoses.
 
-m005 and m009 were "not_infected": the first generator never produced a negative
+m002, m006 and m010 were "not_infected": the first generator never produced a negative
 subtotal or zero items, so nothing could tell `< 0` from `< -1`. The agent widens the
 input space to include invalid orders, because rejecting them is part of the contract.
 """
