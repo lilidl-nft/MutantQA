@@ -43,6 +43,24 @@ Every project keeps only tests that pass on both the fixed and the buggy code, s
 
 One task was repeated after the provider cut the connection; the cost of the cut attempt is included.
 
+## Results: tests that catch future bugs
+
+[Protocol](protocol-future.md): 257 bug checks in 21 rounds over 16 functions, USD 0.90. Another agent wrote the bugs, without seeing the tests. Both second agents started from the same first suite, with the same limits.
+
+| Suite | Bugs caught | Cost of that step |
+| --- | --- | --- |
+| First suite, written with pytest | 214 of 257 (83.3%) | USD 0.150 |
+| First suite plus the output of `complete`, no second agent | 217 (84.4%) | none |
+| Strengthened by an agent with MutantQA | 227 (88.3%) | USD 0.163 |
+| Strengthened by an agent with pytest alone | 234 (91.1%) | USD 0.226 |
+
+**MutantQA showed no advantage.** Per program the difference against pytest is -2.3 points, with a 95% interval from -6.0 to +0.8. The protocol asked for an interval above zero. The interval does not show that MutantQA is worse either.
+
+- The first suites already covered most of the small changes: in 13 of 21 rounds the command had nothing to add.
+- Some missed bugs are slips the tool does not generate, such as `?` turned into `*`.
+- A second request to strengthen the tests found 20 more bugs with no special tool. This was not the question of the protocol, so it needs its own check.
+- The budget ended after 15 programs in the first round and 6 in the second. Three programs had only their historical bug, which every suite caught.
+
 ## Limits
 
 - `changes` says that behavior changed, not which version is right, and the bugs here are the size of one edit to one pure function.
